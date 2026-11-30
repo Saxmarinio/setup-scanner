@@ -1,0 +1,37 @@
+# BTC daily cycle lows - ground truth for the sentiment page.
+# One ISO date per line; anything after '#' is ignored.
+#
+# PROVISIONAL. The sentiment spec was scored against a 29-date HINDSIGHT count
+# (BTC_cycle_lows.txt, 2022-05-12 -> 2026-09-15) that was not supplied with it.
+# These 18 dates are the CF Trading chart markers reconstructed in Nov 2026 and
+# snapped to the real swing low each one identifies - closer to the spec's
+# "Camel count" robustness list than to its hindsight list. CF's published BTC
+# band (57-68 days) independently corroborates the spacing (mean gap 64d).
+#
+# What depends on this file:
+#   - the regime tag (only the LAST date matters; 2026-09-15 agrees with the spec)
+#   - the vertical DCL markers on the charts
+#   - score.py, which REFUSES to overwrite the published evidence table until
+#     this list has at least 25 dates, so a short list can never silently
+#     replace the spec's n=29 results.
+#
+# Replace with the hindsight list when available, then run:
+#   python src/sentiment/score.py
+2023-08-01
+2023-09-11
+2024-01-23
+2024-03-20
+2024-05-01
+2024-07-05
+2024-09-06
+2025-01-13
+2025-03-11
+2025-04-07
+2025-06-05
+2025-08-03
+2025-11-21
+2026-02-06
+2026-03-29
+2026-06-05
+2026-08-01
+2026-09-15

@@ -22,6 +22,12 @@ CARDS = [
      "blurb": "The average shape of a year, from up to 99 years of history. "
               "Election cycles, decade offsets, bull and bear years.",
      "status": None, "accent": "#b388ff"},
+    {"href": "sentiment.html", "title": "Crowd Sentiment",
+     "blurb": "Binance crowd positioning, attention and macro context around "
+              "BTC daily cycle lows, each series labelled by what it has been "
+              "shown to say.",
+     "status": ("sentiment/status.json", "sentiment"),
+     "accent": "#26c6a6"},
     {"href": "scans.html", "title": "Setup Scans",
      "blurb": "Noodle compression, roofed-RSI divergence and bottoming "
               "patterns across crypto, equities and commodities.",
@@ -69,6 +75,19 @@ def _status():
             idx = json.load(open(p, encoding="utf-8"))
             out["boards"] = "%d boards · built %s" % (
                 len(idx.get("boards", [])), idx.get("built", "?"))
+        except Exception:
+            pass
+    p = os.path.join(OUT, "sentiment", "status.json")
+    if os.path.exists(p):
+        try:
+            ss = json.load(open(p, encoding="utf-8"))
+            r = ss.get("regime") or {}
+            t1 = ss.get("tier1_pct") or {}
+            ls = t1.get("global_ls")
+            out["sentiment"] = "%s cycle%s · data to %s" % (
+                r.get("regime", "?"),
+                (" · crowd L/S %d pct" % round(ls)) if ls is not None else "",
+                ss.get("asof", "?"))
         except Exception:
             pass
     return out

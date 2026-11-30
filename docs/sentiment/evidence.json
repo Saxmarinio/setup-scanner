@@ -1,0 +1,203 @@
+{
+ "source": "spec",
+ "run_date": "2026-11-23",
+ "data_cut": "2026-10-15",
+ "dcl_file": "BTC_cycle_lows.txt (hindsight count)",
+ "n_dcls": 29,
+ "draws": 2000,
+ "base_rate": 0.26,
+ "fwd_uncond": 2.4,
+ "rows": [
+  {
+   "key": "global_ls",
+   "pct_at_dcl": 79.2,
+   "p": 0.0005,
+   "camel_p": 0.0005,
+   "resid": 18.9,
+   "resid_p": 0.0005,
+   "corr_price": -0.63,
+   "lo": {
+    "fwd30": 6.8,
+    "fwd_p": 0.11,
+    "fwd_n": 24
+   },
+   "hi": {
+    "lift": 1.63,
+    "recall": 0.45,
+    "days": 151
+   },
+   "lower_low": 87.1,
+   "higher_low": 72.3,
+   "n_ll": 13,
+   "n_hl": 15
+  },
+  {
+   "key": "tt_acct_ls",
+   "pct_at_dcl": 80.1,
+   "p": 0.0005,
+   "camel_p": 0.0005,
+   "resid": 16.0,
+   "resid_p": 0.0005,
+   "corr_price": -0.7,
+   "hi": {
+    "lift": 1.65,
+    "recall": 0.41,
+    "days": 156
+   },
+   "lower_low": 92.2,
+   "higher_low": 70.0,
+   "n_ll": 13,
+   "n_hl": 15
+  },
+  {
+   "key": "wiki",
+   "pct_at_dcl": 59.1,
+   "p": 0.028,
+   "camel_p": 0.002,
+   "resid": 15.6,
+   "resid_p": 0.0005,
+   "corr_price": 0.26,
+   "hi": {
+    "fwd30": 8.1,
+    "fwd_p": 0.11
+   }
+  },
+  {
+   "key": "fng",
+   "pct_at_dcl": 37.0,
+   "p": 0.002,
+   "camel_p": 0.0005,
+   "resid": 1.1,
+   "resid_p": 0.72,
+   "corr_price": 0.71,
+   "lo": {
+    "lift": 1.82,
+    "recall": 0.38,
+    "days": 231,
+    "fwd30": -1.4,
+    "fwd_p": 0.29,
+    "fwd_n": 28
+   },
+   "hi": {
+    "fwd30": 9.6,
+    "fwd_p": 0.08,
+    "fwd_n": 20
+   },
+   "lower_low": 20.0,
+   "higher_low": 54.0,
+   "n_ll": 13,
+   "n_hl": 15
+  },
+  {
+   "key": "oi30",
+   "pct_at_dcl": 32.3,
+   "p": 0.0005,
+   "camel_p": 0.0005,
+   "resid": -3.6,
+   "resid_p": 0.15,
+   "corr_price": 0.82,
+   "lo": {
+    "lift": 1.56,
+    "recall": 0.24,
+    "days": 155
+   },
+   "lower_low": 17.6,
+   "higher_low": 44.1,
+   "n_ll": 13,
+   "n_hl": 15
+  },
+  {
+   "key": "fund7",
+   "pct_at_dcl": 44.1,
+   "p": 0.21,
+   "camel_p": 0.28,
+   "lower_low": 30.5,
+   "higher_low": 58.0,
+   "n_ll": 13,
+   "n_hl": 15
+  },
+  {
+   "key": "tt_pos_ls",
+   "pct_at_dcl": 66.3,
+   "p": 0.08,
+   "camel_p": 0.23
+  },
+  {
+   "key": "taker7",
+   "pct_at_dcl": 49.1,
+   "p": 0.93,
+   "camel_p": 0.82
+  },
+  {
+   "key": "stable30",
+   "pct_at_dcl": 46.4,
+   "p": 0.29,
+   "camel_p": 0.54,
+   "lower_low": 34.6,
+   "higher_low": 59.8,
+   "n_ll": 13,
+   "n_hl": 15
+  },
+  {
+   "key": "cbprem7",
+   "pct_at_dcl": 46.1,
+   "p": 0.38,
+   "camel_p": 0.21,
+   "hi": {
+    "fwd30": 8.5,
+    "fwd_p": 0.06,
+    "fwd_n": 30
+   },
+   "lower_low": 31.5,
+   "higher_low": 61.7,
+   "n_ll": 13,
+   "n_hl": 15
+  },
+  {
+   "key": "cme_lev",
+   "pct_at_dcl": 48.3,
+   "p": 0.75,
+   "camel_p": 0.68
+  },
+  {
+   "key": "cme_am",
+   "pct_at_dcl": 54.2,
+   "p": 0.28,
+   "camel_p": 0.81
+  },
+  {
+   "key": "cu_spec",
+   "pct_at_dcl": 54.9,
+   "p": 0.94,
+   "camel_p": 0.81
+  },
+  {
+   "key": "cugo_z",
+   "pct_at_dcl": 53.8,
+   "p": 0.38,
+   "camel_p": 0.25
+  },
+  {
+   "key": "vix",
+   "pct_at_dcl": 51.0,
+   "p": 0.91,
+   "camel_p": 0.89,
+   "hi": {
+    "lift": 1.62,
+    "recall": 0.28,
+    "days": 177
+   }
+  },
+  {
+   "key": "gdelt14",
+   "pct_at_dcl": 43.8,
+   "p": 0.49,
+   "camel_p": 0.35
+  },
+  {
+   "key": "ret30",
+   "pct_at_dcl": 31.4
+  }
+ ],
+ "crossed": []
+}

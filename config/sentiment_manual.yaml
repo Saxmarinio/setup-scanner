@@ -1,0 +1,19 @@
+# Hand-entered sentiment readings with no dependable free feed.
+# Each entry is drawn as an annotated marker on the BTC price panel.
+#
+#   date:   YYYY-MM-DD
+#   kind:   aaii | bofa_cash | headline | other
+#   value:  number (optional - headlines usually have none)
+#   note:   short text shown on hover
+#
+# Why these are manual (checked 23 Nov 2026):
+#   AAII bull-bear spread  aaii.com/files/surveys/sentiment.xls returns an HTML
+#                          stub to scripts. Weekly, Thursdays.
+#   BofA FMS cash level    paid survey; the headline number is widely reported.
+#   Google Trends          pytrends is rate-limited (429), not fit for a nightly job.
+#
+# Examples (uncomment and edit):
+# - {date: 2026-11-20, kind: aaii, value: -18.5, note: "AAII bull-bear spread"}
+# - {date: 2026-11-18, kind: bofa_cash, value: 3.9, note: "BofA FMS cash %"}
+# - {date: 2026-11-21, kind: headline, note: "pawnbroker queues reported"}
+entries: []
