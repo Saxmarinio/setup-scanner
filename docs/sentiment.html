@@ -50,11 +50,31 @@ td.sig{color:#26c6a6} td.ns{color:var(--dim)}
 .notes{color:var(--dim);font-size:12.5px} .notes li{margin:3px 0}
 .alert{background:#3b2a14;border:1px solid #ff9800;color:#ffcc80;border-radius:4px;padding:8px 12px;font-size:12.5px;margin:8px 0}
 .legend{font-size:11.5px;color:var(--dim)} .legend i{font-style:normal;margin-right:12px}
+.sig{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin-bottom:14px}
+.sig .head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.sig .count{font-size:22px;font-weight:700}
+.sig .count.live{color:#ffb74d}
+.sig .cav{color:var(--dim);font-size:12px;max-width:760px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:4px;padding:10px 12px;background:#161a24;opacity:.55}
+.card.on{opacity:1;border-color:#ffa726;background:linear-gradient(180deg,rgba(255,167,38,.13),rgba(255,167,38,.03));box-shadow:0 0 0 1px rgba(255,167,38,.25) inset}
+.card.held{opacity:.85;border-style:dashed;border-color:#8d6e3a}
+.card .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .n{font-weight:600;font-size:13.5px}
+.card .st{font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:1px 6px;border-radius:3px;background:#2a2e39;color:var(--dim)}
+.card.on .st{background:#ffa726;color:#131722}
+.card .g{font-size:10.5px;margin-top:2px}
+.card .b{font-size:12px;color:var(--txt);margin-top:6px;line-height:1.45}
+.card .b .dim{color:var(--dim)}
+.ep{margin-top:12px}
+.ep table td,.ep table th{padding:3px 8px}
 @media (max-width:640px){body{padding:14px 12px 40px}.tile .pct{font-size:20px}}
 </style></head><body><div class=page>
 
 <div class=top><h1>Crowd Sentiment</h1><a href="index.html">&larr; dashboard</a></div>
 <div class=sub id=sub>loading&hellip;</div>
+
+<div class=sig id=signals></div>
 
 <div class=regime id=regime></div>
 
@@ -168,7 +188,8 @@ function tiles(){
   for(const k of keys){
     const s=D.series[k], i=lastIdx(s.pct), p=i<0?null:s.pct[i], f=D.feeds[FEEDOF[k]]||{};
     const [vt,vc]=verdict(k);
-    h+=`<div class="tile ${band(p)}"><div class=rail style="background:${s.tier===1?"var(--tier1)":"var(--tier2)"}"></div>
+    const sg=SIGNALS.find(x=>x.key===k), lit=sg&&inTail(p,sg.tail)&&!(sg.regime&&D.regime&&D.regime.regime!==sg.regime);
+    h+=`<div class="tile ${band(p)}" style="${lit?"border-color:#ffa726;box-shadow:0 0 0 1px rgba(255,167,38,.35) inset":""}"><div class=rail style="background:${s.tier===1?"var(--tier1)":"var(--tier2)"}"></div>${lit?'<div style="position:absolute;top:8px;right:10px;font-size:10px;font-weight:700;color:#131722;background:#ffa726;border-radius:3px;padding:0 5px">SIGNAL</div>':""}
       <div class=lab>${s.label}</div>
       <div class=row><div class=pct>${p===null?"–":p.toFixed(0)}<small>pct</small></div><div class=raw>${fmtRaw(k,i<0?null:s.raw[i])}</div></div>
       ${spark(s.pct)}
@@ -176,6 +197,85 @@ function tiles(){
       ${f.stale?`<div class=stale>feed stale${f.last?" since "+f.last:""}</div>`:""}</div>`;
   }
   $("#tiles").innerHTML=h;
+}
+
+// The conditions the evidence ties to BTC daily cycle lows, each with the tail
+// that matters. Deliberately a checklist, not a score: the spec rules out a
+// composite, since any weighting of two independent series would be fitted.
+// `regime` gates a condition the evidence says only means something in one
+// regime (fear marks lower-low lows, not higher-low ones).
+const SIGNALS=[
+  {key:"global_ls", tail:"hi", name:"Crowd crowded long", grade:"tested",
+   what:"Binance retail accounts net long into the drop - the dip is being bought."},
+  {key:"tt_acct_ls",tail:"hi", name:"Top traders crowded long", grade:"tested",
+   what:"Binance's top-trader accounts leaning long as well."},
+  {key:"wiki",      tail:"hi", name:"Attention spike", grade:"tested",
+   what:"Wikipedia traffic well above its yearly norm - crash-driven curiosity."},
+  {key:"fng",       tail:"lo", name:"Extreme fear", grade:"price-echo", regime:"lower-low",
+   what:"Fear & Greed in its bottom decile. Mostly restates the price fall."},
+  {key:"oi30",      tail:"lo", name:"Leverage flushed", grade:"price-echo",
+   what:"Open interest down hard over 30 days - positions closed out."},
+  {key:"vix",       tail:"hi", name:"Equity stress", grade:"context",
+   what:"VIX in its top decile. Cross-asset risk-off."},
+];
+const inTail=(p,t)=>p!==null&&p!==undefined&&(t==="hi"?p>=90:p<=10);
+function runLength(arr,t){ let i=lastIdx(arr), n=0; while(i>=0&&inTail(arr[i],t)){ n++; i--; } return n; }
+
+function signalsBox(){
+  const base=E.base_rate||0.26, reg=D.regime&&D.regime.regime;
+  let live=0;
+  const cards=SIGNALS.map(sg=>{
+    const s=D.series[sg.key]; if(!s) return "";
+    const i=lastIdx(s.pct), p=i<0?null:s.pct[i], tail=inTail(p,sg.tail);
+    const gated = sg.regime && reg!==sg.regime;
+    const on = tail && !gated; if(on) live++;
+    const tl=(EV[sg.key]||{})[sg.tail]||{};
+    // lift x base rate = the share of extreme days that sat within a week of
+    // a DCL. 1.63 x 0.26 = 42%: said plainly, "about 4 in 10".
+    const prec = tl.lift ? Math.round(tl.lift*base*100) : null;
+    const gcol = sg.grade==="tested"?"#26c6a6":sg.grade==="price-echo"?"#ffa726":"#9e9e9e";
+    const days = runLength(s.pct, sg.tail);
+    const pctTxt = p===null?"–":p.toFixed(0)+(p>=99.5?" (max of the past year)":"");
+    let body;
+    if(on) body=`<b>On for ${days} day${days===1?"":"s"}</b> &middot; percentile ${pctTxt}. `
+      + (prec!==null ? `At past readings this extreme, about <b>${prec} in 100</b> days were within a week of a cycle low <span class=dim>(${tl.lift.toFixed(2)}&times; the base rate; ${Math.round(tl.recall*100)}% of lows showed one)</span>.`
+                     : `<span class=dim>No tail statistic in the evidence table for this series.</span>`);
+    else if(tail&&gated) body=`In its tail (percentile ${pctTxt}) but this is a <b>${reg}</b> cycle. At higher-low DCLs Fear &amp; Greed averaged the 54th percentile - extreme fear there has not marked lows.`;
+    else body=`<span class=dim>Off &middot; percentile ${pctTxt} (fires at ${sg.tail==="hi"?"&ge;90":"&le;10"}).</span>`;
+    return `<div class="card ${on?"on":tail&&gated?"held":""}">
+      <div class=t><span class=n>${sg.name}</span><span class=st>${on?"ON":tail&&gated?"HELD":"off"}</span></div>
+      <div class=g style="color:${gcol}">${sg.grade}</div>
+      <div class=b>${sg.what}<br>${body}</div></div>`;
+  }).join("");
+  $("#signals").innerHTML=`<div class=head>
+      <span class="count ${live?"live":""}">${live} signal${live===1?"":"s"} on now</span>
+      <span class=cav>Conditions that have tended to sit within about a week of BTC daily cycle lows.
+      They are not entries: they fire away from lows too, and most extreme days were <i>not</i> near a low.
+      Tested series carry information beyond price; price-echoes mostly restate the move.</span></div>
+    <div class=cards>${cards}</div>${episodes()}`;
+}
+
+// Past episodes of the headline condition: both crowd ratios in their top
+// decile together. Episode = first day of a run, with a gap of more than 10
+// days before the next counts as new (the spec's forward-return rule).
+function episodes(){
+  const a=D.series.global_ls.pct, b=D.series.tt_acct_ls.pct, n=D.dates.length, out=[];
+  let last=-1e9;
+  for(let i=0;i<n;i++){
+    if(inTail(a[i],"hi")&&inTail(b[i],"hi")){ if(i-last>10) out.push(i); last=i; }
+  }
+  if(!out.length) return "";
+  const dcl=D.dcls.map(d=>Date.parse(d.date));
+  const ret=(i,k)=> i+k<n && D.close[i] && D.close[i+k] ? (D.close[i+k]/D.close[i]-1)*100 : null;
+  const f=v=>v===null?'<span style="color:#4a505e">pending</span>':`<span style="color:${v>=0?"#26a69a":"#ef5350"}">${v>=0?"+":""}${v.toFixed(1)}%</span>`;
+  const rows=out.slice(-12).reverse().map(i=>{
+    const t=Date.parse(D.dates[i]);
+    let best=null; for(const d of dcl){ const g=Math.round((d-t)/864e5); if(best===null||Math.abs(g)<Math.abs(best)) best=g; }
+    const near = best===null?"–":Math.abs(best)<=7?`<b style="color:#ffb74d">${best>=0?"+":""}${best}d</b>`:`${best>=0?"+":""}${best}d`;
+    return `<tr><td>${D.dates[i]}</td><td>$${Math.round(D.close[i]).toLocaleString()}</td><td>${f(ret(i,7))}</td><td>${f(ret(i,30))}</td><td>${near}</td></tr>`;
+  }).join("");
+  return `<div class=ep><div class=legend style="margin-bottom:4px"><b style="color:var(--txt)">Last times both crowd ratios hit their top decile together</b> &mdash; ${out.length} episodes since the L/S data began. Highlighted = within a week of a DCL in config/btc_dcl.txt.</div>
+    <div class=scroll><table><tr><th>Episode start</th><th>BTC</th><th>+7d</th><th>+30d</th><th>Nearest DCL</th></tr>${rows}</table></div></div>`;
 }
 
 function regimeBox(){
@@ -234,11 +334,28 @@ function tierFig(div, keys, opts={}){
       tr.push({x,y:s.pct,type:"scatter",mode:"lines",yaxis:"y"+pAx,connectgaps:false,
                line:{color:VIEW==="pct"?COL[k]:"rgba(200,204,212,.45)",width:VIEW==="pct"?1.3:1},
                hovertemplate:s.label+" pct %{y:.0f}<extra></extra>"});
+    // Shade every stretch this series spent in its signal tail, on its own row,
+    // so past occurrences - and what price did next - are visible at a glance.
+    const sg=SIGNALS.find(x=>x.key===k);
+    if(sg){ let st=null;
+      for(let j=0;j<=s.pct.length;j++){ const inn=j<s.pct.length&&inTail(s.pct[j],sg.tail);
+        if(inn&&st===null) st=j;
+        if(!inn&&st!==null){ lay.shapes.push({type:"rect",xref:"x",yref:"paper",x0:D.dates[st],x1:D.dates[Math.min(j,s.pct.length-1)],
+          y0:doms[i+1][0],y1:doms[i+1][1],fillcolor:sg.tail==="hi"?"rgba(255,167,38,.16)":"rgba(66,165,245,.16)",line:{width:0},layer:"below"}); st=null; } } }
     const stale = f.stale ? `  <span style="color:#ef5350">${f.last?"stale since "+f.last:"feed unavailable"}</span>` : "";
     lay.annotations.push({xref:"paper",yref:"paper",x:0,y:doms[i+1][1],xanchor:"left",yanchor:"bottom",
       showarrow:false,font:{size:11.5,color:"#d1d4dc"},
       text:`<b>${s.label}</b>  <span style="color:#787b86">[${vt}]</span>${stale}`});
   });
+  if(opts.manual){
+    // Price-row markers at each "crowd long" episode start (both L/S ratios in
+    // their top decile), the condition in the panel above.
+    const a=D.series.global_ls.pct, b=D.series.tt_acct_ls.pct, mx=[], my=[]; let last=-1e9;
+    for(let j=0;j<D.dates.length;j++) if(inTail(a[j],"hi")&&inTail(b[j],"hi")){ if(j-last>10){ mx.push(D.dates[j]); my.push(D.close[j]*0.93); } last=j; }
+    tr.push({x:mx,y:my,type:"scatter",mode:"markers",yaxis:"y",name:"crowd long",
+      marker:{symbol:"triangle-up",size:9,color:"#ffa726",line:{color:"#131722",width:1}},
+      hovertemplate:"crowd crowded long (both L/S &ge;90th)<extra></extra>"});
+  }
   for(const dc of D.dcls) lay.shapes.push({type:"line",xref:"x",yref:"paper",x0:dc.date,x1:dc.date,y0:0,y1:1,
       line:{color:dc.lower_low===true?"rgba(239,83,80,.7)":dc.lower_low===false?"rgba(38,166,154,.7)":"rgba(150,150,150,.5)",width:1.2,dash:"dot"}});
   if(opts.manual) for(const m of D.manual){
@@ -402,6 +519,6 @@ function bind(){
                            fetch("sentiment/evidence.json").then(r=>r.json()).catch(()=>({rows:[]}))]);
   for(const r of E.rows||[]) EV[r.key]=r;
   $("#sub").innerHTML=`BTC crowd positioning, attention and macro context around daily cycle lows &middot; data to ${D.asof} &middot; built ${D.built}`;
-  bind(); regimeBox(); tiles(); drawAll(); monthlyFig(); evidence(); feedTable();
+  bind(); signalsBox(); regimeBox(); tiles(); drawAll(); monthlyFig(); evidence(); feedTable();
 })();
 </script></body></html>
