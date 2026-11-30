@@ -1,0 +1,242 @@
+//@version=6
+// Momentum Risk Meter - Stage 2 (timing). Steve Boon research build, Nov 2026. DAILY bars. ASCII only.
+// Cycle clock from YOUR last verified DCL date, cross-asset sync, compression ("coil", 0-10), squeeze releases,
+// plus a slow cycle-valuation row (distance from 200W SMA and from the power-law trend, as percentiles of history).
+// Forward-return audit (stage_audit_results.md): inside the BTC window the next 20 days averaged -2.4% vs any day -
+// the low is still forming, so window + sync is a WATCH state, not an entry. Coil/sync showed no forward edge.
+// Valuation (mean_reversion_results.md): cheaper = better 6-12 month returns on BTC/ETH/XRP. Context, not timing.
+//
+// UPDATED Nov 2026 - REAL CYCLE BANDS. The old auto windows (BTC 42-111, ETH 13-35, XRP 59-75) were guesses and
+// were wrong. CF Trading publishes an optimised daily and weekly window per asset; 35 of them are transcribed
+// below. The corrected figures for the three that were hardcoded:
+//     BTC 42-111 -> 57-68      ETH 13-35 -> 19-29      XRP 59-75 -> 48-60
+//
+// HOW MUCH WEIGHT THE WINDOW DESERVES - read this before trusting a countdown:
+//  - The band is an EXPECTATION, not a description. CF's own chart markers fall inside CF's own published band
+//    only about 33% of the time (48 labelled cycles across 8 assets). COIN's markers read 96,47,46,92,60,61
+//    against a published 66-74: not one inside.
+//  - There is NO CLOCK. GDXJ's 54-cycle chain, 2021-2026, shows zero phase compensation: a long cycle is not
+//    paid back by a short one. Randomly reordering the same 54 counts gives just as tight a phase (p = 0.66),
+//    and the phase error drifts more than a full cycle without returning.
+//  - So "a DCL is due in N days" has no support in the data. The window is loose context. What survives is
+//    cycle-low FAILURE as invalidation, which is structural rather than temporal.
+//
+// UNITS. The count is in BARS of the chart timeframe. On a US equity or ETF a bar is a TRADING day, so a
+// "25 day" band spans about 35 calendar days; on crypto a bar is a calendar day. This clock counts CALENDAR
+// days from your DCL date, so on non-crypto symbols it is compared against a bar-count band - expect the
+// window to arrive early in calendar terms. Flagged in the table rather than silently fudged.
+indicator("MRM - Stage 2 timing", shorttitle="MRM-S2", overlay=false, max_labels_count=500)
+
+base = syminfo.basecurrency
+atr14 = ta.atr(14)
+
+// --------- Inputs: Stage 2 ---------
+grp2 = "Stage 2 - cycle clock"
+dclBTC = input.time(timestamp("2026-09-15T00:00:00"), "Last verified DCL - BTC", group=grp2)
+dclETH = input.time(timestamp("2026-10-15T00:00:00"), "Last verified DCL - ETH", group=grp2)
+dclXRP = input.time(timestamp("2026-10-30T00:00:00"), "Last verified DCL - XRP", group=grp2)
+dclOther = input.time(timestamp("2026-10-01T00:00:00"), "Last verified DCL - other symbols", group=grp2)
+useAutoWin = input.bool(true, "Auto window from CF published bands (35 assets)", group=grp2)
+winMinIn = input.int(22, "Window start (bars) if unknown or manual", group=grp2)
+winMaxIn = input.int(30, "Window end (bars) if unknown or manual", group=grp2)
+dclAny = input.time(timestamp("2026-10-01T00:00:00"), "Last verified DCL - this symbol (overrides below if set)", group=grp2)
+useAny = input.bool(false, "Use the single DCL date above for whatever symbol is loaded", group=grp2)
+grpS = "Stage 2 - cross-asset sync"
+symA_in = input.string("", "Sync symbol 1 (blank = auto, e.g. OKX:ETHUSDT)", group=grpS)
+symB_in = input.string("", "Sync symbol 2 (blank = auto, e.g. OKX:XRPUSDT)", group=grpS)
+
+
+grpV = "Cycle valuation"
+plFixed = input.bool(true, "BTC/ETH/XRP: use full-history power-law fit (CoinMetrics 2010-2026)", group=grpV)
+genOther = input.time(timestamp("2017-01-01T00:00:00"), "Genesis date for other symbols", group=grpV)
+
+grpD = "Display"
+showTable = input.bool(true, "Show status table", group=grpD)
+showRelease = input.bool(true, "Show squeeze releases on price chart", group=grpD)
+
+// =====================================================================
+// STAGE 2 - timing
+// =====================================================================
+lastDCL = useAny ? dclAny : base == "BTC" ? dclBTC : base == "ETH" ? dclETH : base == "XRP" ? dclXRP : dclOther
+
+// CF Trading optimised bands, transcribed Nov 2026: "dLo,dHi,wLo,wHi" (daily in bars, weekly in weeks).
+// WULF is deliberately absent - CF lists D 46-377, which implies a weekly cycle SHORTER than a daily one,
+// so that entry is broken and the manual fallback is safer than a number that cannot be right.
+cfKey = base != "" ? str.upper(base) : str.upper(syminfo.ticker)
+cfSpec = switch cfKey
+    "BTC"   => "57,68,17,22"
+    "ETH"   => "19,29,8,10"
+    "SOL"   => "27,33,14,17"
+    "BNB"   => "22,28,10,12"
+    "XRP"   => "48,60,12,37"
+    "DOGE"  => "22,27,11,16"
+    "ZEC"   => "27,43,16,19"
+    "LINK"  => "22,26,10,15"
+    "SPY"   => "33,54,17,22"
+    "QQQ"   => "36,48,17,22"
+    "GDX"   => "25,31,24,31"
+    "GDXJ"  => "22,26,28,36"
+    "SILJ"  => "21,28,19,24"
+    "MSTR"  => "56,72,21,32"
+    "MARA"  => "45,60,20,27"
+    "IREN"  => "28,40,13,18"
+    "NVDA"  => "20,28,11,15"
+    "TSLA"  => "25,45,14,19"
+    "AAPL"  => "40,56,15,21"
+    "MSFT"  => "42,67,15,27"
+    "AMZN"  => "38,48,18,23"
+    "COIN"  => "66,74,24,33"
+    "GOOGL" => "54,61,18,26"
+    "META"  => "23,77,11,24"
+    "XAUUSD"=> "21,26,18,22"
+    "GOLD"  => "21,26,18,22"
+    "XAGUSD"=> "26,31,27,29"
+    "SILVER"=> "26,31,27,29"
+    "PLATINUM"  => "48,65,20,26"
+    "PALLADIUM" => "23,66,11,27"
+    "USOIL" => "39,48,17,20"
+    "UKOIL" => "32,40,14,18"
+    "WHEAT" => "40,55,14,26"
+    "SUGAR" => "20,38,8,27"
+    "SOYBEAN"   => "40,55,19,28"
+    "CORN"  => "32,40,15,19"
+    "DXY"   => "20,32,11,14"
+    => ""
+cfKnown = useAutoWin and cfSpec != ""
+int winMin = winMinIn
+int winMax = winMaxIn
+int wkMin = na
+int wkMax = na
+if cfKnown
+    cfP = str.split(cfSpec, ",")
+    winMin := int(math.round(str.tonumber(array.get(cfP, 0))))
+    winMax := int(math.round(str.tonumber(array.get(cfP, 1))))
+    wkMin := int(math.round(str.tonumber(array.get(cfP, 2))))
+    wkMax := int(math.round(str.tonumber(array.get(cfP, 3))))
+// Crypto trades 7 bars a week, everything else about 5. The band is in BARS, the clock below counts
+// CALENDAR days, so on non-crypto the band is widened to calendar terms rather than compared wrongly.
+isCrypto = str.contains(str.upper(syminfo.type), "CRYPTO")
+calScale = isCrypto ? 1.0 : 7.0 / 5.0
+winMinC = int(math.round(winMin * calScale))
+winMaxC = int(math.round(winMax * calScale))
+cycleDay = math.floor((time - lastDCL) / 86400000)
+inWindow = cycleDay >= winMinC and cycleDay <= winMaxC
+lateCycle = cycleDay > winMaxC
+winPos = (cycleDay - winMinC) / math.max(winMaxC - winMinC, 1)
+
+autoA = base == "BTC" ? "OKX:ETHUSDT" : "OKX:BTCUSDT"
+autoB = base == "XRP" ? "OKX:ETHUSDT" : base == "ETH" ? "OKX:XRPUSDT" : "OKX:XRPUSDT"
+symA = symA_in == "" ? autoA : symA_in
+symB = symB_in == "" ? autoB : symB_in
+lowFlag() =>
+    ta.highest(low == ta.lowest(low, 10) ? 1 : 0, 3)
+syncA = request.security(symA, "D", lowFlag())
+syncB = request.security(symB, "D", lowFlag())
+sync = nz(syncA) > 0 and nz(syncB) > 0
+s2 = inWindow and sync
+
+// --------- Cycle valuation (slow; 6-12 month context) ---------
+expPct(float x) =>
+    var array<float> hist = array.new_float()
+    float p = na
+    if not na(x)
+        int lo = 0
+        int hi = array.size(hist)
+        while lo < hi
+            int mid = int((lo + hi) / 2)
+            if array.get(hist, mid) < x
+                lo := mid + 1
+            else
+                hi := mid
+        p := array.size(hist) >= 365 ? float(lo) / array.size(hist) : na
+        array.insert(hist, lo, x)
+    p
+sma1400 = ta.sma(close, 1400)
+d200w = math.log(close / sma1400)
+genTs = base == "BTC" ? timestamp("2009-01-03T00:00:00") : base == "ETH" ? timestamp("2015-07-30T00:00:00") : base == "XRP" ? timestamp("2012-06-02T00:00:00") : genOther
+xPL = math.log(math.max((time - genTs) / 86400000.0, 1.0))
+yPL = math.log(close)
+var float sN = 0.0
+var float sX = 0.0
+var float sY = 0.0
+var float sXX = 0.0
+var float sXY = 0.0
+float plA = na
+float plB = na
+if plFixed and base == "BTC"
+    plA := -37.5883
+    plB := 5.6333
+else if plFixed and base == "ETH"
+    plA := -9.3266
+    plB := 2.1076
+else if plFixed and base == "XRP"
+    plA := -28.4577
+    plB := 3.4094
+else if sN >= 730
+    plB := (sN * sXY - sX * sY) / (sN * sXX - sX * sX)
+    plA := (sY - plB * sX) / sN
+plRes = na(plA) ? na : yPL - (plA + plB * xPL)
+sN += 1
+sX += xPL
+sY += yPL
+sXX += xPL * xPL
+sXY += xPL * yPL
+pct200 = expPct(d200w)
+pctPL = expPct(plRes)
+valPct = na(pct200) ? pctPL : na(pctPL) ? pct200 : (pct200 + pctPL) / 2
+valTxt = na(valPct) ? "not enough history" : valPct < 1.0 / 3 ? "CHEAP" : valPct > 2.0 / 3 ? "RICH" : "MIDDLE"
+
+// Compression ("coil", 0-10): mean of six inputs, each scaled 0..1 (1 = most compressed of past year)
+pr(float x) => ta.percentrank(x, 364) / 100
+bbW = 4 * ta.stdev(close, 20) / ta.sma(close, 20)
+atr20 = ta.atr(20)
+kcW = 2 * 1.5 * atr20 / ta.ema(close, 20)
+donW = (ta.highest(high, 20) - ta.lowest(low, 20)) / close
+squeeze = 4 * ta.stdev(close, 20) < 2 * 1.5 * atr20
+var float sqDur = 0.0
+sqDur := squeeze ? sqDur + 1 : 0
+rng = high - low
+nr7 = rng == ta.lowest(rng, 7) ? 1.0 : 0.0
+p1 = 1 - pr(bbW)
+p2 = 1 - pr(bbW / kcW)
+p3 = 1 - pr(atr14 / close)
+p4 = 1 - pr(donW)
+p5 = math.min(sqDur / 20, 1)
+p6 = math.min(math.max(math.sum(nr7, 10) / 10 * 2, 0), 1)
+float cSum = 0.0
+int cN = 0
+for v in array.from(p1, p2, p3, p4, p5, p6)
+    if not na(v)
+        cSum += v
+        cN += 1
+coil = cN > 0 ? 10 * cSum / cN : na
+release = not squeeze and squeeze[1] and sqDur[1] >= 5
+
+
+// --------- Plots ---------
+coilCol = color.from_gradient(nz(coil), 0, 10, color.rgb(30, 42, 58), color.rgb(255, 234, 0))
+plot(coil, "Coil (0-10)", coilCol, style=plot.style_columns)
+plot(squeeze ? 10.5 : na, "Squeeze on", color.rgb(255, 234, 0), 3, plot.style_circles)
+hline(0, "Zero", color.new(color.gray, 50))
+bgcolor(inWindow ? color.new(color.blue, 80) : lateCycle ? color.new(color.orange, 85) : na, title="Cycle window (pane)")
+plot(cycleDay, "Cycle day", color.new(color.white, 100), display=display.data_window)
+plot(s2 ? 1 : 0, "Low watch (window AND sync)", color.new(color.white, 100), display=display.data_window)
+plotshape(showRelease and release, "Squeeze release", shape.diamond, location.abovebar, color.rgb(255, 234, 0), size=size.tiny, force_overlay=true)
+alertcondition(release, "Squeeze release", "MRM-S2: squeeze released")
+alertcondition(inWindow and not inWindow[1], "Cycle window opened", "MRM-S2: cycle-low window opened")
+alertcondition(s2 and not s2[1], "Low watch (window AND sync)", "MRM-S2: low watch - in window with cross-asset sync (watch state, not an entry)")
+
+var table tb = table.new(position.top_right, 2, 7, bgcolor=color.new(color.black, 20), border_width=1, border_color=color.new(color.gray, 70))
+cellTxt(int r, string a, string b, color c) =>
+    table.cell(tb, 0, r, a, text_color=color.silver, text_size=size.small, text_halign=text.align_left)
+    table.cell(tb, 1, r, b, text_color=c, text_size=size.small, text_halign=text.align_left)
+if showTable and barstate.islast
+    cellTxt(0, "Cycle day", str.tostring(cycleDay) + " of " + str.tostring(winMinC) + "-" + str.tostring(winMaxC) + (isCrypto ? "" : "cal") + (inWindow ? "  IN WINDOW" : lateCycle ? "  LATE" : "  early"), inWindow ? color.aqua : lateCycle ? color.orange : color.white)
+    cellTxt(1, "Sync", (nz(syncA) > 0 ? "Y" : "n") + " / " + (nz(syncB) > 0 ? "Y" : "n") + "  (" + symA + ", " + symB + ")", sync ? color.aqua : color.white)
+    cellTxt(2, "Coil", str.tostring(coil, "#.0") + (squeeze ? "  squeeze ON (" + str.tostring(sqDur) + " bars)" : ""), squeeze ? color.yellow : color.white)
+    cellTxt(3, "Stage 2 state", s2 ? "LOW WATCH (window + sync)" : "-", s2 ? color.aqua : color.white)
+    cellTxt(4, "Band source", (cfKnown ? "CF published " + str.tostring(winMin) + "-" + str.tostring(winMax) + " bars"
+         + (na(wkMin) ? "" : ", W " + str.tostring(wkMin) + "-" + str.tostring(wkMax) + "w") : "MANUAL - no CF band for " + cfKey)
+         + "  | band is an expectation, ~33% of real lows land in it; no phase clock",
+         cfKnown ? color.aqua : color.gray)
+    cellTxt(5, "Cycle valuation", valTxt + "  200W " + (na(d200w) ? "n/a" : str.tostring(d200w * 100, "+#.0;-#.0") + "% (pct " + (na(pct200) ? "-" : str.tostring(pct200 * 100, "#")) + ")") + "  power law " + (na(plRes) ? "n/a" : str.tostring(plRes, "+#.00;-#.00") + " (pct " + (na(pctPL) ? "-" : str.tostring(pctPL * 100, "#")) + ")"), na(valPct) ? color.gray : valPct < 1.0 / 3 ? color.lime : valPct > 2.0 / 3 ? color.red : color.white)

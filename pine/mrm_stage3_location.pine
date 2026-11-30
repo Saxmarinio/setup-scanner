@@ -1,0 +1,814 @@
+//@version=6
+// Momentum Risk Meter - Stage 3 (location). Steve Boon research build, Nov 2026. DAILY chart. ASCII only.
+// 1) Key levels: daily SMA100, daily SMA200, 50-week SMA, 200-week SMA (weekly values from completed weeks).
+// 2) S/R zones from ALL chart history, scored per 1% log-price bin from 7 ingredients (each scaled 0..1 by its own max):
+//    time at price | separate visits | reversal candles (pivot 5/5 + >= N ATR move away) | old ATH reversal candles |
+//    order blocks (last opposite candle before a close beyond the last pivot, until closed through) |
+//    fair value gaps (until closed through) | round numbers.  All but round numbers decay with a recency half-life.
+//    Bands on the price chart. Default 'Levels': confirmed reaction pivots (pivot 5/5 + >= 4 ATR move away) clustered
+//    within +-0.8%; score = sum of pivot weights (1 + leg into the pivot/10 ATR, x2 old ATH, half-life decay) x1.5 if the
+//    level was both support and resistance, +0.25 round number. Band green while price is above it, red while below
+//    (flips only when a close clears the band). Opacity = strength. Also: order blocks or scored zones (input).
+//    MS = market structure shift: close beyond the last swing high/low against the trend, drawn at the move's extreme.
+//    Green = below price, red = above, amber = price inside. If an older version sat in its own pane, REMOVE the
+//    indicator from the chart and add it again: TradingView keeps an existing instance in its old pane.
+// 3) "R" = 4H reaction close: a 4H candle closes back above a zone after >= 3 of the last 12 4H closes sat at or
+//    below its top (lows held within 1 ATR4H of the zone), closing in the top 30% of its range, body >= 0.5 ATR4H.
+// 4) Gann 3-bar swing (daily and weekly): up bar = higher high AND higher low, down bar = lower high AND lower low,
+//    inside bars ignored, outside bars count neither way. Swing turns after 3 bars one way: "3U" / "3D".
+// TEST RESULTS (BTC/ETH/XRP 2017/18-2026, see stage3c_results.md): zones and R did NOT beat randomly shifted zones;
+// strength did not predict holds. Display tools only. Daily 3U followed 72% of BTC DCLs within 10 days (median 5d).
+//
+// STILL TRUE AFTER THE Nov 2026 SEQUENCE TEST, and worth restating because it is easy to forget once the zones
+// are drawn and look convincing. The order blocks defined here were wired into the Stage 4 setup sequence as the
+// SUPPORT step - the faithful version of "price drives into significant support". Across 84 crypto USDT pairs
+// 2018-2026 the gated sequence returned -0.020R against -0.006R for random entries with identical stop and exit
+// machinery. Using real order blocks instead of a crude pivot proxy made the test faithful to the design; it did
+// not make it profitable. Nothing here has been shown to predict a hold. Use the zones to decide WHERE you would
+// act and what your risk is, not WHETHER the level will hold.
+//
+// One measured result that does hold up and is worth leaning on: a cycle low that FAILS is a real invalidation.
+// That is structural. The timing side is not - see Stage 2's header for the no-clock finding.
+// FORWARD-RETURN AUDIT (stage_audit_results.md): close above D SMA100 / above all 3 noodle EMAs was followed by better
+// 20-day returns on BTC and ETH (trend filter). On XRP the effect was REVERSED (mean-reverting at 20-60 days).
+indicator("MRM - Stage 3 location", shorttitle="MRM-S3", overlay=true, max_boxes_count=500, max_labels_count=500, max_lines_count=500)
+
+// --------- Inputs ---------
+grpZ = "S/R zones"
+zoneMode = input.string("Levels", "Bands on price chart", options=["Levels", "Order blocks", "Scored zones", "Levels + order blocks", "None"], group=grpZ)
+nShow = input.int(12, "Max bands shown", minval=1, maxval=60, group=grpZ)
+nearPct = input.float(25.0, "Only bands within this % of price", minval=1, group=grpZ)
+grpLv = "Levels (Tyler style)"
+lvTol = input.float(0.8, "Cluster pivots within +- %", minval=0.1, step=0.1, group=grpLv)
+lvMin = input.float(0.4, "Min band half-height %", minval=0.05, step=0.05, group=grpLv)
+lvMax = input.float(1.2, "Max band half-height %", minval=0.1, step=0.1, group=grpLv)
+lvSep = input.float(1.0, "Min gap between shown levels %", minval=0, step=0.1, group=grpLv)
+lvFrom = input.string("Full history", "Draw bands from", options=["Full history", "Level origin"], group=grpLv)
+lvMinOp = input.int(88, "Weakest band transparency", minval=0, maxval=100, group=grpLv)
+lvMaxOp = input.int(15, "Strongest band transparency", minval=0, maxval=100, group=grpLv)
+lvPrice = input.bool(true, "Price label at right", group=grpLv)
+grpMS = "Market structure (MS)"
+msMode = input.string("Fractal 5", "MS swings", options=["Fractal 5", "Confirmed reversals", "Off"], group=grpMS)
+minStr = input.float(15.0, "Minimum zone strength (% of strongest)", minval=0, maxval=100, group=grpZ)
+binPct = input.float(1.0, "Bin width (% of price)", minval=0.2, maxval=5, step=0.1, group=grpZ)
+hlDays = input.int(365, "Recency half-life (bars, 0 = no decay)", minval=0, group=grpZ)
+visitGap = input.int(10, "New visit after this many bars away", minval=1, group=grpZ)
+revATR = input.float(4.0, "Reversal candle: move away >= ATR x", minval=0.5, group=grpZ)
+fvgMin = input.float(0.3, "Min FVG size (% of price)", minval=0, step=0.1, group=grpZ)
+boxBack = input.int(150, "Scored zones: draw from this many bars back", minval=5, group=grpZ)
+grpZW = "Zone ingredient weights (equal = untested default)"
+wTime = input.float(1.0, "Time at price", minval=0, step=0.1, group=grpZW, inline="w1")
+wVis = input.float(1.0, "Visits", minval=0, step=0.1, group=grpZW, inline="w1")
+wRev = input.float(1.0, "Reversal candles", minval=0, step=0.1, group=grpZW, inline="w2")
+wAth = input.float(1.0, "Old ATHs", minval=0, step=0.1, group=grpZW, inline="w2")
+wOb = input.float(1.0, "Order blocks", minval=0, step=0.1, group=grpZW, inline="w3")
+wFvg = input.float(1.0, "FVGs", minval=0, step=0.1, group=grpZW, inline="w3")
+wRnd = input.float(1.0, "Round numbers", minval=0, step=0.1, group=grpZW, inline="w4")
+
+grpR = "4H reaction close (R)"
+showR = input.bool(true, "Mark 4H reaction closes", group=grpR)
+rLook = input.int(12, "Consolidation lookback (4H bars)", minval=3, group=grpR)
+rConsol = input.int(3, "Min 4H closes at/below zone top", minval=1, group=grpR)
+rClosePos = input.float(0.7, "Close in top part of candle (0..1)", minval=0, maxval=1, group=grpR)
+rBody = input.float(0.5, "Min body (ATR4H x)", minval=0, group=grpR)
+rGap = input.int(18, "Min 4H bars between markers", minval=1, group=grpR)
+histBars = input.int(1500, "Markers: daily bars of history scanned", minval=50, group=grpR)
+extractEvery = input.int(5, "Rebuild zones every N bars (history)", minval=1, group=grpR)
+
+grpG = "Gann 3-bar swing"
+showGD = input.bool(true, "Daily 3U / 3D", group=grpG)
+showGW = input.bool(true, "Weekly W3U / W3D", group=grpG)
+gNeed = input.int(3, "Bars to turn the swing", minval=1, group=grpG)
+
+grpM = "Levels and table"
+showLevels = input.bool(true, "Plot D SMA100/200, 50W, 200W", group=grpM)
+showTable = input.bool(true, "Show status table", group=grpM)
+showWeak = input.bool(false, "Draw weak swing lows until taken", group=grpM)
+weakMaxAge = input.int(730, "Forget untaken weak lows after (bars)", minval=50, group=grpM)
+
+// --------- Levels and regime ---------
+base = syminfo.basecurrency
+atr14 = ta.atr(14)
+d100 = ta.sma(close, 100)
+d200 = ta.sma(close, 200)
+w50 = request.security(syminfo.tickerid, "W", ta.sma(close, 50)[1], lookahead=barmerge.lookahead_on)
+w200 = request.security(syminfo.tickerid, "W", ta.sma(close, 200)[1], lookahead=barmerge.lookahead_on)
+e12 = ta.ema(close, 12)
+e21 = ta.ema(close, 21)
+e35 = ta.ema(close, 35)
+regime = close > math.max(e12, math.max(e21, e35)) ? "above" : close < math.min(e12, math.min(e21, e35)) ? "below" : "inside"
+
+// --------- Zone engine: log-price bins on a fixed global grid ---------
+W = binPct / 100.0
+OFF = 2500
+NB = 5000
+binOf(float p) =>
+    math.max(0, math.min(NB - 1, int(math.floor(math.log(p) / W)) + OFF))
+binLo(int i) =>
+    math.exp((i - OFF) * W)
+g = hlDays > 0 ? math.pow(2.0, 1.0 / hlDays) : 1.0
+
+var array<float> aTime = array.new_float(NB, 0.0)
+var array<float> aVis = array.new_float(NB, 0.0)
+var array<float> aRev = array.new_float(NB, 0.0)
+var array<float> aAth = array.new_float(NB, 0.0)
+var array<int> aLast = array.new_int(NB, -1000000)
+var int minB = NB
+var int maxB = 0
+var float scale = 1.0
+if bar_index > 0
+    scale := scale * g
+
+// rescale guard (very long histories)
+var array<float> obLo = array.new_float()
+var array<float> obHi = array.new_float()
+var array<int> obSide = array.new_int()
+var array<float> obW = array.new_float()
+var array<int> obBar = array.new_int()
+var array<float> fvLo = array.new_float()
+var array<float> fvHi = array.new_float()
+var array<int> fvSide = array.new_int()
+var array<float> fvW = array.new_float()
+var array<int> fvBar = array.new_int()
+if scale > 1e100
+    for i = minB to maxB
+        array.set(aTime, i, array.get(aTime, i) / 1e100)
+        array.set(aVis, i, array.get(aVis, i) / 1e100)
+        array.set(aRev, i, array.get(aRev, i) / 1e100)
+        array.set(aAth, i, array.get(aAth, i) / 1e100)
+    if array.size(obW) > 0
+        for i = 0 to array.size(obW) - 1
+            array.set(obW, i, array.get(obW, i) / 1e100)
+    if array.size(fvW) > 0
+        for i = 0 to array.size(fvW) - 1
+            array.set(fvW, i, array.get(fvW, i) / 1e100)
+    scale := scale / 1e100
+
+// time at price + visits (bar t)
+i0 = binOf(low)
+i1 = binOf(high)
+minB := math.min(minB, i0)
+maxB := math.max(maxB, i1)
+nbr = i1 - i0 + 1
+for i = i0 to i1
+    array.set(aTime, i, array.get(aTime, i) + scale / nbr)
+    if bar_index - array.get(aLast, i) > visitGap
+        array.set(aVis, i, array.get(aVis, i) + scale)
+    array.set(aLast, i, bar_index)
+
+// reversal candles (pivot 5/5, credited once price moves revATR x ATR away before taking the pivot)
+pl = ta.pivotlow(low, 5, 5)
+ph = ta.pivothigh(high, 5, 5)
+athS = ta.max(high)
+var array<int> pBar = array.new_int()
+var array<int> pKind = array.new_int()
+var array<float> pLvl = array.new_float()
+var array<float> pAtr = array.new_float()
+var array<bool> pAth = array.new_bool()
+var array<float> pRLo = array.new_float()
+var array<float> pRHi = array.new_float()
+var array<float> pLeg = array.new_float()
+var float lastPH = na
+var float lastPL = na
+var float rawPH = na
+var float rawPL = na
+var array<float> lvP = array.new_float()
+var array<int> lvB = array.new_int()
+var array<int> lvK = array.new_int()
+var array<float> lvW = array.new_float()
+var float crSH = na
+var int crSHb = na
+var float crSL = na
+var int crSLb = na
+if not na(pl)
+    array.push(pBar, bar_index - 5)
+    array.push(pKind, 1)
+    array.push(pLvl, pl)
+    array.push(pAtr, atr14[5])
+    array.push(pAth, false)
+    array.push(pRLo, low[5])
+    array.push(pRHi, math.min(open[5], close[5]))
+    array.push(pLeg, na(rawPH) ? 0.0 : math.max(0.0, (rawPH - pl) / atr14[5]))
+    lastPL := pl
+    rawPL := pl
+if not na(ph)
+    array.push(pBar, bar_index - 5)
+    array.push(pKind, -1)
+    array.push(pLvl, ph)
+    array.push(pAtr, atr14[5])
+    array.push(pAth, ph >= athS[5])
+    array.push(pRLo, math.max(open[5], close[5]))
+    array.push(pRHi, high[5])
+    array.push(pLeg, na(rawPL) ? 0.0 : math.max(0.0, (ph - rawPL) / atr14[5]))
+    lastPH := ph
+    rawPH := ph
+while array.size(pBar) > 300
+    array.shift(pBar)
+    array.shift(pKind)
+    array.shift(pLvl)
+    array.shift(pAtr)
+    array.shift(pAth)
+    array.shift(pRLo)
+    array.shift(pRHi)
+    array.shift(pLeg)
+if array.size(pBar) > 0
+    for k = array.size(pBar) - 1 to 0
+        lv = array.get(pLvl, k)
+        aa = array.get(pAtr, k)
+        kd = array.get(pKind, k)
+        bool drop = false
+        bool credit = false
+        if kd == 1
+            if low < lv
+                drop := true
+            else if not na(aa) and high >= lv + revATR * aa
+                credit := true
+        else
+            if high > lv
+                drop := true
+            else if not na(aa) and low <= lv - revATR * aa
+                credit := true
+        if credit
+            wgt = scale * math.pow(g, -(bar_index - array.get(pBar, k)))
+            j0 = binOf(array.get(pRLo, k))
+            j1 = math.max(j0, binOf(array.get(pRHi, k)))
+            for i = j0 to j1
+                array.set(aRev, i, array.get(aRev, i) + wgt)
+                if kd == -1 and array.get(pAth, k)
+                    array.set(aAth, i, array.get(aAth, i) + wgt)
+            lg = array.get(pLeg, k)
+            array.push(lvP, lv)
+            array.push(lvB, array.get(pBar, k))
+            array.push(lvK, kd)
+            array.push(lvW, (1 + math.min(na(lg) ? 0.0 : lg, 20) / 10) * (kd == -1 and array.get(pAth, k) ? 2 : 1))
+            if kd == 1
+                crSL := lv
+                crSLb := array.get(pBar, k)
+            else
+                crSH := lv
+                crSHb := array.get(pBar, k)
+        if drop or credit
+            array.remove(pBar, k)
+            array.remove(pKind, k)
+            array.remove(pLvl, k)
+            array.remove(pAtr, k)
+            array.remove(pAth, k)
+            array.remove(pRLo, k)
+            array.remove(pRHi, k)
+            array.remove(pLeg, k)
+
+while array.size(lvP) > 2000
+    array.shift(lvP)
+    array.shift(lvB)
+    array.shift(lvK)
+    array.shift(lvW)
+
+// price history (for level colouring and MS extremes)
+var array<float> hC = array.new_float()
+var array<float> hH = array.new_float()
+var array<float> hL = array.new_float()
+array.push(hC, close)
+array.push(hH, high)
+array.push(hL, low)
+
+// market structure shift: close beyond the last swing high/low against the current structure.
+// The MS label is drawn back at the extreme of the move it ends (lowest low / highest high since that swing).
+var float fSH = na
+var int fSHb = na
+var float fSL = na
+var int fSLb = na
+if not na(pl)
+    fSL := pl
+    fSLb := bar_index - 5
+if not na(ph)
+    fSH := ph
+    fSHb := bar_index - 5
+var int msState = 0
+if msMode != "Off"
+    sH = msMode == "Fractal 5" ? fSH : crSH
+    sHb = msMode == "Fractal 5" ? fSHb : crSHb
+    sL = msMode == "Fractal 5" ? fSL : crSL
+    sLb = msMode == "Fractal 5" ? fSLb : crSLb
+    if not na(sH) and close > sH and msState != 1
+        int jx = sHb
+        for q = sHb to bar_index
+            if array.get(hL, q) < array.get(hL, jx)
+                jx := q
+        label.new(jx, array.get(hL, jx), "MS", style=label.style_label_up, color=color.rgb(0, 160, 110), textcolor=color.white, size=size.tiny, force_overlay=true)
+        msState := 1
+    else if not na(sL) and close < sL and msState != -1
+        int jx = sLb
+        for q = sLb to bar_index
+            if array.get(hH, q) > array.get(hH, jx)
+                jx := q
+        label.new(jx, array.get(hH, jx), "MS", style=label.style_label_down, color=color.rgb(230, 50, 60), textcolor=color.white, size=size.tiny, force_overlay=true)
+        msState := -1
+
+// order blocks
+var float lbLo = na
+var float lbHi = na
+var int lbBar = na
+var float luLo = na
+var float luHi = na
+var int luBar = na
+if not na(lastPH) and close > lastPH and not na(lbBar)
+    array.push(obLo, lbLo)
+    array.push(obHi, lbHi)
+    array.push(obSide, 1)
+    array.push(obW, scale * math.pow(g, -(bar_index - lbBar)))
+    array.push(obBar, lbBar)
+    lastPH := na
+if not na(lastPL) and close < lastPL and not na(luBar)
+    array.push(obLo, luLo)
+    array.push(obHi, luHi)
+    array.push(obSide, -1)
+    array.push(obW, scale * math.pow(g, -(bar_index - luBar)))
+    array.push(obBar, luBar)
+    lastPL := na
+if close < open
+    lbLo := low
+    lbHi := high
+    lbBar := bar_index
+if close > open
+    luLo := low
+    luHi := high
+    luBar := bar_index
+
+// fair value gaps
+if bar_index >= 2
+    if low > high[2] * (1 + fvgMin / 100)
+        array.push(fvLo, high[2])
+        array.push(fvHi, low)
+        array.push(fvSide, 1)
+        array.push(fvW, scale)
+        array.push(fvBar, bar_index)
+    if high < low[2] * (1 - fvgMin / 100)
+        array.push(fvLo, high)
+        array.push(fvHi, low[2])
+        array.push(fvSide, -1)
+        array.push(fvW, scale)
+        array.push(fvBar, bar_index)
+
+// mitigation (closed through the far side) and caps
+mitigate(array<float> zl, array<float> zh, array<int> zs, array<float> zw, array<int> zb) =>
+    if array.size(zl) > 0
+        for k = array.size(zl) - 1 to 0
+            s = array.get(zs, k)
+            if (s == 1 and close < array.get(zl, k)) or (s == -1 and close > array.get(zh, k))
+                array.remove(zl, k)
+                array.remove(zh, k)
+                array.remove(zs, k)
+                array.remove(zw, k)
+                array.remove(zb, k)
+    while array.size(zl) > 500
+        array.shift(zl)
+        array.shift(zh)
+        array.shift(zs)
+        array.shift(zw)
+        array.shift(zb)
+    0
+mitigate(obLo, obHi, obSide, obW, obBar)
+mitigate(fvLo, fvHi, fvSide, fvW, fvBar)
+
+// --------- Current zones (filled by extraction below; used by R on later bars) ---------
+var array<float> zLo = array.new_float()
+var array<float> zHi = array.new_float()
+var array<float> zSt = array.new_float()
+
+// --------- 4H reaction close (checked BEFORE this bar's zone rebuild, so no lookahead) ---------
+tf4 = timeframe.in_seconds() > 14400 ? "240" : timeframe.period
+[o4, h4, l4, c4] = request.security_lower_tf(syminfo.tickerid, tf4, [open, high, low, close])
+var array<float> c4buf = array.new_float()
+var array<float> l4buf = array.new_float()
+var float atr4 = na
+var float pc4 = na
+var int k4 = 0
+var int lastR4 = -100000
+bool rFire = false
+float rZoneLo = na
+float rZoneHi = na
+if array.size(c4) > 0
+    for j = 0 to array.size(c4) - 1
+        oo = array.get(o4, j)
+        hh = array.get(h4, j)
+        ll = array.get(l4, j)
+        cc = array.get(c4, j)
+        tr = na(pc4) ? hh - ll : math.max(hh - ll, math.max(math.abs(hh - pc4), math.abs(ll - pc4)))
+        atr4 := na(atr4) ? tr : atr4 + (tr - atr4) / 14
+        if array.size(c4buf) >= rLook and array.size(zLo) > 0 and k4 - lastR4 >= rGap and not na(pc4)
+            minL = array.min(l4buf)
+            strongC = hh > ll and (cc - ll) / (hh - ll) >= rClosePos and (cc - oo) >= rBody * atr4
+            if strongC
+                for z = 0 to array.size(zLo) - 1
+                    top = array.get(zHi, z)
+                    bot = array.get(zLo, z)
+                    if cc > top and pc4 <= top and minL <= top and minL >= bot - atr4
+                        int cnt = 0
+                        for q = 0 to array.size(c4buf) - 1
+                            if array.get(c4buf, q) <= top
+                                cnt += 1
+                        if cnt >= rConsol
+                            rFire := true
+                            rZoneLo := bot
+                            rZoneHi := top
+                            lastR4 := k4
+                            break
+        array.push(c4buf, cc)
+        array.push(l4buf, ll)
+        if array.size(c4buf) > rLook
+            array.shift(c4buf)
+            array.shift(l4buf)
+        pc4 := cc
+        k4 += 1
+
+// --------- Zone extraction ---------
+roundW(int i) =>
+    p0 = binLo(i)
+    p1 = binLo(i + 1)
+    D = math.pow(10, math.floor(math.log10(p0)))
+    hs = D / 2
+    m = math.ceil(p0 / hs) * hs
+    m < p1 ? (math.abs(m / D - math.round(m / D)) < 1e-9 ? 1.0 : 0.5) : 0.0
+
+var array<float> ssKeep = array.new_float()
+var int loKeep = 0
+var float mxKeep = 0.0
+doExtract = barstate.islast or (bar_index >= last_bar_index - histBars and bar_index % extractEvery == 0)
+if doExtract
+    lo = math.max(minB - 3, 1)
+    hi = math.min(maxB + 3, NB - 2)
+    nR = hi - lo + 1
+    obA = array.new_float(nR, 0.0)
+    fvA = array.new_float(nR, 0.0)
+    if array.size(obLo) > 0
+        for k = 0 to array.size(obLo) - 1
+            j0 = binOf(array.get(obLo, k))
+            j1 = math.max(j0, binOf(array.get(obHi, k)))
+            if j1 >= lo and j0 <= hi
+                for i = math.max(j0, lo) to math.min(j1, hi)
+                    array.set(obA, i - lo, array.get(obA, i - lo) + array.get(obW, k))
+    if array.size(fvLo) > 0
+        for k = 0 to array.size(fvLo) - 1
+            j0 = binOf(array.get(fvLo, k))
+            j1 = math.max(j0, binOf(array.get(fvHi, k)))
+            if j1 >= lo and j0 <= hi
+                for i = math.max(j0, lo) to math.min(j1, hi)
+                    array.set(fvA, i - lo, array.get(fvA, i - lo) + array.get(fvW, k))
+    rdA = array.new_float(nR, 0.0)
+    float mT = 0.0
+    float mV = 0.0
+    float mR = 0.0
+    float mA = 0.0
+    float mO = 0.0
+    float mF = 0.0
+    float mD = 0.0
+    for i = lo to hi
+        array.set(rdA, i - lo, roundW(i))
+        mT := math.max(mT, array.get(aTime, i))
+        mV := math.max(mV, array.get(aVis, i))
+        mR := math.max(mR, array.get(aRev, i))
+        mA := math.max(mA, array.get(aAth, i))
+        mO := math.max(mO, array.get(obA, i - lo))
+        mF := math.max(mF, array.get(fvA, i - lo))
+        mD := math.max(mD, array.get(rdA, i - lo))
+    sc = array.new_float(nR, 0.0)
+    for i = lo to hi
+        r = i - lo
+        v = (mT > 0 ? wTime * array.get(aTime, i) / mT : 0) + (mV > 0 ? wVis * array.get(aVis, i) / mV : 0) + (mR > 0 ? wRev * array.get(aRev, i) / mR : 0) + (mA > 0 ? wAth * array.get(aAth, i) / mA : 0) + (mO > 0 ? wOb * array.get(obA, r) / mO : 0) + (mF > 0 ? wFvg * array.get(fvA, r) / mF : 0) + (mD > 0 ? wRnd * array.get(rdA, r) / mD : 0)
+        array.set(sc, r, v)
+    ss = array.new_float(nR, 0.0)
+    float mx = 0.0
+    for r = 0 to nR - 1
+        a0 = r > 0 ? array.get(sc, r - 1) : 0.0
+        a2 = r < nR - 1 ? array.get(sc, r + 1) : 0.0
+        v = 0.25 * a0 + 0.5 * array.get(sc, r) + 0.25 * a2
+        array.set(ss, r, v)
+        mx := math.max(mx, v)
+    ssKeep := ss
+    loKeep := lo
+    mxKeep := mx
+    cLo = array.new_float()
+    cHi = array.new_float()
+    cSt = array.new_float()
+    if mx > 0
+        for r = 1 to nR - 2
+            v = array.get(ss, r)
+            if v >= minStr / 100 * mx and v >= array.get(ss, r - 1) and v > array.get(ss, r + 1)
+                int a = r
+                int b = r
+                while a > 0 and r - a < 2 and array.get(ss, a - 1) >= 0.5 * v
+                    a -= 1
+                while b < nR - 1 and b - r < 2 and array.get(ss, b + 1) >= 0.5 * v
+                    b += 1
+                array.push(cLo, binLo(a + lo))
+                array.push(cHi, binLo(b + lo + 1))
+                array.push(cSt, v / mx)
+    array.clear(zLo)
+    array.clear(zHi)
+    array.clear(zSt)
+    if array.size(cSt) > 0
+        idx = array.sort_indices(cSt, order.descending)
+        for q = 0 to array.size(idx) - 1
+            k = array.get(idx, q)
+            ql = array.get(cLo, k)
+            qh = array.get(cHi, k)
+            bool ok = true
+            if array.size(zLo) > 0
+                for z = 0 to array.size(zLo) - 1
+                    if not (qh <= array.get(zLo, z) or ql >= array.get(zHi, z))
+                        ok := false
+                        break
+            if ok
+                array.push(zLo, ql)
+                array.push(zHi, qh)
+                array.push(zSt, array.get(cSt, k))
+
+// --------- Draw bands on the price chart (last bar) ---------
+// Order blocks: unmitigated OB candles drawn from their origin bar, extended right. Strength = highest scored-profile
+// value inside the block / highest value anywhere (0..100).
+var array<box> boxes = array.new<box>()
+float supLo = na
+float supHi = na
+float supSt = na
+float resLo = na
+float resHi = na
+float resSt = na
+strengthAt(float a, float b) =>
+    float st = 0.0
+    if mxKeep > 0 and array.size(ssKeep) > 0
+        j0 = binOf(a) - loKeep
+        j1 = math.max(j0, binOf(b) - loKeep)
+        if j1 >= 0 and j0 <= array.size(ssKeep) - 1
+            for r = math.max(j0, 0) to math.min(j1, array.size(ssKeep) - 1)
+                st := math.max(st, array.get(ssKeep, r) / mxKeep)
+    st
+bandCol(float a, float b) =>
+    b < close ? color.rgb(0, 200, 120) : a > close ? color.rgb(255, 70, 70) : color.rgb(255, 193, 7)
+if barstate.islast
+    while array.size(boxes) > 0
+        box.delete(array.pop(boxes))
+    bool useOB = zoneMode == "Order blocks" or zoneMode == "Levels + order blocks"
+    bool useZ = zoneMode == "Scored zones"
+    bool useLv = zoneMode == "Levels" or zoneMode == "Levels + order blocks"
+    // ---- Levels: cluster confirmed reaction pivots; colour each band green while price is above it, red below
+    if useLv and array.size(lvP) > 0
+        tol = lvTol / 100
+        idx = array.sort_indices(lvP, order.ascending)
+        nP = array.size(idx)
+        cL = array.new_float()
+        cLo = array.new_float()
+        cHi = array.new_float()
+        cSc = array.new_float()
+        cB = array.new_int()
+        int i = 0
+        while i < nP
+            p0 = array.get(lvP, array.get(idx, i))
+            int j = i
+            while j + 1 < nP and array.get(lvP, array.get(idx, j + 1)) <= p0 * (1 + 2 * tol)
+                j += 1
+            float sw = 0.0
+            float swp = 0.0
+            bool hasL = false
+            bool hasH = false
+            int b0 = bar_index
+            for q = i to j
+                m = array.get(idx, q)
+                dec = hlDays > 0 ? math.pow(0.5, (bar_index - array.get(lvB, m)) / hlDays) : 1.0
+                ww = array.get(lvW, m) * dec
+                sw += ww
+                swp += ww * array.get(lvP, m)
+                hasL := hasL or array.get(lvK, m) == 1
+                hasH := hasH or array.get(lvK, m) == -1
+                b0 := math.min(b0, array.get(lvB, m))
+            lvl = swp / sw
+            pHi = array.get(lvP, array.get(idx, j))
+            bLo = math.max(math.min(p0, lvl * (1 - lvMin / 100)), lvl * (1 - lvMax / 100))
+            bHi = math.min(math.max(pHi, lvl * (1 + lvMin / 100)), lvl * (1 + lvMax / 100))
+            sc = sw * (hasL and hasH ? 1.5 : 1.0)
+            D = math.pow(10, math.floor(math.log10(bLo)))
+            mR = math.ceil(bLo / (D / 2)) * (D / 2)
+            if mR <= bHi
+                sc += 0.25
+            array.push(cL, lvl)
+            array.push(cLo, bLo)
+            array.push(cHi, bHi)
+            array.push(cSc, sc)
+            array.push(cB, b0)
+            i := j + 1
+        mxS = array.max(cSc)
+        ord = array.sort_indices(cSc, order.descending)
+        sel = array.new_int()
+        for q = 0 to array.size(ord) - 1
+            if array.size(sel) >= nShow
+                break
+            m = array.get(ord, q)
+            lvl = array.get(cL, m)
+            if math.abs(lvl / close - 1) <= nearPct / 100
+                bool ok = true
+                if array.size(sel) > 0
+                    for z = 0 to array.size(sel) - 1
+                        if math.abs(lvl / array.get(cL, array.get(sel, z)) - 1) < lvSep / 100
+                            ok := false
+                            break
+                if ok
+                    array.push(sel, m)
+        nSel = array.size(sel)
+        if nSel > 0
+            budget = math.max(1, int(440 / nSel))
+            hN = array.size(hC)
+            for z = 0 to nSel - 1
+                m = array.get(sel, z)
+                bLo = array.get(cLo, m)
+                bHi = array.get(cHi, m)
+                st = array.get(cSc, m) / mxS
+                if bHi < close and (na(supHi) or bHi > supHi)
+                    supLo := bLo
+                    supHi := bHi
+                    supSt := st
+                if bLo > close and (na(resLo) or bLo < resLo)
+                    resLo := bLo
+                    resHi := bHi
+                    resSt := st
+                tr = int(math.round(lvMinOp - (lvMinOp - lvMaxOp) * st))
+                x0 = math.max(lvFrom == "Full history" ? 0 : array.get(cB, m), bar_index - 4900)
+                sS = array.new_int()
+                sC = array.new_int()
+                int side = array.get(hC, x0) >= (bLo + bHi) / 2 ? 1 : -1
+                array.push(sS, x0)
+                array.push(sC, side)
+                for k = x0 + 1 to hN - 1
+                    cc = array.get(hC, k)
+                    int ns = cc > bHi ? 1 : cc < bLo ? -1 : side
+                    if ns != side
+                        side := ns
+                        array.push(sS, k)
+                        array.push(sC, side)
+                nSeg = array.size(sS)
+                int drawn = 0
+                for u = nSeg - 1 to 0
+                    if drawn >= budget
+                        break
+                    xs = array.get(sS, u)
+                    xe = u == nSeg - 1 ? bar_index + 20 : array.get(sS, u + 1)
+                    cl = array.get(sC, u) == 1 ? color.rgb(0, 180, 110) : color.rgb(230, 50, 60)
+                    txt = u == nSeg - 1 and lvPrice ? str.tostring(array.get(cL, m), format.mintick) + "  " + str.tostring(st * 100, "#") : ""
+                    bx = box.new(xs, bHi, xe, bLo, border_width=0, border_color=color.new(cl, 100), bgcolor=color.new(cl, tr), text=txt, text_size=size.tiny, text_color=color.new(color.white, 20), text_halign=text.align_right, text_valign=text.align_center, force_overlay=true)
+                    array.push(boxes, bx)
+                    drawn += 1
+    int shown = 0
+    if array.size(obLo) > 0
+        for k = array.size(obLo) - 1 to 0
+            a = array.get(obLo, k)
+            b = array.get(obHi, k)
+            if math.abs((a + b) / 2 / close - 1) <= nearPct / 100
+                st = strengthAt(a, b)
+                if not useLv and b < close and (na(supHi) or b > supHi)
+                    supLo := a
+                    supHi := b
+                    supSt := st
+                if not useLv and a > close and (na(resLo) or a < resLo)
+                    resLo := a
+                    resHi := b
+                    resSt := st
+                if useOB and shown < nShow
+                    cl = bandCol(a, b)
+                    tr = int(math.round(85 - 55 * st))
+                    left = math.max(array.get(obBar, k), bar_index - 4900)
+                    bx = box.new(left, b, bar_index + 15, a, border_color=color.new(cl, 40), bgcolor=color.new(cl, tr), extend=extend.right, text=(array.get(obSide, k) == 1 ? "Bull OB " : "Bear OB ") + str.tostring(st * 100, "#"), text_size=size.tiny, text_color=color.new(cl, 0), text_halign=text.align_right, text_valign=text.align_center, force_overlay=true)
+                    array.push(boxes, bx)
+                    shown += 1
+    if useZ and array.size(zLo) > 0
+        int zs = 0
+        for z = 0 to array.size(zLo) - 1
+            zl = array.get(zLo, z)
+            zh = array.get(zHi, z)
+            st = array.get(zSt, z)
+            if math.abs((zl + zh) / 2 / close - 1) <= nearPct / 100 and zs < nShow
+                cl = bandCol(zl, zh)
+                tr = int(math.round(90 - 50 * st))
+                bx = box.new(bar_index - boxBack, zh, bar_index + 15, zl, border_color=color.new(cl, 70), bgcolor=color.new(cl, tr), extend=extend.right, text="zone " + str.tostring(st * 100, "#"), text_size=size.tiny, text_color=color.new(cl, 0), text_halign=text.align_left, text_valign=text.align_center, force_overlay=true)
+                array.push(boxes, bx)
+                zs += 1
+
+// --------- Gann 3-bar swing ---------
+gann(int need) =>
+    var float rh = na
+    var float rl = na
+    var int up = 0
+    var int dn = 0
+    var int d = 0
+    int sig = 0
+    if na(rh)
+        rh := high
+        rl := low
+    else
+        bool inside = high <= rh and low >= rl
+        if not inside
+            if high > rh and low > rl
+                up += 1
+                dn := 0
+            else if high < rh and low < rl
+                dn += 1
+                up := 0
+            rh := high
+            rl := low
+            if up >= need and d != 1
+                d := 1
+                sig := 1
+            else if dn >= need and d != -1
+                d := -1
+                sig := -1
+    [sig, d]
+gannPrev(int need) =>
+    [s, d] = gann(need)
+    [s[1], d[1]]
+[gD, gDdir] = gann(gNeed)
+[gW, gWdir] = request.security(syminfo.tickerid, "W", gannPrev(gNeed), lookahead=barmerge.lookahead_on)
+newWeek = ta.change(time("W")) != 0
+var int gDbar = na
+if gD != 0
+    gDbar := bar_index
+
+// --------- Weak swing lows (optional lines) ---------
+closeMax5 = ta.highest(close, 5)
+var float refPH = na
+var array<float> cPrice = array.new_float()
+var array<int> cBar = array.new_int()
+var array<float> cRef = array.new_float()
+var array<float> wPrice = array.new_float()
+var array<int> wBar = array.new_int()
+var array<line> wLine = array.new<line>()
+if not na(pl) and not na(refPH) and closeMax5 <= refPH
+    array.push(cPrice, pl)
+    array.push(cBar, bar_index - 5)
+    array.push(cRef, refPH)
+if not na(ph)
+    refPH := ph
+if array.size(cPrice) > 0
+    for i = array.size(cPrice) - 1 to 0
+        p = array.get(cPrice, i)
+        age = bar_index - array.get(cBar, i)
+        if age > 5
+            if low < p or close > array.get(cRef, i)
+                array.remove(cPrice, i)
+                array.remove(cBar, i)
+                array.remove(cRef, i)
+            else if age >= 10
+                array.push(wPrice, p)
+                array.push(wBar, array.get(cBar, i))
+                array.push(wLine, showWeak ? line.new(array.get(cBar, i), p, bar_index, p, extend=extend.right, color=color.new(color.rgb(255, 82, 82), 20), style=line.style_dotted, force_overlay=true) : na)
+                array.remove(cPrice, i)
+                array.remove(cBar, i)
+                array.remove(cRef, i)
+if array.size(wPrice) > 0
+    for i = array.size(wPrice) - 1 to 0
+        p = array.get(wPrice, i)
+        ln = array.get(wLine, i)
+        if low < p or bar_index - array.get(wBar, i) > weakMaxAge
+            if not na(ln)
+                if low < p
+                    line.set_x2(ln, bar_index)
+                    line.set_extend(ln, extend.none)
+                    line.set_color(ln, color.new(color.gray, 60))
+                else
+                    line.delete(ln)
+            array.remove(wPrice, i)
+            array.remove(wBar, i)
+            array.remove(wLine, i)
+
+// --------- Plots and alerts ---------
+plot(showLevels ? d100 : na, "D SMA100", color.rgb(206, 147, 216), 2, force_overlay=true)
+plot(showLevels ? d200 : na, "D SMA200", color.rgb(255, 235, 59), 2, force_overlay=true)
+plot(showLevels ? w50 : na, "50W SMA", color.rgb(41, 182, 246), 2, force_overlay=true)
+plot(showLevels ? w200 : na, "200W SMA", color.rgb(255, 112, 67), 2, force_overlay=true)
+plotshape(showR and rFire, "4H reaction close", shape.labelup, location.belowbar, color.rgb(0, 200, 120), text="R", textcolor=color.white, size=size.tiny, force_overlay=true)
+plotshape(showGD and gD == 1, "Daily 3-bar up", shape.triangleup, location.belowbar, color.rgb(0, 230, 118), text="3U", textcolor=color.rgb(0, 230, 118), size=size.tiny, force_overlay=true)
+plotshape(showGD and gD == -1, "Daily 3-bar down", shape.triangledown, location.abovebar, color.rgb(255, 82, 82), text="3D", textcolor=color.rgb(255, 82, 82), size=size.tiny, force_overlay=true)
+plotshape(showGW and newWeek and gW == 1, "Weekly 3-bar up", shape.labelup, location.belowbar, color.rgb(0, 150, 80), text="W3U", textcolor=color.white, size=size.small, force_overlay=true)
+plotshape(showGW and newWeek and gW == -1, "Weekly 3-bar down", shape.labeldown, location.abovebar, color.rgb(200, 40, 40), text="W3D", textcolor=color.white, size=size.small, force_overlay=true)
+alertcondition(rFire, "4H reaction close", "MRM-S3: 4H close back above a support zone")
+alertcondition(gD == 1, "Daily 3-bar up", "MRM-S3: daily Gann swing turned up")
+alertcondition(gD == -1, "Daily 3-bar down", "MRM-S3: daily Gann swing turned down")
+alertcondition(newWeek and gW == 1, "Weekly 3-bar up", "MRM-S3: weekly Gann swing turned up")
+alertcondition(newWeek and gW == -1, "Weekly 3-bar down", "MRM-S3: weekly Gann swing turned down")
+
+// --------- Status table ---------
+var table tb = table.new(position.top_right, 3, 9, bgcolor=color.new(color.black, 20), border_width=1, border_color=color.new(color.gray, 70), force_overlay=true)
+cellTxt(int r, string a, string b, string c, color col) =>
+    table.cell(tb, 0, r, a, text_color=color.silver, text_size=size.small, text_halign=text.align_left)
+    table.cell(tb, 1, r, b, text_color=col, text_size=size.small, text_halign=text.align_left)
+    table.cell(tb, 2, r, c, text_color=color.gray, text_size=size.small, text_halign=text.align_left)
+lvlTxt(float L) =>
+    na(L) ? "n/a" : str.tostring(L, format.mintick) + "  " + str.tostring((close / L - 1) * 100, "+#.0;-#.0") + "%"
+zoneTxt(float a, float b) =>
+    na(a) ? "none in range" : str.tostring(a, format.mintick) + " - " + str.tostring(b, format.mintick)
+if showTable and barstate.islast
+    cellTxt(0, "D SMA100", lvlTxt(d100), base == "XRP" ? "XRP: trend filter reversed in tests" : "support + trend filter (BTC/ETH)", close > d100 ? color.lime : color.red)
+    cellTxt(1, "D SMA200", lvlTxt(d200), "", close > d200 ? color.lime : color.red)
+    cellTxt(2, "50W SMA", lvlTxt(w50), "", close > w50 ? color.lime : color.red)
+    cellTxt(3, "200W SMA", lvlTxt(w200), "tested support", close > w200 ? color.lime : color.red)
+    cellTxt(4, "Noodle regime", regime, base == "XRP" ? "XRP: reversed in tests" : "trend filter (BTC/ETH)", regime == "above" ? color.lime : regime == "below" ? color.red : color.white)
+    cellTxt(5, "Nearest support", zoneTxt(supLo, supHi), na(supSt) ? "" : "strength " + str.tostring(supSt * 100, "#") + "  " + str.tostring((close / supHi - 1) * 100, "+#.0;-#.0") + "%", color.rgb(0, 200, 120))
+    cellTxt(6, "Nearest resistance", zoneTxt(resLo, resHi), na(resSt) ? "" : "strength " + str.tostring(resSt * 100, "#") + "  " + str.tostring((resLo / close - 1) * 100, "+#.0;-#.0") + "%", color.rgb(255, 70, 70))
+    cellTxt(7, "Gann swing D / W", (gDdir == 1 ? "up" : gDdir == -1 ? "down" : "-") + " / " + (gWdir == 1 ? "up" : gWdir == -1 ? "down" : "-"), na(gDbar) ? "" : "daily turn " + str.tostring(bar_index - gDbar) + " bars ago", gDdir == 1 ? color.lime : color.red)
+    cellTxt(8, "Bands / R / MS", "display only", "bands did not beat shifted levels in tests", color.gray)

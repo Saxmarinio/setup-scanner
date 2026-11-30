@@ -1,0 +1,268 @@
+//@version=6
+// Momentum Risk Meter - Stage 4 (setup sequence). Steve Boon research build, Nov 2026. DAILY bars. ASCII only.
+//
+// WHAT THIS IS. Stages 1-3 each show a piece: momentum, timing, location. Nothing joined them into the
+// SEQUENCE that the setup actually is. This does that, as an explicit state machine you can watch on the chart.
+//
+//   1 ALERT    meter <= alertLvl. Possible over-extension. Opens a watch of one cycle length. NOT an entry.
+//   2 SUPPORT  price trades into an unmitigated bullish order block (Stage 3's definition: the last down-close
+//              candle before a close above the last pivot high, live until price closes through it).
+//   3 TURN     momentum slows then reverses - meter has risen turnD off its post-alert low AND the DSS Bressert
+//              line crosses up through its trigger.
+//   4 TRIGGER  first close above the 10 SMA and above the prior 5-bar high. This is the entry bar.
+//
+// Steps must happen IN ORDER. The trigger is ignored until SUPPORT and TURN are both set; taking the first
+// trigger regardless and merely noting the turn afterwards is a different and measurably worse strategy.
+//
+// CONFLUENCE ROWS (read, do not auto-trade): cycle-low window from CF's published band for this symbol,
+// HTF trend (above 200 SMA and above the 12/21/35 noodles).
+//
+// MEASURED RESULTS - READ BEFORE TRUSTING ANY OF IT (84 crypto USDT pairs, 2018-2026, 1389 gated trades,
+// cluster-bootstrapped over symbols; stop 0.25 ATR below the low since the alert, translation-scaled time exit):
+//   - Gating the entry behind SUPPORT and TURN lifts the result from -0.086R (p=0.001, significantly harmful)
+//     to -0.020R (p=0.43, indistinguishable from zero). The sequence REPAIRS the naive signal.
+//   - It does NOT beat random. Random entries with identical stop/exit machinery score -0.006R, so the
+//     sequence is 0.3 sd WORSE than random. On this universe the alert does not select better moments.
+//   - Plain cycle-low entries score +0.043R, genuinely above random. Cycle lows beat random; this does not.
+//   - Both confluence layers HURT here: inside a cycle window -0.151R vs +0.046R outside; uptrend -0.093R
+//     vs +0.007R. That contradicts the design and is not understood.
+//   - Shorts (mirror): +0.017R, p=0.39. Apparent edge lives only in the second half of the sample.
+//   - Stage 3's own audit: zones and R did not beat randomly shifted zones, strength did not predict holds.
+// So: use this to SEE the sequence and judge setups by eye. The evidence does not support trading it mechanically.
+//
+// Cycle bands are CF Trading's published per-asset optimised windows (36 assets, transcribed Nov 2026).
+// They are an EXPECTATION, not a description: CF's own chart markers fall inside their own band only ~33%
+// of the time, and GDXJ's 54-cycle chain shows no phase compensation at all - a long cycle is not paid back
+// by a short one. Treat the window as loose context. "A DCL is due in N days" has no support in the data.
+//
+// NOTE ON UNITS: the count is in BARS of the chart timeframe. On a US equity/ETF a bar is a TRADING day, so a
+// "25 day" cycle spans ~35 calendar days. On crypto a bar is a calendar day. Do not mix the two.
+
+indicator("MRM - Stage 4 setup sequence", shorttitle="MRM-S4", overlay=true, max_boxes_count=200, max_labels_count=300)
+
+// ---------------- Inputs ----------------
+grpM = "Momentum source"
+meterSrc = input.source(close, "Meter plot (point at MRM-S1 -> Meter)", group=grpM,
+     tooltip="Add Stage 1 to the chart first, then select its Meter plot here. Leaving this on close will produce nonsense.")
+alertLvl = input.float(-4.0, "Alert level (meter <=)", minval=-5, maxval=0, step=0.5, group=grpM)
+turnD    = input.float(1.0, "Turn: meter must rise this far off its post-alert low", minval=0.1, step=0.1, group=grpM)
+
+grpZ = "Support zones (bullish order blocks)"
+showOB  = input.bool(true, "Draw unmitigated order blocks", group=grpZ)
+obTolA  = input.float(0.5, "Count as 'at support' within this many ATR of the block", minval=0, step=0.1, group=grpZ)
+obMax   = input.int(12, "Keep at most this many live blocks", minval=1, maxval=60, group=grpZ)
+
+grpC = "Cycle window (CF published bands)"
+useCF    = input.bool(true, "Use CF band for this symbol when known", group=grpC)
+dLoMan   = input.int(22, "Band low (bars) if unknown", minval=3, group=grpC)
+dHiMan   = input.int(30, "Band high (bars) if unknown", minval=4, group=grpC)
+lastDCL  = input.time(timestamp("2026-10-01T00:00:00"), "Last verified DCL", group=grpC)
+
+grpD = "Display"
+showSteps = input.bool(true, "Label each step on the chart", group=grpD)
+showTable = input.bool(true, "Status table", group=grpD)
+
+// ---------------- CF bands: dLo,dHi,wLo,wHi ----------------
+base = str.upper(syminfo.basecurrency)
+tick = str.upper(syminfo.ticker)
+key  = base != "" ? base : tick
+spec = switch key
+    "BTC"  => "57,68,17,22"
+    "ETH"  => "19,29,8,10"
+    "SOL"  => "27,33,14,17"
+    "BNB"  => "22,28,10,12"
+    "XRP"  => "48,60,12,37"
+    "DOGE" => "22,27,11,16"
+    "ZEC"  => "27,43,16,19"
+    "LINK" => "22,26,10,15"
+    "SPY"  => "33,54,17,22"
+    "QQQ"  => "36,48,17,22"
+    "GDX"  => "25,31,24,31"
+    "GDXJ" => "22,26,28,36"
+    "SILJ" => "21,28,19,24"
+    "MSTR" => "56,72,21,32"
+    "MARA" => "45,60,20,27"
+    "IREN" => "28,40,13,18"
+    "NVDA" => "20,28,11,15"
+    "TSLA" => "25,45,14,19"
+    "AAPL" => "40,56,15,21"
+    "MSFT" => "42,67,15,27"
+    "AMZN" => "38,48,18,23"
+    "COIN" => "66,74,24,33"
+    "GOOGL"=> "54,61,18,26"
+    "META" => "23,77,11,24"
+    "XAUUSD" => "21,26,18,22"
+    "GOLD"   => "21,26,18,22"
+    "XAGUSD" => "26,31,27,29"
+    "SILVER" => "26,31,27,29"
+    "PLATINUM"  => "48,65,20,26"
+    "PALLADIUM" => "23,66,11,27"
+    "USOIL" => "39,48,17,20"
+    "UKOIL" => "32,40,14,18"
+    "WHEAT" => "40,55,14,26"
+    "SUGAR" => "20,38,8,27"
+    "SOYBEAN" => "40,55,19,28"
+    "CORN"  => "32,40,15,19"
+    "DXY"   => "20,32,11,14"
+    => ""
+// WULF is deliberately absent: CF lists D 46-377, which implies a weekly cycle SHORTER than a daily one.
+// That entry is broken, so the manual fallback is used instead of a number that cannot be right.
+
+int dLo = dLoMan
+int dHi = dHiMan
+bool known = false
+if useCF and spec != ""
+    parts = str.split(spec, ",")
+    dLo := int(math.round(str.tonumber(array.get(parts, 0))))
+    dHi := int(math.round(str.tonumber(array.get(parts, 1))))
+    known := true
+
+// ---------------- Indicators ----------------
+atr14 = ta.atr(14)
+sma10 = ta.sma(close, 10)
+sma200 = ta.sma(close, 200)
+e12 = ta.ema(close, 12)
+e21 = ta.ema(close, 21)
+e35 = ta.ema(close, 35)
+
+// DSS Bressert 10/9: double-smoothed stochastic, plus its own EMA as the trigger
+dssRaw1 = ta.highest(high, 10) - ta.lowest(low, 10)
+dssS1 = ta.ema(dssRaw1 == 0 ? 50.0 : 100 * (close - ta.lowest(low, 10)) / dssRaw1, 9)
+dssRaw2 = ta.highest(dssS1, 10) - ta.lowest(dssS1, 10)
+dssFast = ta.ema(dssRaw2 == 0 ? 50.0 : 100 * (dssS1 - ta.lowest(dssS1, 10)) / dssRaw2, 9)
+dssSlow = ta.ema(dssFast, 9)
+dssCrossUp = ta.crossover(dssFast, dssSlow)
+
+// ---------------- Bullish order blocks (Stage 3 definition) ----------------
+var array<float> obLo = array.new_float()
+var array<float> obHi = array.new_float()
+var array<int>   obAt = array.new_int()
+var array<box>   obBx = array.new_box()
+
+var float cLo = na
+var float cHi = na
+var int   cAt = na
+var float lastPH = na
+
+ph = ta.pivothigh(high, 5, 5)
+if not na(ph)
+    lastPH := ph
+
+if not na(lastPH) and close > lastPH and not na(cAt)
+    array.push(obLo, cLo)
+    array.push(obHi, cHi)
+    array.push(obAt, cAt)
+    box nb = na
+    if showOB
+        nb := box.new(cAt, cHi, bar_index, cLo, border_color=color.new(color.teal, 40), bgcolor=color.new(color.teal, 88))
+    array.push(obBx, nb)
+    lastPH := na
+    if array.size(obLo) > obMax
+        box ob = array.shift(obBx)
+        if not na(ob)
+            box.delete(ob)
+        array.shift(obLo)
+        array.shift(obHi)
+        array.shift(obAt)
+
+if close < open
+    cLo := low
+    cHi := high
+    cAt := bar_index
+
+// mitigate: drop a block once price closes through its low; extend the rest
+atSupport = false
+if array.size(obLo) > 0
+    for i = array.size(obLo) - 1 to 0
+        lo = array.get(obLo, i)
+        hi = array.get(obHi, i)
+        box bb = array.get(obBx, i)
+        if close < lo
+            if not na(bb)
+                box.delete(bb)
+            array.remove(obLo, i)
+            array.remove(obHi, i)
+            array.remove(obAt, i)
+            array.remove(obBx, i)
+        else
+            if not na(bb)
+                box.set_right(bb, bar_index + 2)
+            if low <= hi + obTolA * atr14 and low >= lo - obTolA * atr14
+                atSupport := true
+
+// ---------------- Cycle window ----------------
+barsSinceDCL = na(lastDCL) ? na : math.max(0, math.round((time - lastDCL) / (1000.0 * 60 * 60 * 24)))
+inWindow = not na(barsSinceDCL) and barsSinceDCL >= dLo and barsSinceDCL <= dHi
+
+// ---------------- State machine ----------------
+var int    stAlertBar = na
+var float  stMeterMin = na
+var float  stLowest   = na
+var bool   stSup  = false
+var bool   stTurn = false
+
+watch = int(dHi)
+expired = not na(stAlertBar) and (bar_index - stAlertBar) > watch
+
+if expired
+    stAlertBar := na
+    stSup := false
+    stTurn := false
+
+newAlert = na(stAlertBar) and not na(meterSrc) and meterSrc <= alertLvl
+if newAlert
+    stAlertBar := bar_index
+    stMeterMin := meterSrc
+    stLowest := low
+    stSup := false
+    stTurn := false
+
+active = not na(stAlertBar)
+if active and not newAlert
+    stMeterMin := na(meterSrc) ? stMeterMin : math.min(stMeterMin, meterSrc)
+    stLowest := math.min(stLowest, low)
+    if not stSup and atSupport
+        stSup := true
+    if not stTurn and not na(meterSrc) and (meterSrc - stMeterMin) >= turnD and dssCrossUp
+        stTurn := true
+
+trigRaw = close > sma10 and close > ta.highest(high, 5)[1]
+trigger = active and stSup and stTurn and trigRaw
+
+stopPx = trigger ? stLowest - 0.25 * atr14 : na
+if trigger
+    stAlertBar := na
+    stSup := false
+    stTurn := false
+
+// ---------------- Drawing ----------------
+plotshape(showSteps and newAlert, "1 ALERT", shape.labeldown, location.abovebar, color.new(color.orange, 0), text="1", textcolor=color.white, size=size.tiny)
+plotshape(showSteps and active and atSupport and not stSup[1], "2 SUPPORT", shape.labelup, location.belowbar, color.new(color.blue, 0), text="2", textcolor=color.white, size=size.tiny)
+plotshape(showSteps and stTurn and not stTurn[1], "3 TURN", shape.labelup, location.belowbar, color.new(color.purple, 0), text="3", textcolor=color.white, size=size.tiny)
+plotshape(showSteps and trigger, "4 TRIGGER", shape.labelup, location.belowbar, color.new(color.green, 0), text="4", textcolor=color.white, size=size.small)
+
+plot(trigger ? stopPx : na, "Stop", color.new(color.red, 0), style=plot.style_cross, linewidth=2)
+
+uptrend = close > sma200 and close > e12 and close > e21 and close > e35
+
+if showTable and barstate.islast
+    var table t = table.new(position.top_right, 2, 7, border_width=1)
+    stepTxt = not active ? "idle - waiting for alert" :
+         not stSup ? "1 ALERT set - waiting for support" :
+         not stTurn ? "2 AT SUPPORT - waiting for the turn" : "3 TURN set - waiting for trigger"
+    table.cell(t, 0, 0, "MRM Stage 4", text_color=color.white, bgcolor=color.new(color.black, 20))
+    table.cell(t, 1, 0, key + (known ? " (CF band)" : " (manual band)"), text_color=color.white, bgcolor=color.new(color.black, 20))
+    table.cell(t, 0, 1, "sequence", text_color=color.white)
+    table.cell(t, 1, 1, stepTxt, text_color=active ? color.yellow : color.gray)
+    table.cell(t, 0, 2, "meter", text_color=color.white)
+    table.cell(t, 1, 2, na(meterSrc) ? "n/a" : str.tostring(meterSrc, "#.##"), text_color=color.white)
+    table.cell(t, 0, 3, "live support blocks", text_color=color.white)
+    table.cell(t, 1, 3, str.tostring(array.size(obLo)) + (atSupport ? "  AT ZONE" : ""), text_color=atSupport ? color.lime : color.white)
+    table.cell(t, 0, 4, "bars since DCL", text_color=color.white)
+    table.cell(t, 1, 4, (na(barsSinceDCL) ? "?" : str.tostring(barsSinceDCL)) + "  band " + str.tostring(dLo) + "-" + str.tostring(dHi), text_color=inWindow ? color.lime : color.gray)
+    table.cell(t, 0, 5, "HTF trend", text_color=color.white)
+    table.cell(t, 1, 5, uptrend ? "above 200SMA + noodles" : "not in uptrend", text_color=uptrend ? color.lime : color.gray)
+    table.cell(t, 0, 6, "evidence", text_color=color.white)
+    table.cell(t, 1, 6, "neutral vs random - judge by eye", text_color=color.orange)
+
+alertcondition(trigger, "MRM S4 trigger", "Stage 4 sequence completed: alert -> support -> turn -> trigger")

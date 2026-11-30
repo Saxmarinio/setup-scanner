@@ -1,0 +1,220 @@
+//@version=6
+// Momentum Risk Meter, Stage 1 (Steve Boon research build, Nov 2026)
+// A weighted composite of 9 momentum inputs. Each input is z-scored over 250 bars,
+// the weighted average is ranked against the last 364 bars, and that percentile
+// is mapped to -5 ... +5. -5 = deepest momentum reading of the past year, +5 = strongest.
+// Built and tested on DAILY bars (BTC/ETH/XRP). Other timeframes are untested.
+// Fear & Greed (3% weight in research) is left out: Pine has no data source for it.
+// The other weights are renormalised to sum to 1 and can be edited below.
+// HOW TO READ IT (Nov 2026 forward-return audit, REVISED Nov 2026 after the sequence test - see below):
+//  - The meter separates DCLs from ordinary dips, but on forward returns it behaves as a CONTINUATION gauge:
+//    >= 4 was followed by higher 10-20 day returns, <= -3 by lower ones.
+//  - L and T are SETUPS, not entries: price usually kept falling first (20d vs any day: BTC -2.5%, ETH -4.2%).
+//  - C = confirmation: first daily close above the high of the L bar within 15 bars (60d vs any day: BTC +4.8%,
+//    ETH +6.6%; not statistically significant yet - experimental).
+//  - M = momentum strong, trend continuing. It is NOT a top or sell signal.
+//
+// WHAT THE FORWARD-RETURN AUDIT GOT WRONG. Those numbers measure what follows ANY bar reading X. That is the
+// wrong instrument for this tool: it allows no stop, has no thesis, and treats the reading as an entry. An
+// extreme meter value is an ALERT - it opens a watch for a turn into support - so measuring the return from
+// the alert bar scores a trade nobody would take.
+//
+// Re-tested properly as a sequence (alert -> price into a support zone -> momentum slows and the DSS turns up
+// -> close above the 10 SMA and the prior 5-bar high), with a stop and a cycle-scaled exit, across 84 crypto
+// USDT pairs 2018-2026, 1389 trades, cluster-bootstrapped over symbols:
+//   - entering ON the extreme reading:            -0.086R  (p = 0.001, significantly harmful)
+//   - full sequence, entry gated behind the turn: -0.020R  (p = 0.43, indistinguishable from zero)
+//   - random entry, identical stop/exit:          -0.006R
+// So the sequence REPAIRS the naive reading but does not beat random on that universe. Plain cycle-low entries
+// score +0.043R, genuinely above random. Use the meter to start a watch, never to enter. Stage 4 wires the
+// full sequence up as a state machine on the chart.
+//
+// Also unconfirmed: "momentum washout" as a veto (meter <= -4 at a cycle low) looked like a replicated negative
+// at -0.264R, but that test also entered on the alert and skipped the support and turn steps. Treat it as void.
+indicator("Momentum Risk Meter - Stage 1", shorttitle="MRM-S1", overlay=false, max_labels_count=500)
+
+// --------- Inputs ---------
+grpW = "Weights (renormalised automatically)"
+wD02  = input.float(0.1299, "Slow stochastic 14,3,3",       minval=0, step=0.01, group=grpW)
+wE05  = input.float(0.1927, "Ehlers Cyber Cycle a=0.07",     minval=0, step=0.01, group=grpW)
+wF02  = input.float(0.0251, "Bollinger %B 20,2",            minval=0, step=0.01, group=grpW)
+wC01  = input.float(0.0247, "RSI 14",                       minval=0, step=0.01, group=grpW)
+wB02  = input.float(0.1557, "MACD histogram 12,26,9",       minval=0, step=0.01, group=grpW)
+wJ01  = input.float(0.0797, "WaveTrend 10,21",              minval=0, step=0.01, group=grpW)
+wA09  = input.float(0.0437, "Momentum breadth (20)",        minval=0, step=0.01, group=grpW)
+wBCI  = input.float(0.1163, "Brown Composite Index",        minval=0, step=0.01, group=grpW)
+wC03  = input.float(0.2322, "Roofed RSI (HP130->SS10->RSI21)", minval=0, step=0.01, group=grpW)
+
+grpS = "Signals & display"
+zLen      = input.int(250, "Z-score window", minval=50, group=grpS)
+pctLen    = input.int(364, "Percentile window (bars)", minval=50, group=grpS)
+lThresh   = input.float(-3.0, "L: meter <=", group=grpS)
+lConfMin  = input.int(3, "L: confirmers >= (of 5)", minval=0, maxval=5, group=grpS)
+mThresh   = input.float(4.0, "M: meter >=", group=grpS)
+cWin      = input.int(15, "C: confirm within N bars of L", minval=1, group=grpS)
+showSig   = input.bool(true, "Show L / T / C / M on price chart", group=grpS)
+
+grpB = "Gradient bar on price chart (Tyler style)"
+showBar   = input.bool(true, "Show bar on price chart", group=grpB)
+barOffset = input.int(10, "Bars to the right of last candle", minval=1, maxval=200, group=grpB)
+barWidth  = input.int(4, "Bar width (bars)", minval=1, maxval=50, group=grpB)
+barLook   = input.int(120, "Height = high/low range of last N bars", minval=10, maxval=1000, group=grpB)
+
+// --------- Helpers ---------
+// z-score using sample standard deviation (matches pandas .std())
+zscore(float x, int n) =>
+    sd = ta.stdev(x, n, false)
+    sd == 0 ? na : (x - ta.sma(x, n)) / sd
+
+// --------- Component 1: slow stochastic %D (14,3,3) ---------
+k14 = ta.stoch(close, high, low, 14)
+d02 = ta.sma(ta.sma(k14, 3), 3)
+
+// --------- Component 2: Ehlers Cyber Cycle (alpha  = 0.07), divided by ATR14 ---------
+alpha = 0.07
+sm = bar_index < 3 ? close : (close + 2 * close[1] + 2 * close[2] + close[3]) / 6
+var float cy = 0.0
+cy := bar_index < 2 ? 0.0 : math.pow(1 - 0.5 * alpha, 2) * (sm - 2 * sm[1] + sm[2]) + 2 * (1 - alpha) * nz(cy[1]) - math.pow(1 - alpha, 2) * nz(cy[2])
+e05 = cy / ta.atr(14)
+
+// --------- Component 3: Bollinger %B (20, 2), population stdev ---------
+bbBasis = ta.sma(close, 20)
+bbDev   = ta.stdev(close, 20)
+f02 = bbDev == 0 ? na : (close - (bbBasis - 2 * bbDev)) / (4 * bbDev)
+
+// --------- Component 4: RSI 14 ---------
+rsi14 = ta.rsi(close, 14)
+
+// --------- Component 5: MACD histogram (12, 26, 9) ---------
+[macdLine, macdSig, macdHist] = ta.macd(close, 12, 26, 9)
+
+// --------- Component 6: WaveTrend wt1 (10, 21) ---------
+esa = ta.ema(hlc3, 10)
+wtd = ta.ema(math.abs(hlc3 - esa), 10)
+ci  = wtd == 0 ? 0.0 : (hlc3 - esa) / (0.015 * wtd)
+wt1 = ta.ema(ci, 21)
+
+// --------- Component 7: momentum breadth = share of k=1..20 with close > close[k] ---------
+float upCount = 0.0
+for k = 1 to 20
+    upCount += close > close[k] ? 1.0 : 0.0
+breadth = upCount / 20.0
+
+// --------- Component 8: Constance Brown Composite Index ---------
+brownCI = (rsi14 - rsi14[9]) + ta.sma(ta.rsi(close, 3), 3)
+
+// --------- Component 9: Roofed RSI = RSI21 of SuperSmoother10(HighPass130(close)) ---------
+hpP = 130.0
+hpA = (math.cos(0.707 * 2 * math.pi / hpP) + math.sin(0.707 * 2 * math.pi / hpP) - 1) / math.cos(0.707 * 2 * math.pi / hpP)
+var float hp = 0.0
+hp := bar_index < 2 ? 0.0 : math.pow(1 - hpA / 2, 2) * (close - 2 * close[1] + close[2]) + 2 * (1 - hpA) * nz(hp[1]) - math.pow(1 - hpA, 2) * nz(hp[2])
+ssN = 10.0
+ssA = math.exp(-1.414 * math.pi / ssN)
+ssC2 = 2 * ssA * math.cos(1.414 * math.pi / ssN)
+ssC3 = -ssA * ssA
+ssC1 = 1 - ssC2 - ssC3
+var float ss = 0.0
+ss := bar_index < 2 ? hp : ssC1 * (hp + nz(hp[1])) / 2 + ssC2 * nz(ss[1]) + ssC3 * nz(ss[2])
+roofRsi = ta.rsi(ss, 21)
+
+// --------- Composite -> percentile -> meter ---------
+zD02 = zscore(d02, zLen)
+zE05 = zscore(e05, zLen)
+zF02 = zscore(f02, zLen)
+zC01 = zscore(rsi14, zLen)
+zB02 = zscore(macdHist, zLen)
+zJ01 = zscore(wt1, zLen)
+zA09 = zscore(breadth, zLen)
+zBCI = zscore(brownCI, zLen)
+zC03 = zscore(roofRsi, zLen)
+wSum = wD02 + wE05 + wF02 + wC01 + wB02 + wJ01 + wA09 + wBCI + wC03
+comp = (wD02 * zD02 + wE05 * zE05 + wF02 * zF02 + wC01 * zC01 + wB02 * zB02 + wJ01 * zJ01 + wA09 * zA09 + wBCI * zBCI + wC03 * zC03) / wSum
+meter = 10 * ta.percentrank(comp, pctLen) / 100 - 5
+
+// --------- Cycle-low confirmers (each a 0/1 tick) ---------
+freshLow(float x) =>
+    x - ta.lowest(x[5], 31) <= 0          // today at or below its min of 5-35 bars ago
+c1 = freshLow(f02)
+c2 = freshLow(rsi14)
+c3 = freshLow(macdHist)
+wtDrop = (wt1 - ta.highest(wt1, 31)) / ta.stdev(wt1, 250, false)
+c4 = wtDrop <= -2.4
+c5 = breadth <= 0.05
+confirmers = (c1 ? 1 : 0) + (c2 ? 1 : 0) + (c3 ? 1 : 0) + (c4 ? 1 : 0) + (c5 ? 1 : 0)
+
+// --------- Signals ---------
+var int lastL = na
+var int lastM = na
+var int lastT = na
+var float lHigh = na
+var int lBar = na
+lCond = not na(meter) and meter <= lThresh and confirmers >= lConfMin
+sigL = lCond and (na(lastL) or bar_index - lastL > 5)
+sigC = not na(lBar) and bar_index > lBar and bar_index - lBar <= cWin and close > lHigh
+if sigC
+    lBar := na
+if sigL
+    lastL := bar_index
+    lHigh := high
+    lBar := bar_index
+mCond = not na(meter) and meter >= mThresh
+sigM = mCond and (na(lastM) or bar_index - lastM > 5)
+if sigM
+    lastM := bar_index
+zRoof = zscore(roofRsi, zLen)
+tCond = roofRsi[2] < roofRsi[3] and roofRsi[1] > roofRsi[2] and roofRsi > roofRsi[1] and zRoof[2] < -0.5
+sigT = tCond and (na(lastT) or bar_index - lastT > 3)
+if sigT
+    lastT := bar_index
+
+// --------- Plots ---------
+meterCol = na(meter) ? color.gray : meter <= 0 ? color.from_gradient(meter, -5, 0, color.rgb(0, 200, 83), color.rgb(255, 214, 0)) : color.from_gradient(meter, 0, 5, color.rgb(255, 214, 0), color.rgb(255, 23, 68))
+plot(meter, "Meter", meterCol, style=plot.style_columns)
+hline(0, "Zero", color.new(color.gray, 50))
+hline(lThresh, "L threshold", color.new(color.teal, 40), hline.style_dashed)
+hline(mThresh, "M threshold", color.new(color.red, 40), hline.style_dashed)
+plot(confirmers, "Confirmers (0-5)", color.new(color.aqua, 100), display=display.data_window)
+
+plotshape(showSig and sigL, "L signal", shape.labelup, location.belowbar, color.rgb(38, 166, 154), text="L", textcolor=color.white, size=size.tiny, force_overlay=true)
+plotshape(showSig and sigT, "T (roofed-RSI turn)", shape.labelup, location.belowbar, color.rgb(41, 98, 255), text="T", textcolor=color.white, size=size.tiny, force_overlay=true)
+plotshape(showSig and sigC, "C (confirmation after L)", shape.labelup, location.belowbar, color.rgb(255, 193, 7), text="C", textcolor=color.black, size=size.tiny, force_overlay=true)
+plotshape(showSig and sigM, "M (momentum strong - continuation, not a top)", shape.labeldown, location.abovebar, color.rgb(239, 83, 80), text="M", textcolor=color.white, size=size.tiny, force_overlay=true)
+
+alertcondition(sigL, "L: setup (deep fresh momentum low)", "MRM-S1: L setup - momentum low with confirmers; wait for C")
+alertcondition(sigC, "C: confirmation after L", "MRM-S1: C - close above the L-bar high (experimental entry trigger)")
+alertcondition(sigT, "T: roofed-RSI turn (setup)", "MRM-S1: T setup (roofed-RSI turn)")
+alertcondition(sigM, "M: momentum strong (continuation)", "MRM-S1: M - momentum strong, trend continuing (not a top signal)")
+
+if not timeframe.isdaily and barstate.islast
+    label.new(bar_index, meter, "Tested on daily bars only", style=label.style_label_left, color=color.new(color.orange, 20), textcolor=color.black, size=size.tiny)
+
+// --------- Gradient bar on the price chart (-5 green at bottom ... +5 red at top) ---------
+rangeTop = ta.highest(high, barLook)
+rangeBot = ta.lowest(low, barLook)
+var array<box> barBoxes = array.new<box>()
+var label barLabel = na
+var array<label> barTicks = array.new<label>()
+if showBar and barstate.islast
+    for b in barBoxes
+        box.delete(b)
+    array.clear(barBoxes)
+    for t in barTicks
+        label.delete(t)
+    array.clear(barTicks)
+    label.delete(barLabel)
+    segs = 20
+    span = rangeTop - rangeBot
+    x0 = bar_index + barOffset
+    x1 = x0 + barWidth
+    for i = 0 to segs - 1
+        v = -5 + 10 * (i + 0.5) / segs
+        col = v <= 0 ? color.from_gradient(v, -5, 0, color.rgb(0, 200, 83), color.rgb(255, 214, 0)) : color.from_gradient(v, 0, 5, color.rgb(255, 214, 0), color.rgb(255, 23, 68))
+        y0 = rangeBot + span * i / segs
+        y1 = rangeBot + span * (i + 1) / segs
+        array.push(barBoxes, box.new(x0, y1, x1, y0, border_width=0, bgcolor=col, force_overlay=true))
+    for v = -5 to 5
+        array.push(barTicks, label.new(x1, rangeBot + span * (v + 5) / 10, str.tostring(v), style=label.style_none, textcolor=color.gray, size=size.tiny, textalign=text.align_left, force_overlay=true))
+    if not na(meter)
+        yM = rangeBot + span * (meter + 5) / 10
+        mCol = meter <= 0 ? color.from_gradient(meter, -5, 0, color.rgb(0, 200, 83), color.rgb(255, 214, 0)) : color.from_gradient(meter, 0, 5, color.rgb(255, 214, 0), color.rgb(255, 23, 68))
+        barLabel := label.new(x1 + 2, yM, str.tostring(meter, "#.0") + "  conf " + str.tostring(confirmers) + "/5", style=label.style_label_left, color=mCol, textcolor=color.black, size=size.small, force_overlay=true)
