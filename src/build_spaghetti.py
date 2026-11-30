@@ -129,7 +129,7 @@ def member_stats(members, kind, cache):
     return out
 
 
-def board(groups, baseline, tf, span_days, kind, cache, stats_cache, tradable=None):
+def board(groups, baseline, tf, span_days, kind, cache, stats_cache, tradable=None, names=None):
     """One board, one window: a composite line per group, plus the baseline."""
     lines, members_out = {}, {}
     for name, mem in groups.items():
@@ -145,6 +145,8 @@ def board(groups, baseline, tf, span_days, kind, cache, stats_cache, tradable=No
         for c in present:
             st = stats_cache.get(c, {})
             row = {"sym": c, "pct": None if end[c] is None else round(end[c], 2)}
+            if names and c in names:
+                row["name"] = names[c]
             # Marked, never excluded: the composite needs every member to stay
             # honest, but a setup you cannot buy is worth knowing about at a
             # glance rather than after opening the exchange.
@@ -262,14 +264,20 @@ def main():
     if not a.crypto_only:
         cache, stats = {}, {}
         for title, spec in cfg["tradfi"]["boards"].items():
-            groups = {label: [tk] for tk, label in spec["members"].items()}
+            # Two shapes: `groups` = {label: [tickers]} (a basket per line, as
+            # the crypto boards have) or the older `members` = {ticker: label}
+            # (one instrument per line).
+            if spec.get("groups"):
+                groups = {label: list(tks) for label, tks in spec["groups"].items()}
+            else:
+                groups = {label: [tk] for tk, label in spec["members"].items()}
             if a.limit:
                 groups = dict(list(groups.items())[:a.limit])
             bid = "tradfi-" + title.lower().replace(" & ", "-").replace(" ", "-")
             wins = {}
             for wname, w in cfg["windows"]["tradfi"].items():
                 r = board(groups, spec["baseline"], w["tf"], w["span_days"],
-                          "equity", cache, stats)
+                          "equity", cache, stats, names=spec.get("names"))
                 if r:
                     wins[wname] = r
                 print("  %-26s %-4s %s" % (bid, wname, "ok" if r else "no data"), flush=True)

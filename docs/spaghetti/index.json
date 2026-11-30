@@ -1,54 +1,6 @@
 {
  "boards": [
   {
-   "id": "tradfi-equity-sectors",
-   "title": "Equity sectors",
-   "kind": "tradfi",
-   "windows": [
-    "30D",
-    "90D",
-    "1Y",
-    "3Y",
-    "YTD"
-   ]
-  },
-  {
-   "id": "tradfi-commodities",
-   "title": "Commodities",
-   "kind": "tradfi",
-   "windows": [
-    "30D",
-    "90D",
-    "1Y",
-    "3Y",
-    "YTD"
-   ]
-  },
-  {
-   "id": "tradfi-rates-credit",
-   "title": "Rates & credit",
-   "kind": "tradfi",
-   "windows": [
-    "30D",
-    "90D",
-    "1Y",
-    "3Y",
-    "YTD"
-   ]
-  },
-  {
-   "id": "tradfi-cross-asset",
-   "title": "Cross-asset",
-   "kind": "tradfi",
-   "windows": [
-    "30D",
-    "90D",
-    "1Y",
-    "3Y",
-    "YTD"
-   ]
-  },
-  {
    "id": "crypto-sector",
    "title": "Crypto sectors",
    "kind": "crypto",
@@ -131,7 +83,55 @@
     "3Y",
     "YTD"
    ]
+  },
+  {
+   "id": "tradfi-equity-sectors",
+   "title": "Equity sectors",
+   "kind": "tradfi",
+   "windows": [
+    "30D",
+    "90D",
+    "1Y",
+    "3Y",
+    "YTD"
+   ]
+  },
+  {
+   "id": "tradfi-commodities",
+   "title": "Commodities",
+   "kind": "tradfi",
+   "windows": [
+    "30D",
+    "90D",
+    "1Y",
+    "3Y",
+    "YTD"
+   ]
+  },
+  {
+   "id": "tradfi-rates-credit",
+   "title": "Rates & credit",
+   "kind": "tradfi",
+   "windows": [
+    "30D",
+    "90D",
+    "1Y",
+    "3Y",
+    "YTD"
+   ]
+  },
+  {
+   "id": "tradfi-cross-asset",
+   "title": "Cross-asset",
+   "kind": "tradfi",
+   "windows": [
+    "30D",
+    "90D",
+    "1Y",
+    "3Y",
+    "YTD"
+   ]
   }
  ],
- "built": "2026-11-30 09:03 UTC"
+ "built": "2026-11-30 16:22 UTC"
 }

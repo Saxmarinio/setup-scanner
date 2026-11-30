@@ -70,33 +70,66 @@ crypto:
 # sector, so the ETFs are disjoint by construction.
 tradfi:
   boards:
+    # Each sector is an equal-weight basket of its largest US constituents, the
+    # same construction as the crypto boards, so clicking a sector shows which
+    # names are carrying it. (Until Nov 2026 each line was the single sector
+    # ETF, which had nothing to drill into.) GICS puts every company in exactly
+    # one sector, so the baskets are disjoint. Membership is a hand-kept list
+    # of the leaders - refresh it when the top holdings change materially.
     "Equity sectors":
       baseline: SPY
-      members:
-        XLK: Technology
-        XLC: Communications
-        XLY: Cons. Discretionary
-        XLP: Cons. Staples
-        XLE: Energy
-        XLF: Financials
-        XLV: Health Care
-        XLI: Industrials
-        XLB: Materials
-        XLRE: Real Estate
-        XLU: Utilities
+      groups:
+        Technology:          [AAPL, MSFT, NVDA, AVGO, ORCL, CRM, AMD, CSCO, ADBE, IBM]
+        Communications:      [GOOGL, META, NFLX, TMUS, DIS, VZ, T, CMCSA]
+        Cons. Discretionary: [AMZN, TSLA, HD, MCD, BKNG, LOW, TJX, NKE, SBUX]
+        Cons. Staples:       [WMT, COST, PG, KO, PEP, PM, MO, MDLZ, CL]
+        Energy:              [XOM, CVX, COP, EOG, SLB, PSX, MPC, OXY, WMB]
+        Financials:          [JPM, BRK-B, V, MA, BAC, WFC, GS, MS, AXP]
+        Health Care:         [LLY, JNJ, UNH, ABBV, MRK, TMO, ABT, ISRG, AMGN]
+        Industrials:         [GE, CAT, RTX, UBER, HON, UNP, BA, DE, LMT]
+        Materials:           [LIN, SHW, ECL, APD, FCX, NEM, NUE, DOW]
+        Real Estate:         [PLD, AMT, EQIX, WELL, SPG, PSA, O, CCI]
+        Utilities:           [NEE, SO, DUK, CEG, AEP, SRE, D, EXC]
+    # Commodity SECTORS built from front-month futures, so each line is a
+    # basket and the drill-down shows the individual markets (gold against
+    # silver, corn against wheat). Futures rather than ETFs: USO and UNG carry
+    # roll decay that compounds into a fake downtrend over a year or more.
     "Commodities":
       baseline: PDBC
-      members:
-        GLD: Gold
-        SLV: Silver
-        PPLT: Platinum
-        CPER: Copper
-        DBB: Base Metals
-        USO: Crude Oil
-        UNG: Natural Gas
-        DBA: Agriculture
-        WEAT: Wheat
-        CORN: Corn
+      groups:
+        Precious metals: [GC=F, SI=F, PL=F, PA=F]
+        Energy:          [CL=F, BZ=F, NG=F, RB=F, HO=F]
+        Base metals:     [HG=F, ALI=F]
+        Grains:          [ZC=F, ZW=F, KE=F, ZS=F, ZM=F, ZL=F, ZO=F]
+        Softs:           [KC=F, SB=F, CC=F, CT=F, OJ=F]
+        Livestock:       [LE=F, HE=F, GF=F]
+      names:
+        GC=F: Gold
+        SI=F: Silver
+        PL=F: Platinum
+        PA=F: Palladium
+        CL=F: WTI crude
+        BZ=F: Brent crude
+        NG=F: Natural gas
+        RB=F: Gasoline (RBOB)
+        HO=F: Heating oil
+        HG=F: Copper
+        ALI=F: Aluminium
+        ZC=F: Corn
+        ZW=F: Wheat (Chicago)
+        KE=F: Wheat (KC hard red)
+        ZS=F: Soybeans
+        ZM=F: Soybean meal
+        ZL=F: Soybean oil
+        ZO=F: Oats
+        KC=F: Coffee
+        SB=F: Sugar
+        CC=F: Cocoa
+        CT=F: Cotton
+        OJ=F: Orange juice
+        LE=F: Live cattle
+        HE=F: Lean hogs
+        GF=F: Feeder cattle
     "Rates & credit":
       baseline: IEF
       members:

@@ -161,6 +161,17 @@ function makeSection(kind){
       : d.toLocaleDateString([],{day:"numeric",month:"short"});
   }
 
+  // Full date for the hover readout: intraday windows need the clock time,
+  // longer ones need the year that the axis ticks leave out.
+  function hoverDate(sec){
+    const d=new Date(sec*1000);
+    const t=cur().t, intraday = t.length>1 && (t[t.length-1]-t[0])/(t.length-1) < 20*3600;
+    if(intraday)
+      return d.toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"})+" "
+           + d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    return d.toLocaleDateString([],{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  }
+
   function draw(){
     const c=cur(), t=c.t, n=t.length;
     const series=names().filter(k=>!S.hidden.has(k))
@@ -215,8 +226,31 @@ function makeSection(kind){
             font-weight="600" opacity="${dim?0.75:1}">${txt}</text></g>`;
     }
     if(S.hover!==null&&S.hover>=0&&S.hover<n){
-      const x=X(S.hover).toFixed(1);
+      const x=+X(S.hover).toFixed(1);
       g+=`<line x1=${x} y1=${MT} x2=${x} y2=${H-MB} stroke="#5d6270" stroke-width="1" stroke-dasharray="3 3"/>`;
+      // Every line's value at the cursor, best first, in a box beside it - and
+      // the full date on the axis, so a reading never needs a guess at "when".
+      const pts=series.map(s=>({s,v:s.data[S.hover]}))
+        .filter(p=>p.v!==null&&p.v!==undefined).sort((a,b)=>b.v-a.v);
+      for(const p of pts)
+        g+=`<circle cx=${x} cy=${Y(p.v).toFixed(1)} r="3" fill="${p.s.raw}" stroke="#131722" stroke-width="1"/>`;
+      if(pts.length){
+        const rows=pts.slice(0,16), bw=Math.max(...rows.map(p=>p.s.label.length))*6.4+62, bh=rows.length*15+8;
+        const bx = x+12+bw < W-MR ? x+12 : x-12-bw, by=MT+4;
+        g+=`<rect x=${bx.toFixed(1)} y=${by} width=${bw.toFixed(1)} height=${bh} rx="4" fill="#1a1e29" stroke="#3d4452" opacity=".96"/>`;
+        rows.forEach((p,j)=>{
+          const yy=by+15+j*15, lab=p.s.k==="__baseline__"?p.s.label+" (base)":p.s.label;
+          g+=`<rect x=${(bx+7).toFixed(1)} y=${yy-8} width="8" height="8" rx="2" fill="${p.s.raw}"/>`;
+          g+=`<text x=${(bx+20).toFixed(1)} y=${yy} fill="#d1d4dc" font-size="11">${lab}</text>`;
+          g+=`<text x=${(bx+bw-7).toFixed(1)} y=${yy} fill="${p.v>=0?'#26a69a':'#ef5350'}" font-size="11" text-anchor="end" font-variant-numeric="tabular-nums">${p.v>=0?"+":""}${p.v.toFixed(2)}%</text>`;
+        });
+        if(pts.length>rows.length)
+          g+=`<text x=${(bx+7).toFixed(1)} y=${by+bh+12} fill="#787b86" font-size="10.5">+${pts.length-rows.length} more</text>`;
+      }
+      const lab=hoverDate(t[S.hover]), tw=lab.length*6.4+16;
+      const px=Math.min(Math.max(x-tw/2, ML), W-MR-tw);
+      g+=`<rect x=${px.toFixed(1)} y=${H-MB+2} width=${tw.toFixed(1)} height="18" rx="3" fill="#2a2e39" stroke="#5d6270"/>`;
+      g+=`<text x=${(px+tw/2).toFixed(1)} y=${H-MB+15} fill="#d1d4dc" font-size="11" text-anchor="middle">${lab}</text>`;
     }
     el("chart").innerHTML=g;
     el("chart").querySelectorAll("g.pill").forEach(p=>p.onclick=()=>{
@@ -268,7 +302,7 @@ function makeSection(kind){
       <div class=scroll><table><thead><tr>`
       + COLS.map(([k2,l])=>`<th data-k="${k2}" class="${k===k2?'sorted':''}">${l}</th>`).join("")
       + `</tr></thead><tbody>`
-      + rows.map(r=>`<tr><td class="${r.px===false?'nopx':''}" ${r.px===false?'title="Not listed on Pionex"':''}>${r.px===false?"("+r.sym+")":r.sym}</td><td>${px(r.price)}</td><td>${f(r.m15)}</td>
+      + rows.map(r=>`<tr><td class="${r.px===false?'nopx':''}" ${r.px===false?'title="Not listed on Pionex"':''}>${r.px===false?"("+r.sym+")":r.sym}${r.name?` <span style="color:#787b86">${r.name}</span>`:""}</td><td>${px(r.price)}</td><td>${f(r.m15)}</td>
           <td>${f(r.h4)}</td><td>${f(r.d1)}</td>
           <td>${r.d1abs===null||r.d1abs===undefined?"&ndash;":px(r.d1abs)}</td>
           <td>${f(r.pct)}</td><td>${f(r.contrib,"pp")}</td></tr>`).join("")
