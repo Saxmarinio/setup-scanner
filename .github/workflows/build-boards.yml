@@ -47,6 +47,7 @@ jobs:
         timeout-minutes: 30
       - run: python src/spaghetti_page.py
       - run: python src/build_cycles.py
+      - run: python src/build_events.py
       - run: python src/build_home.py
 
       - name: commit and push results

@@ -22,6 +22,11 @@ CARDS = [
      "blurb": "The average shape of a year, from up to 99 years of history. "
               "Election cycles, decade offsets, bull and bear years.",
      "status": None, "accent": "#b388ff"},
+    {"href": "events.html", "title": "Event Studies",
+     "blurb": "Prices lined up on mega IPOs, Fed hiking and cutting cycles, "
+              "curve inversions, recessions and shocks - each tested against "
+              "random days.",
+     "status": None, "accent": "#ffa726"},
     {"href": "sentiment.html", "title": "Crowd Sentiment",
      "blurb": "Binance crowd positioning, attention and macro context around "
               "BTC daily cycle lows, each series labelled by what it has been "

@@ -31,7 +31,44 @@ SYMBOLS = {
     "SILVER": ("Silver",         "yahoo",       "SI=F"),
     "OIL":    ("Crude Oil (WTI)", "yahoo",      "CL=F"),
     "COPPER": ("Copper",         "yahoo",       "HG=F"),
+    # ETH priced in BTC. Derived from the two reference rates above rather than
+    # fetched, so it is exact and starts with ETH itself (Aug 2015).
+    "ETHBTC": ("ETH / BTC",      "ratio",       ("ETH", "BTC")),
 }
+
+# Indices with no free history - TradingView's CRYPTOCAP:TOTAL3, OTHERS, TOTAL2.
+# CoinGecko's free tier stops at 365 days and its global chart is paid-only;
+# CoinMetrics' free market caps cover 135 assets but miss SOL, TON, SUI, HYPE
+# and native TRX/AVAX, so a sum of them understates TOTAL3 badly from 2021.
+# Rather than publish a wrong reconstruction, these load from a CSV exported
+# from TradingView (chart -> Export chart data), dropped in data_import/ as
+# <KEY>.csv with a time/date column and a close column. Present = included.
+IMPORTS = {
+    "TOTAL3": "Crypto total cap ex BTC & ETH",
+    "OTHERS": "Crypto cap ex top 10",
+    "TOTAL2": "Crypto total cap ex BTC",
+}
+IMPORT_DIR = "data_import"
+for _k, _n in IMPORTS.items():
+    if os.path.exists(os.path.join(IMPORT_DIR, _k + ".csv")):
+        SYMBOLS[_k] = (_n + " (TradingView export)", "import", _k)
+
+
+def _import(key):
+    """A TradingView 'Export chart data' CSV: `time` is unix seconds or a date."""
+    df = pd.read_csv(os.path.join(IMPORT_DIR, key + ".csv"))
+    cols = {c.lower(): c for c in df.columns}
+    tcol = cols.get("time") or cols.get("date") or df.columns[0]
+    ccol = cols.get("close")
+    if ccol is None:
+        raise ValueError("%s.csv has no close column" % key)
+    t = df[tcol]
+    dt = (pd.to_datetime(t, unit="s") if pd.api.types.is_numeric_dtype(t)
+          else pd.to_datetime(t, utc=True).dt.tz_localize(None))
+    out = pd.DataFrame({"datetime": dt.dt.normalize(),
+                        "close": pd.to_numeric(df[ccol], errors="coerce")})
+    return (out.dropna().drop_duplicates("datetime", keep="last")
+               .sort_values("datetime").reset_index(drop=True))
 
 
 def _coinmetrics(asset, start="2010-01-01"):
@@ -80,6 +117,16 @@ def load(key, refresh_days=1):
         age_days = (time.time() - os.path.getmtime(p)) / 86400.0
         if age_days < refresh_days:
             return pd.read_csv(p, parse_dates=["datetime"])
+    if src == "ratio":
+        num, den = load(sid[0], refresh_days), load(sid[1], refresh_days)
+        if num is None or den is None:
+            return None
+        m = num.merge(den, on="datetime", suffixes=("_n", "_d"))
+        m = m[m["close_d"] > 0]
+        return pd.DataFrame({"datetime": m["datetime"],
+                             "close": m["close_n"] / m["close_d"]}).reset_index(drop=True)
+    if src == "import":
+        return _import(sid)                       # never cached: the CSV is the source
     df = _coinmetrics(sid) if src == "coinmetrics" else _yahoo(sid)
     if df is None or df.empty:
         # Never discard a good cache because today's fetch failed.

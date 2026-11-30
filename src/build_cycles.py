@@ -11,7 +11,7 @@ the toggles are instant and the server never has to anticipate a combination.
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from fetch import longhist
+from fetch import longhist, fed
 import cycles
 
 OUT = "docs"
@@ -163,6 +163,21 @@ table.tt{border-collapse:collapse;font-size:12px}
 
     <div class=card><h3>Other curves</h3><div id=cohorts></div></div>
     <div class=card>
+      <h3>Fed funds <span class=help tabindex=0>?<span>
+        <b>The policy rate over the year you are looking at</b>
+        Draws the Fed funds target (right-hand axis) for the live year, and for a
+        single custom year if one is picked. Dashed vertical lines mark where a
+        hiking or cutting cycle STARTED.
+        <em>Cycles are derived from the target rate, not typed in: a run of
+        same-direction moves totalling at least 75bp. That drops the 1980s
+        habit of 1/16-point nudges while keeping 1994, 1999, 2004, 2015 and
+        2022 for hikes and 2001, 2007, 2019 and 2024 for cuts. Recent dates are
+        FRED's effective dates, which can trail the FOMC statement by a day.</em>
+      </span></span></h3>
+      <label class=ck><input type=checkbox id=fedOn><span>Show rate and cycle starts</span></label>
+      <div id=fedNote style="color:var(--dim);font-size:11px;margin-top:4px"></div>
+    </div>
+    <div class=card>
       <h3>Custom years <span class=help tabindex=0>?<span>
         <b>Bull and bear are computed, not curated</b>
         A year is coloured by its own calendar-year return: green for a year
@@ -202,10 +217,12 @@ const COHORTS = [
   {id:"bull",   label:"Bull years",       color:"#26c6a6"},
   {id:"bear",   label:"Bear years",       color:"#ff7043"},
   {id:"halving",label:"Halving years",    color:"#9575cd"},
+  {id:"fedhike",label:"Fed hike-start years", color:"#ef9a9a"},
+  {id:"fedcut", label:"Fed cut-start years",  color:"#80deea"},
   {id:"custom", label:"Custom",           color:"#f06292"}
 ];
 const S = {sym:SYMBOLS[0].key, align:"trading", stat:"mean", yaxis:"pct", scale:"linear",
-           sampling:"consec", anchorMode:"rolling", anchorYear:null, ext:true,
+           sampling:"consec", anchorMode:"rolling", anchorYear:null, ext:true, fedOn:false,
            on:new Set(["all"]), periods:new Set(), custom:new Set(),
            data:null, hover:null, x0:0, x1:1};
 
@@ -253,6 +270,15 @@ function cohortYears(id){
   if(id==="bull")    return ys.filter(y=>yearRet(y)>0);
   if(id==="bear")    return ys.filter(y=>yearRet(y)<0);
   if(id==="halving") return ys.filter(y=>[2012,2016,2020,2024,2028].includes(y));
+  // Years in which the Fed STARTED a hiking or cutting cycle (derived from the
+  // target rate, >= 75bp runs). The composite is "the average year in which
+  // the Fed turned".
+  if(id==="fedhike"||id==="fedcut"){
+    if(!S.fed) return [];
+    const k=id==="fedhike"?"hike":"cut";
+    const set=new Set(S.fed.cycles.filter(c=>c.kind===k).map(c=>+c.date.slice(0,4)));
+    return ys.filter(y=>set.has(y));
+  }
   if(id==="custom")  return ys.filter(y=>S.custom.has(y));
   return [];
 }
@@ -319,7 +345,8 @@ function series(){
   return out;
 }
 
-const W=900,H=470,ML=64,MR=14,MT=16,MB=54;
+const W=900,H=470,ML=64,MT=16,MB=54;
+let MR=14;          // widens to make room for the Fed axis when the overlay is on
 const BW=900,BH=52,BM=4;
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
@@ -340,16 +367,108 @@ function fmt(v){
 }
 function dayLabel(i){ const d=new Date(2001,0,1); d.setDate(i+1);
   return d.toLocaleDateString(undefined,{day:"numeric",month:"short"}); }
-// An x index can now land in the previous year, the focus year or the next one.
-function axisLabel(i){
+// x index <-> calendar-day offset from 1 January of the focus year. Calendar
+// mode is exact. Trading mode interpolates between the month-start knots in
+// monthTicks (the median session at which each month begins), so a session
+// number reads as an approximate date to within a session or two.
+const MSTART=[0,31,59,90,120,151,181,212,243,273,304,334,365];
+function knots(){ const w=domainW(), mt=S.data[S.align].monthTicks;
+  return {xs:[...mt, w], ds:MSTART}; }
+function offToX(off){
   const pad=PAD(), w=domainW();
-  const inner = j => S.align==="trading" ? "session "+(j+1) : dayLabel(j);
-  if(i<pad)      return inner(w-(pad-i))+" (prev yr)";
-  if(i>pad+w-1)  return inner(i-pad-w)+" (next yr)";
-  return (S.align==="trading" ? "Session "+(i-pad+1) : dayLabel(i-pad));
+  if(S.align==="calendar") return pad+off;
+  const {xs,ds}=knots();
+  if(off<0) return pad+off*w/365;
+  if(off>=365) return pad+w+(off-365)*w/365;
+  let k=0; while(k<11 && off>=ds[k+1]) k++;
+  return pad+xs[k]+(off-ds[k])/(ds[k+1]-ds[k])*(xs[k+1]-xs[k]);
+}
+function xToOff(x){
+  const pad=PAD(), w=domainW(), j=x-pad;
+  if(S.align==="calendar") return j;
+  const {xs,ds}=knots();
+  if(j<0) return j*365/w;
+  if(j>=w) return 365+(j-w)*365/w;
+  let k=0; while(k<11 && j>=xs[k+1]) k++;
+  return ds[k]+(j-xs[k])/Math.max(1,xs[k+1]-xs[k])*(ds[k+1]-ds[k]);
+}
+function offDate(off){ const d=new Date(2001,0,1); d.setDate(1+Math.round(off));
+  return d.toLocaleDateString(undefined,{day:"numeric",month:"short"}); }
+// An x index can land in the previous year, the focus year or the next one.
+function axisLabel(i){
+  const pad=PAD(), w=domainW(), off=xToOff(i);
+  const when = (S.align==="trading" ? "≈" : "") + offDate(((off%365)+365)%365);
+  const tag = i<pad ? " (prev yr)" : i>pad+w-1 ? " (next yr)" : "";
+  if(S.align==="trading"){
+    const sess = i<pad ? w-(pad-i)+1 : i>pad+w-1 ? i-pad-w+1 : i-pad+1;
+    return when+tag+" · session "+sess;
+  }
+  return when+tag;
+}
+
+// Fed funds on the year(s) being looked at: always the live year, plus a single
+// custom year when exactly one is picked. A multi-year composite has no single
+// rate path, so it gets only the cycle-start markers of its member years.
+function rateAt(ds){ const st=S.fed.steps; let lo=0, hi=st.length-1, r=null;
+  while(lo<=hi){ const m=(lo+hi)>>1; if(st[m][0]<=ds){ r=st[m][1]; lo=m+1; } else hi=m-1; }
+  return r; }
+function fedYears(){
+  const ys=[S.data.currentYear];
+  if(S.on.has("custom") && S.custom.size===1) ys.push([...S.custom][0]);
+  return ys;
+}
+function fedLayer(X, i0, i1){
+  if(!S.fedOn || !S.fed) return "";
+  let g="", rmax=0;
+  const paths=[];
+  const ymd=(y,off)=>{ const d=new Date(Date.UTC(y,0,1)); d.setUTCDate(1+Math.round(off)); return d.toISOString().slice(0,10); };
+  fedYears().forEach((y,k)=>{
+    const pts=[];
+    for(let i=i0;i<=i1;i++){
+      const ds=ymd(y, xToOff(i));
+      if(ds>S.fed.last && y===S.data.currentYear && ds>new Date().toISOString().slice(0,10)) break;
+      const r=rateAt(ds); if(r===null) continue;
+      pts.push([i,r]); if(r>rmax) rmax=r;
+    }
+    paths.push({y,pts,col:k===0?"#ffd54f":"#f48fb1"});
+  });
+  rmax=Math.max(1, Math.ceil(rmax+0.5));
+  const RY=r=>MT+(1-r/rmax)*(H-MT-MB);
+  for(let r=0;r<=rmax;r+=rmax>8?2:1)
+    g+=`<text x=${W-MR+6} y=${(RY(r)+4).toFixed(1)} fill="#a08a3c" font-size="10.5">${r}%</text>`;
+  for(const p of paths){
+    let d=""; p.pts.forEach(([i,r],j)=>{ d+=(j?"L":"M")+X(i).toFixed(1)+" "+RY(r).toFixed(1)+" "; });
+    if(d) g+=`<path d="${d}" fill="none" stroke="${p.col}" stroke-width="1.6" stroke-linejoin="round" opacity=".9"/>`;
+  }
+  // Cycle-start markers: for the overlay years, and for every member year of
+  // a Fed cohort that is switched on.
+  const marks=[];
+  for(const y of fedYears()) marks.push([y,null]);
+  for(const id of ["fedhike","fedcut"]) if(S.on.has(id)) for(const y of cohortYears(id)) marks.push([y,id]);
+  const seen=new Set();
+  for(const [y,only] of marks) for(const c of S.fed.cycles){
+    if(only && c.kind!==(only==="fedhike"?"hike":"cut")) continue;
+    const off=(Date.parse(c.date)-Date.UTC(y,0,1))/864e5;
+    const x=offToX(off); if(x<i0||x>i1) continue;
+    const key=c.date+"|"+y; if(seen.has(key)) continue; seen.add(key);
+    const col=c.kind==="hike"?"#ef5350":"#26c6da", xx=X(x).toFixed(1);
+    if(only){
+      // A cohort can hold a dozen years: full-height labelled lines would bury
+      // the curve. Each member gets a short tick on the bottom edge with its
+      // two-digit year, staggered so neighbours do not overprint.
+      const st=(seen.size%3)*11;
+      g+=`<line x1=${xx} y1=${H-MB-16-st} x2=${xx} y2=${H-MB} stroke="${col}" stroke-width="1.4" opacity=".9"/>`;
+      g+=`<text x=${xx} y=${H-MB-19-st} fill="${col}" font-size="9.5" text-anchor="middle">'${c.date.slice(2,4)}</text>`;
+    } else {
+      g+=`<line x1=${xx} y1=${MT} x2=${xx} y2=${H-MB} stroke="${col}" stroke-width="1.2" stroke-dasharray="6 4" opacity=".85"/>`;
+      g+=`<text x=${(+xx+4).toFixed(1)} y=${MT+11} fill="${col}" font-size="10.5">${c.kind} cycle ${c.date} (${c.size_bp}bp)</text>`;
+    }
+  }
+  return g;
 }
 
 function draw(){
+  MR = S.fedOn && S.fed ? 46 : 14;
   const ss=series(), [i0,i1]=viewRange(), span=Math.max(1,i1-i0);
   let lo=Infinity, hi=-Infinity;
   for(const s of ss) for(let i=i0;i<=i1;i++){ const v=s.data[i];
@@ -426,11 +545,18 @@ function draw(){
     }
     g+=`<path d="${seg(s,mainA(),mainB())}" fill="none" stroke="${s.colorRaw}" stroke-width="${lw}" stroke-linejoin="round"/>`;
   }
+  g += fedLayer(X, i0, i1);
   if(S.hover!==null && S.hover>=i0 && S.hover<=i1){
     const x=X(S.hover).toFixed(1);
     g+=`<line x1=${x} y1=${MT} x2=${x} y2=${H-MB} stroke="#5d6270" stroke-width="1" stroke-dasharray="3 3"/>`;
     for(const s of ss){ const v=s.data[S.hover]; if(v===null||v===undefined) continue;
       g+=`<circle cx=${x} cy=${Y(v).toFixed(1)} r="3" fill="${s.colorRaw}"/>`; }
+    // The date under the cursor, on the axis itself, so it can be read without
+    // looking away to the note below the chart.
+    const lab=axisLabel(S.hover), tw=lab.length*6.3+14;
+    const px=Math.min(Math.max(+x-tw/2, ML), W-MR-tw);
+    g+=`<rect x=${px.toFixed(1)} y=${H-MB+2} width=${tw.toFixed(1)} height="18" rx="3" fill="#2a2e39" stroke="#5d6270"/>`;
+    g+=`<text x=${(px+tw/2).toFixed(1)} y=${H-MB+15} fill="#d1d4dc" font-size="11" text-anchor="middle">${lab}</text>`;
   }
   let lx=ML, leg="";
   for(const s of ss){
@@ -508,6 +634,7 @@ function buildControls(){
   const c=$("#cohorts"); c.innerHTML="";
   for(const co of COHORTS){
     if(co.id==="halving" && !S.data.alwaysOpen) continue;
+    if((co.id==="fedhike"||co.id==="fedcut") && !S.fed) continue;
     const n=cohortYears(co.id).length;
     const l=document.createElement("label"); l.className="ck";
     l.innerHTML=`<input type=checkbox ${S.on.has(co.id)?"checked":""}>
@@ -633,7 +760,7 @@ for(const ev of ["pointerup","pointercancel"])
 function saveState(){
   try{ localStorage.setItem("cyc.sel", JSON.stringify({
     custom:[...S.custom], on:[...S.on], periods:[...S.periods],
-    anchorYear:S.anchorYear, ext:S.ext})); }catch(_){}
+    anchorYear:S.anchorYear, ext:S.ext, fedOn:S.fedOn})); }catch(_){}
 }
 function restoreState(){
   try{
@@ -644,9 +771,19 @@ function restoreState(){
     if(Array.isArray(r.periods)) S.periods = new Set(r.periods.map(Number));
     if(typeof r.anchorYear==="number") S.anchorYear = r.anchorYear;
     if(typeof r.ext==="boolean")       S.ext = r.ext;
+    if(typeof r.fedOn==="boolean")     S.fedOn = r.fedOn;
   }catch(_){}
 }
 restoreState();
+fetch("cycles/FED.json").then(r=>r.ok?r.json():null).then(f=>{
+  S.fed=f;
+  const n=$("#fedNote");
+  if(!f){ n.textContent="Fed data unavailable."; $("#fedOn").disabled=true; }
+  else n.textContent=`${f.cycles.filter(c=>c.kind==="hike").length} hike and ${f.cycles.filter(c=>c.kind==="cut").length} cut cycles since 1982 · target to ${f.last}`;
+  if(S.data){ buildControls(); draw(); }
+}).catch(()=>{});
+$("#fedOn").checked=S.fedOn;
+$("#fedOn").onchange=e=>{ S.fedOn=e.target.checked; draw(); };
 $("#extToggle").textContent = "Context months: "+(S.ext?"on":"off");
 loadSym(S.sym);
 </script>
@@ -670,6 +807,18 @@ def main(keys):
         print("  %-7s %5d bars  %s -> %s  %2d years  %3dkB"
               % (k, len(df), payload["first"], payload["last"],
                  len(payload["trading"]["years"]), os.path.getsize(p) // 1024))
+    # Fed funds as a step function plus the derived cycle starts. Before the
+    # target series begins (Sep 1982) the effective rate's monthly mean stands
+    # in, so a 1974 or 1980 overlay still has a line.
+    try:
+        steps, last = fed.steps()
+        fdoc = {"steps": steps, "cycles": fed.cycles(), "min_bp": fed.MIN_CYCLE_BP,
+                "last": last}
+        with open(os.path.join(OUT, "cycles", "FED.json"), "w", encoding="utf-8") as f:
+            json.dump(fdoc, f, separators=(",", ":"))
+        print("  FED      %d steps, %d cycle starts" % (len(steps), len(fdoc["cycles"])))
+    except Exception as e:                       # the page works without it
+        print("  FED      skipped:", str(e)[:80])
     html = PAGE.replace("__SYMBOLS__", json.dumps(meta))
     with open(os.path.join(OUT, "cycles.html"), "w", encoding="utf-8") as f:
         f.write(html)
