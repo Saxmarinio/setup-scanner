@@ -44,6 +44,30 @@ sets:
       - {date: 2026-06-12, label: SpaceX, verified: search}
       - {date: 2026-11-19, label: Anthropic, verified: search}
 
+  fomc:
+    title: FOMC meetings
+    blurb: >-
+      Every scheduled FOMC meeting since February 1994, dated on the decision
+      day, plus the unscheduled gatherings that actually moved the rate.
+      1994 is the start because that is when the Fed began announcing decisions
+      on the day - before then there was nothing to react to. Far too many to
+      read one at a time: use the groups to average them by quarter, by
+      presidential-cycle year, or by what the Fed actually did.
+    derived: fomc
+
+  jackson_hole:
+    title: Jackson Hole symposium
+    blurb: >-
+      The Kansas City Fed's economic symposium - the late-August set-piece that
+      fills the gap between the July and September FOMC meetings.
+    # EMPTY ON PURPOSE. The KC Fed's symposium page is a JavaScript app and its
+    # archive URLs 404, so the dates cannot be scraped reliably, and inventing
+    # them from memory would put wrong dates on a chart. Paste the opening day
+    # of each symposium below and the set appears automatically; sets with no
+    # events are skipped at build time.
+    #   - {date: 2025-08-21, label: Jackson Hole 2025, verified: ...}
+    events: []
+
   fed_hikes:
     title: Fed hiking cycles begin
     blurb: >-
