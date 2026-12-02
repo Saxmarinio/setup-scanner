@@ -1,40 +1,8 @@
 {
- "generated": "2026-12-01 10:04 UTC",
+ "generated": "2026-12-02 16:56 UTC",
  "groups": {
   "compression (1d)": [],
-  "divergence (1d)": [
-   {
-    "symbol": "TLT",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "channel %B, fired 5 bars ago",
-    "bars_since": 5,
-    "margin_excess": 0.0,
-    "invalidation": 79.110001,
-    "tv_symbol": "TLT",
-    "htf_favourable": false,
-    "score": 0.375,
-    "dss": {
-     "1d": [
-      0.565,
-      0.356
-     ],
-     "1w": [
-      0.841,
-      0.614
-     ],
-     "1M": [
-      0.254,
-      0.362
-     ]
-    },
-    "trend": {
-     "1h": "up",
-     "1d": "none",
-     "1w": "none"
-    }
-   }
-  ],
+  "divergence (1d)": [],
   "bottoming (1d/1w)": []
  }
 }
