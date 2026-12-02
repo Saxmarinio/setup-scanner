@@ -18,8 +18,10 @@ from .percentiles import rolling_pct
 
 # key, label, tier, unit, default tested-tag, transform note.
 # tier 1 = tested positioning, 2 = price echo, 3 = flow & positioning
-# context, 4 = cross-asset & macro. The tag is the spec's verdict at build
-# time; score.py replaces it with the current one after each monthly re-run.
+# context, 4 = cross-asset & macro, 5 = spot-ETF flows, 6 = investor surveys
+# & equity positioning. The tag is the spec's verdict at build time; score.py
+# replaces it with the current one after each monthly re-run - everything in
+# tiers 5 and 6 starts "untested" and gets a real verdict from that run.
 CATALOGUE = [
     ("global_ls",  "Binance global account L/S",           1, "ratio", "tested: beyond price",
      "daily mean of 5-min count_long_short_ratio"),
@@ -55,6 +57,22 @@ CATALOGUE = [
      "FRED BAMLH0A0HYM2 (ICE licence: ~3 years only)"),
     ("gdelt14",    "GDELT 'bitcoin bubble' news share",    4, "share", "no DCL edge",
      "14-day sum of matching articles / 14-day sum of all monitored articles"),
+    ("etf5",       "Spot BTC ETF net flow, 5d",            5, "$m", "untested",
+     "5-day sum of the published daily net flow across every US spot BTC ETF (farside.co.uk)"),
+    ("etfeth5",    "Spot ETH ETF net flow, 5d",            5, "$m", "untested",
+     "5-day sum of the published daily net flow across every US spot ETH ETF"),
+    ("aaii_spread", "AAII bulls minus bears",              6, "pts", "untested",
+     "weekly AAII survey, bull% - bear%; dates shifted +1 day to publication"),
+    ("aaii_bbr",   "AAII bull/bear ratio",                 6, "ratio", "untested",
+     "weekly AAII bull% / bear% - the free stand-in for the paid Investors Intelligence ratio"),
+    ("naaim",      "NAAIM manager exposure",               6, "index", "untested",
+     "weekly mean US equity exposure of NAAIM members, 0-200; the free feed froze Aug 2026"),
+    ("sp_am",      "CFTC S&P 500 asset managers net",      6, "% OI", "untested",
+     "(long - short) / open interest, S&P 500 Consolidated, report date +3d"),
+    ("sp_lev",     "CFTC S&P 500 leveraged funds net",     6, "% OI", "untested",
+     "(long - short) / open interest, S&P 500 Consolidated, report date +3d"),
+    ("nfci",       "Chicago Fed financial conditions",     6, "index", "untested",
+     "FRED NFCI, weekly; above zero = conditions tighter than the historical average"),
 ]
 KEYS = [c[0] for c in CATALOGUE]
 META = {c[0]: {"label": c[1], "tier": c[2], "unit": c[3], "tag": c[4], "how": c[5]}
@@ -142,6 +160,36 @@ def build(raw):
                         / g["total"].rolling(14, min_periods=10).sum().replace(0, np.nan))
     else:
         F["gdelt14"] = np.nan
+
+    # Spot-ETF flows. A day with no row is a day with no flow, not a missing
+    # observation, so gaps INSIDE the published span are filled with zero
+    # rather than carried forward - a forward-fill would repeat one big
+    # redemption across a weekend and treble it inside the 5-day sum. Outside
+    # the span the series stays NaN, so it ends where the data ends instead of
+    # reading zero for a day the issuers have not reported yet.
+    for key, feed in (("etf5", "etf_btc"), ("etfeth5", "etf_eth")):
+        e = raw.get(feed)
+        if e is None or e.empty:
+            F[key] = np.nan
+            continue
+        d = e.copy()
+        d["date"] = pd.to_datetime(d["date"]).dt.normalize()
+        d = d.drop_duplicates("date", keep="last").set_index("date")["flow"].sort_index()
+        v = d.reindex(grid)
+        inside = (grid >= d.index.min()) & (grid <= d.index.max())
+        F[key] = v.where(~inside | v.notna(), 0.0).rolling(5, min_periods=5).sum()
+
+    # Weekly surveys, carried for up to 10 days like the CFTC reports: a
+    # missed week shows as a gap rather than a stale number drawn as current.
+    # That is also what stops the frozen NAAIM feed flatlining to the present.
+    a = _on(grid, raw.get("aaii"), ["bull", "neutral", "bear"], 10)
+    F["aaii_spread"] = a["bull"] - a["bear"]
+    F["aaii_bbr"] = a["bull"] / a["bear"].replace(0, np.nan)
+    F["naaim"] = _on(grid, raw.get("naaim"), ["exposure"], 10)["exposure"]
+
+    sp = _on(grid, raw.get("cftc_sp500"), ["sp_am_net", "sp_lev_net"], 10)
+    F["sp_am"], F["sp_lev"] = sp["sp_am_net"], sp["sp_lev_net"]
+    F["nfci"] = _on(grid, raw.get("nfci"), ["nfci"], 14)["nfci"]
 
     for k in KEYS + ["ret30"]:
         F[k + "_pct"] = rolling_pct(F[k])

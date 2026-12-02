@@ -22,3 +22,34 @@ reconstruction.
 
 **Staleness:** an import is a snapshot. The "Actual" line for the current
 year stops at the export date until the file is re-exported.
+
+---
+
+## Sentiment surveys
+
+Two of the survey feeds on the Crowd Sentiment page cannot be relied on to
+fetch, so each takes an optional override here. Imported rows win over
+scraped ones, and the files are merged with whatever the feed managed to get
+rather than replacing it.
+
+| File | Columns | What it is |
+|---|---|---|
+| `NAAIM.csv` | `date,exposure[,deviation]` | NAAIM Exposure Index, 0&ndash;200 |
+| `AAII.csv` | `date,bull,neutral,bear` | AAII weekly survey, **percent** (e.g. `33.3`, not `0.333`) |
+
+Use the survey date exactly as the source publishes it &mdash; the Wednesday
+close for NAAIM, the dated row for AAII. The loader applies the +1 day
+publication shift itself, so do not pre-shift the dates or a reading will
+appear a day after it should.
+
+**Why NAAIM needs one:** NAAIM moved the index behind a subscription on
+1 August 2026. The free embed the feed reads is frozen at its last free week
+and will never advance, so the page marks it stale and it can never light a
+signal. A subscriber's export dropped in here revives it, and the same file
+can carry the pre-2024 history the embed does not go back far enough to show.
+
+**Why AAII needs one:** aaii.com sits behind a bot shield that answers a
+JavaScript challenge instead of the workbook whenever it dislikes the caller's
+address. Defeating that is out of bounds, so the download is simply allowed to
+fail; the cached history (1987 onwards) stays in place and this file tops it
+up. One row a week is enough.

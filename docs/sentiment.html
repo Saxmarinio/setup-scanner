@@ -5,7 +5,7 @@
 <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
 <style>
 :root{--bg:#131722;--panel:#1a1e29;--line:#2a2e39;--txt:#d1d4dc;--dim:#787b86;
-      --lo:#42a5f5;--hi:#ffa726;--ll:#ef5350;--hl:#26a69a;--tier1:#26a69a;--tier2:#ff9800;--tier3:#7986cb;--tier4:#9e9e9e}
+      --lo:#42a5f5;--hi:#ffa726;--ll:#ef5350;--hl:#26a69a;--tier1:#26a69a;--tier2:#ff9800;--tier3:#7986cb;--tier4:#9e9e9e;--tier5:#4db6ac;--tier6:#b39ddb}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--txt);font:14px/1.5 -apple-system,Segoe UI,sans-serif;margin:0;padding:20px 24px 60px}
 .page{max-width:1280px;margin:0 auto}
@@ -108,6 +108,23 @@ td.sig{color:#26c6a6} td.ns{color:var(--dim)}
 <div class=desc style="margin-top:10px"><b>Say vs do</b> &mdash; monthly. Consumer sentiment (what people say) against retail sales growth (what they do) and the saving rate. Untested: monthly prints are far too coarse for a 57&ndash;68-day cycle.</div>
 <div class=plot id=t4m></div></section>
 
+<section><h2><span class=t style="background:var(--tier5)">Tier 5</span>Spot ETF flows</h2>
+<div class=desc>Net creations and redemptions across the US spot bitcoin and ether ETFs, as a rolling
+5-day sum, from <a href="https://farside.co.uk/btc/">farside.co.uk</a>. A redemption is negative, so
+the <b>bottom</b> decile is the capitulation tail &mdash; allocators handing stock back. The series
+begin in January 2024 (BTC) and July 2024 (ETH), which is far too short a record to test against the
+cycle-low history, so both are marked untested until the monthly re-score has enough lows to speak.
+A day with no published flow is treated as a day of no flow, not a missing reading.</div>
+<div class=plot id=t5></div></section>
+
+<section><h2><span class=t style="background:var(--tier6)">Tier 6</span>Investor surveys &amp; equity positioning</h2>
+<div class=desc>What investors <i>say</i> (AAII), what managers <i>hold</i> (NAAIM, and the CFTC's
+S&amp;P 500 report) and the conditions they face (Chicago Fed NFCI). These are equity-market gauges,
+not crypto ones: they are here because risk appetite is shared across markets, not because anything
+yet shows they time BTC daily cycle lows. All untested.</div>
+<div class=plot id=t6></div>
+<div class=desc style="margin-top:10px" id=t6note></div></section>
+
 <section><h2>Evidence<span class=legend id=evsrc></span></h2>
 <div id=crossed></div>
 <div class=scroll><table id=ev></table></div>
@@ -129,14 +146,20 @@ td.sig{color:#26c6a6} td.ns{color:var(--dim)}
 const $=s=>document.querySelector(s);
 const TIERS={1:["global_ls","tt_acct_ls","wiki"],2:["fng","oi30"],
              3:["fund7","tt_pos_ls","taker7","cbprem7","stable30","cme_lev","cme_am"],
-             4:["cu_spec","cugo_z","vix","hy","gdelt14"]};
+             4:["cu_spec","cugo_z","vix","hy","gdelt14"],
+             5:["etf5","etfeth5"],
+             6:["aaii_spread","aaii_bbr","naaim","sp_am","sp_lev","nfci"]};
 const COL={global_ls:"#26c6a6",tt_acct_ls:"#80cbc4",wiki:"#ce93d8",fng:"#ffb74d",oi30:"#ff8a65",
   fund7:"#9fa8da",tt_pos_ls:"#80deea",taker7:"#a5d6a7",cbprem7:"#90caf9",stable30:"#c5e1a5",
-  cme_lev:"#f48fb1",cme_am:"#b39ddb",cu_spec:"#bcaaa4",cugo_z:"#ffcc80",vix:"#ef9a9a",hy:"#e6ee9c",gdelt14:"#b0bec5"};
+  cme_lev:"#f48fb1",cme_am:"#b39ddb",cu_spec:"#bcaaa4",cugo_z:"#ffcc80",vix:"#ef9a9a",hy:"#e6ee9c",gdelt14:"#b0bec5",
+  etf5:"#4db6ac",etfeth5:"#9fa8da",aaii_spread:"#ffb74d",aaii_bbr:"#ffcc80",naaim:"#ce93d8",
+  sp_am:"#90caf9",sp_lev:"#f48fb1",nfci:"#e6ee9c"};
 const FEEDOF={global_ls:"binance_metrics",tt_acct_ls:"binance_metrics",tt_pos_ls:"binance_metrics",
   taker7:"binance_metrics",oi30:"binance_metrics",wiki:"wikipedia",fng:"fear_greed",fund7:"funding",
   cbprem7:"coinbase",stable30:"stablecoins",cme_lev:"cftc_btc",cme_am:"cftc_btc",cu_spec:"cftc_copper",
-  cugo_z:"copper_gold",vix:"vix",hy:"hy",gdelt14:"gdelt"};
+  cugo_z:"copper_gold",vix:"vix",hy:"hy",gdelt14:"gdelt",
+  etf5:"etf_btc",etfeth5:"etf_eth",aaii_spread:"aaii",aaii_bbr:"aaii",naaim:"naaim",
+  sp_am:"cftc_sp500",sp_lev:"cftc_sp500",nfci:"nfci"};
 let D,E,EV={},VIEW="both",RANGE="730";
 const figs=[];
 
@@ -145,6 +168,8 @@ function fmtRaw(k,v){
   const u=D.series[k].unit;
   if(u==="%"||u==="% p.a."||u==="% OI") return (v>=0?"+":"")+v.toFixed(Math.abs(v)<10?2:1)+(u==="% OI"?"% OI":"%");
   if(u==="share") return (v*100).toFixed(3)+"%";
+  if(u==="$m") return (v>=0?"+$":"-$")+Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:0})+"m";
+  if(u==="pts") return (v>=0?"+":"")+v.toFixed(1)+" pts";
   if(u==="x median") return v.toFixed(2)+"×";
   if(u==="z") return (v>=0?"+":"")+v.toFixed(2);
   return Math.abs(v)>=100? v.toFixed(0) : v.toFixed(2);
@@ -188,7 +213,7 @@ function tiles(){
   for(const k of keys){
     const s=D.series[k], i=lastIdx(s.pct), p=i<0?null:s.pct[i], f=D.feeds[FEEDOF[k]]||{};
     const [vt,vc]=verdict(k);
-    const sg=SIGNALS.find(x=>x.key===k), lit=sg&&inTail(p,sg.tail)&&!(sg.regime&&D.regime&&D.regime.regime!==sg.regime);
+    const sg=SIGNALS.find(x=>x.key===k), st=sg&&sigState(sg), lit=!!(st&&st.on);
     h+=`<div class="tile ${band(p)}" style="${lit?"border-color:#ffa726;box-shadow:0 0 0 1px rgba(255,167,38,.35) inset":""}"><div class=rail style="background:${s.tier===1?"var(--tier1)":"var(--tier2)"}"></div>${lit?'<div style="position:absolute;top:8px;right:10px;font-size:10px;font-weight:700;color:#131722;background:#ffa726;border-radius:3px;padding:0 5px">SIGNAL</div>':""}
       <div class=lab>${s.label}</div>
       <div class=row><div class=pct>${p===null?"–":p.toFixed(0)}<small>pct</small></div><div class=raw>${fmtRaw(k,i<0?null:s.raw[i])}</div></div>
@@ -217,18 +242,36 @@ const SIGNALS=[
    what:"Open interest down hard over 30 days - positions closed out."},
   {key:"vix",       tail:"hi", name:"Equity stress", grade:"context",
    what:"VIX in its top decile. Cross-asset risk-off."},
+  {key:"etf5",      tail:"lo", name:"ETF redemptions", grade:"untested",
+   what:"Spot BTC ETF net flow over 5 days in its bottom decile - allocators handing stock back."},
+  {key:"aaii_spread",tail:"lo",name:"Retail investors bearish", grade:"untested",
+   what:"AAII bulls minus bears in its bottom decile. An equity survey, not a crypto one."},
+  {key:"naaim",     tail:"lo", name:"Managers de-risked", grade:"untested",
+   what:"NAAIM members' average US equity exposure in its bottom decile."},
 ];
 const inTail=(p,t)=>p!==null&&p!==undefined&&(t==="hi"?p>=90:p<=10);
+// One place decides whether a condition is live, so a tile and its card can
+// never disagree. A STALE feed can never fire: NAAIM's free series froze in
+// August 2026, and a three-month-old reading lighting up as a signal today
+// would be the single most misleading thing this page could do.
+function sigState(sg){
+  const s=D.series[sg.key];
+  if(!s) return null;
+  const i=lastIdx(s.pct), p=i<0?null:s.pct[i];
+  const tail=inTail(p,sg.tail);
+  const gated=!!(sg.regime && D.regime && D.regime.regime!==sg.regime);
+  const stale=!!((D.feeds[FEEDOF[sg.key]]||{}).stale);
+  return {i,p,tail,gated,stale,on:tail&&!gated&&!stale};
+}
 function runLength(arr,t){ let i=lastIdx(arr), n=0; while(i>=0&&inTail(arr[i],t)){ n++; i--; } return n; }
 
 function signalsBox(){
   const base=E.base_rate||0.26, reg=D.regime&&D.regime.regime;
-  let live=0;
+  let live=0, liveUn=0;
   const cards=SIGNALS.map(sg=>{
-    const s=D.series[sg.key]; if(!s) return "";
-    const i=lastIdx(s.pct), p=i<0?null:s.pct[i], tail=inTail(p,sg.tail);
-    const gated = sg.regime && reg!==sg.regime;
-    const on = tail && !gated; if(on) live++;
+    const s=D.series[sg.key], st=sigState(sg); if(!s||!st) return "";
+    const {i,p,tail,gated,stale,on}=st;
+    if(on){ live++; if(sg.grade==="untested") liveUn++; }
     const tl=(EV[sg.key]||{})[sg.tail]||{};
     // lift x base rate = the share of extreme days that sat within a week of
     // a DCL. 1.63 x 0.26 = 42%: said plainly, "about 4 in 10".
@@ -240,10 +283,12 @@ function signalsBox(){
     if(on) body=`<b>On for ${days} day${days===1?"":"s"}</b> &middot; percentile ${pctTxt}. `
       + (prec!==null ? `At past readings this extreme, about <b>${prec} in 100</b> days were within a week of a cycle low <span class=dim>(${tl.lift.toFixed(2)}&times; the base rate; ${Math.round(tl.recall*100)}% of lows showed one)</span>.`
                      : `<span class=dim>No tail statistic in the evidence table for this series.</span>`);
+    else if(tail&&stale) body=`In its tail (percentile ${pctTxt}) but the reading is from ${D.dates[i]} and the feed has stopped updating, so it is history, not a signal.`;
     else if(tail&&gated) body=`In its tail (percentile ${pctTxt}) but this is a <b>${reg}</b> cycle. At higher-low DCLs Fear &amp; Greed averaged the 54th percentile - extreme fear there has not marked lows.`;
-    else body=`<span class=dim>Off &middot; percentile ${pctTxt} (fires at ${sg.tail==="hi"?"&ge;90":"&le;10"}).</span>`;
-    return `<div class="card ${on?"on":tail&&gated?"held":""}">
-      <div class=t><span class=n>${sg.name}</span><span class=st>${on?"ON":tail&&gated?"HELD":"off"}</span></div>
+    else body=`<span class=dim>Off &middot; percentile ${pctTxt} (fires at ${sg.tail==="hi"?"&ge;90":"&le;10"})${
+      stale&&i>=0?`, and the last reading is from ${D.dates[i]} &mdash; this feed has stopped updating`:""}.</span>`;
+    return `<div class="card ${on?"on":tail&&(gated||stale)?"held":""}">
+      <div class=t><span class=n>${sg.name}</span><span class=st>${on?"ON":tail&&stale?"STALE":tail&&gated?"HELD":"off"}</span></div>
       <div class=g style="color:${gcol}">${sg.grade}</div>
       <div class=b>${sg.what}<br>${body}</div></div>`;
   }).join("");
@@ -251,7 +296,10 @@ function signalsBox(){
       <span class="count ${live?"live":""}">${live} signal${live===1?"":"s"} on now</span>
       <span class=cav>Conditions that have tended to sit within about a week of BTC daily cycle lows.
       They are not entries: they fire away from lows too, and most extreme days were <i>not</i> near a low.
-      Tested series carry information beyond price; price-echoes mostly restate the move.</span></div>
+      Tested series carry information beyond price; price-echoes mostly restate the move.
+      <b>Untested</b> cards carry no statistic at all yet &mdash; they are extremes in a series too young
+      or too far from crypto to have been scored${liveUn?`, and ${liveUn} of the ${live} showing now ${liveUn===1?"is":"are"} one`:""}.
+      A card whose feed has stopped updating reads STALE and never counts.</span></div>
     <div class=cards>${cards}</div>${episodes()}`;
 }
 
@@ -300,6 +348,11 @@ function regimeBox(){
 // single shared x axis. Each series row carries its raw value (left axis) and
 // its percentile (right axis, 0-100, with the 10th/90th tails shaded).
 function tierFig(div, keys, opts={}){
+  // Drop any key the payload does not carry. A page deployed ahead of its
+  // data.json - or a feed retired from the catalogue - then loses one row
+  // instead of throwing and leaving every later tier undrawn.
+  keys=keys.filter(k=>D.series[k]);
+  if(!keys.length){ document.getElementById(div).innerHTML=""; return Promise.resolve(); }
   const n=keys.length, priceW=1.5, gap=0.035;
   const ws=[priceW,...keys.map(()=>1)], tot=ws.reduce((a,b)=>a+b,0), usable=1-gap*n;
   let top=1; const doms=ws.map(w=>{ const h=usable*w/tot, d=[top-h,top]; top-=h+gap; return d; });
@@ -437,6 +490,7 @@ async function drawAll(){
   figs.length=0;
   await tierFig("t1",TIERS[1],{manual:true});
   await tierFig("t2",TIERS[2]); await tierFig("t3",TIERS[3]); await tierFig("t4",TIERS[4]);
+  await tierFig("t5",TIERS[5]); await tierFig("t6",TIERS[6]);
   linkZoom();
 }
 
@@ -452,7 +506,7 @@ function evidence(){
   let h=`<tr><th>Series</th><th>Verdict</th><th>Pct at DCL</th><th>p</th><th>Camel p</th>
     <th>Beyond price</th><th>p</th><th>Corr w/ price</th><th>Extreme tail: lift / recall</th>
     <th>Lower-low / higher-low</th><th>Fwd 30d after tail</th></tr>`;
-  const order=[...TIERS[1],...TIERS[2],...TIERS[3],...TIERS[4],"ret30"];
+  const order=[...TIERS[1],...TIERS[2],...TIERS[3],...TIERS[4],...TIERS[5],...TIERS[6],"ret30"];
   for(const k of order){
     const r=EV[k]; if(!r) continue;
     const [vt,vc]=k==="ret30"?["baseline","v-un"]:verdict(k);
@@ -481,7 +535,9 @@ function feedTable(){
     stablecoins:"Stablecoin supply (DefiLlama)",coinbase:"Coinbase BTC-USD / USDT-USD",cftc_btc:"CFTC CME Bitcoin (TFF)",
     cftc_copper:"CFTC copper (legacy)",copper_gold:"Copper / gold futures (Yahoo)",vix:"VIX (FRED)",hy:"HY spread (FRED)",
     psavert:"Saving rate (FRED, monthly)",umcsent:"Michigan sentiment (FRED, monthly)",rsafs:"Retail sales (FRED, monthly)",
-    gdelt:"GDELT news share"};
+    gdelt:"GDELT news share",etf_btc:"Spot BTC ETF flows (Farside)",etf_eth:"Spot ETH ETF flows (Farside)",
+    aaii:"AAII survey (aaii.com workbook)",naaim:"NAAIM exposure index",
+    cftc_sp500:"CFTC S&P 500 Consolidated (TFF)",nfci:"Chicago Fed NFCI (FRED)"};
   let h="<tr><th>Feed</th><th>Newest row</th><th>Age</th><th>This run</th><th>Rows</th></tr>";
   for(const [k,f] of Object.entries(D.feeds)){
     const st=f.ok?(f.stale?"ok &middot; <span style='color:#ffa726'>stale</span>":"ok")
@@ -493,6 +549,29 @@ function feedTable(){
   $("#feednote").innerHTML=`Weekly CFTC reports are shifted +3 days to their Friday publication, so no chart shows a position before it was public. `
    +(D.okx_funding_from?`Funding from ${D.okx_funding_from} comes from OKX: Binance's archive is monthly and lags to month end. `:"")
    +`The high-yield spread covers ~3 years only (ICE licence on FRED). GDELT allows about one request every 5 seconds and is backfilled best-effort.`;
+}
+
+// Said once, plainly: which of the things asked for exist as feeds, which do
+// not, and what stands in for them. The NAAIM cut-off is read from the feed so
+// the sentence cannot drift from the data.
+function surveyNote(){
+  const n=D.feeds.naaim||{}, a=D.feeds.aaii||{};
+  $("#t6note").innerHTML=`<b>What is not here, and what stands in for it.</b>
+  The <b>Investors Intelligence</b> advisors' bull/bear ratio is a paid Chartcraft product with no
+  public feed. The AAII bull/bear ratio above is the closest free stand-in &mdash; note it polls
+  individual investors, not newsletter writers, so it is a different crowd, not the same number.
+  The <b>BofA Global Fund Manager Survey</b> is proprietary, monthly, and reaches the public only
+  through press coverage, so there is nothing to read nightly; the two CFTC rows stand in for its
+  positioning questions, being what institutions actually hold rather than what they tell a
+  surveyor, and the NFCI for the conditions it asks about.
+  <b>NAAIM</b> moved to a subscription on 1 August 2026${n.last?`, so the free series stops at <b>${n.last}</b>`:""} &mdash;
+  it is charted as history and can never light a signal while it sits stale.
+  To extend or replace either survey, drop a CSV at <code>data_import/NAAIM.csv</code>
+  (date,exposure[,deviation]) or <code>data_import/AAII.csv</code> (date,bull,neutral,bear);
+  imported rows win over scraped ones${a.last?`, which matters because aaii.com's bot shield blocks the
+  nightly download more often than not (newest row ${a.last})`:""}.
+  Survey dates are shifted +1 day to publication, CFTC reports +3 days, so no chart shows a reading
+  before it was public.`;
 }
 
 function bind(){
@@ -519,6 +598,6 @@ function bind(){
                            fetch("sentiment/evidence.json").then(r=>r.json()).catch(()=>({rows:[]}))]);
   for(const r of E.rows||[]) EV[r.key]=r;
   $("#sub").innerHTML=`BTC crowd positioning, attention and macro context around daily cycle lows &middot; data to ${D.asof} &middot; built ${D.built}`;
-  bind(); signalsBox(); regimeBox(); tiles(); drawAll(); monthlyFig(); evidence(); feedTable();
+  bind(); signalsBox(); regimeBox(); tiles(); drawAll(); monthlyFig(); evidence(); feedTable(); surveyNote();
 })();
 </script></body></html>

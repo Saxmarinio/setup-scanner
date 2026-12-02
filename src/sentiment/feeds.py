@@ -19,7 +19,7 @@ Endpoints and their quirks were verified 23 Nov 2026 and again 30 Nov 2026
   - CFTC positions are as of Tuesday but published Friday: shifted +3 days so
     a backtest never sees a report before it was public.
 """
-import io, os, sys, time, zipfile
+import io, os, re, sys, time, zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -368,6 +368,218 @@ def gdelt(term='"bitcoin bubble"'):
     return save("gdelt", pd.concat(rows, ignore_index=True))
 
 
+# ------------------------------------------------------------------ ETF flows
+FARSIDE = {"btc": "bitcoin-etf-flow-all-data", "eth": "ethereum-etf-flow-all-data"}
+
+
+def _num(s):
+    """Farside cells: '1,234.5', '(398.4)' = negative, '-' or blank = no data."""
+    s = (s or "").replace("\xa0", " ").replace(",", "").strip()
+    if s in ("", "-", "--"):
+        return np.nan
+    neg = s.startswith("(") and s.endswith(")")
+    s = s.strip("()").replace("$", "").strip()
+    try:
+        v = float(s)
+    except ValueError:
+        return np.nan
+    return -v if neg else v
+
+
+def _cells(row):
+    return [re.sub(r"<[^>]+>", "", c) for c in re.findall(r"<t[hd].*?</t[hd]>", row, re.S)]
+
+
+def etf_flow(which):
+    """Daily net flow into the US spot ETFs, $m, from farside.co.uk.
+
+    The whole history is one page, so it is re-fetched each run rather than
+    appended to: issuers revise the previous day or two, and a cached row would
+    keep the first guess for ever. Rows are kept only where the first cell is a
+    real date, which drops the header, the fee row and the 'Total' footer.
+
+    `flow` is the net total across every fund, so a launch or a closure changes
+    the constituents without breaking the series. Note the sign: a redemption
+    is NEGATIVE, and that is the tail that marks capitulation.
+    """
+    html = _get("https://farside.co.uk/%s/" % FARSIDE[which], raw=True).decode("utf-8", "replace")
+    tb = re.search(r"<table.*?</table>", html, re.S)
+    if not tb:
+        raise RuntimeError("farside %s: no table in the page" % which)
+    rows = re.findall(r"<tr.*?</tr>", tb.group(), re.S)
+    if not rows:
+        raise RuntimeError("farside %s: table has no rows" % which)
+    head = [c.strip() for c in _cells(rows[0])]
+    # Prefer the column the page itself calls Total; fall back to the last one.
+    ti = head.index("Total") if "Total" in head else len(head) - 1
+    out = []
+    for r in rows[1:]:
+        c = _cells(r)
+        if len(c) <= ti:
+            continue
+        d = pd.to_datetime(c[0].strip(), format="%d %b %Y", errors="coerce")
+        if pd.isna(d):
+            continue                        # header, 'Fee' row, 'Total' footer
+        out.append({"date": d, "flow": _num(c[ti])})
+    df = pd.DataFrame(out)
+    if len(df) < 100:
+        raise RuntimeError("farside %s: only %d dated rows - markup probably moved"
+                           % (which, len(df)))
+    return save("etf_" + which, df)
+
+
+# ------------------------------------------------------------------ AAII survey
+def _excel(url, engine, magic):
+    raw = _get(url, raw=True)
+    if raw is None or not raw.startswith(magic):
+        # aaii.com sits behind a bot shield that intermittently answers with a
+        # JavaScript challenge page. That is not a spreadsheet, so refuse it and
+        # let the caller fall back to the cache rather than parse HTML as data.
+        raise RuntimeError("not a %s file (got %r)" % (engine, (raw or b"")[:12]))
+    return pd.read_excel(io.BytesIO(raw), sheet_name="SENTIMENT", header=None, engine=engine)
+
+
+AAII_COLS = ["date", "bull", "neutral", "bear"]
+
+
+def aaii_sheet(frame):
+    """The SENTIMENT sheet -> clean weekly rows. Shared by the fetch and by
+    anyone seeding the cache from a workbook downloaded by hand."""
+    d = frame.iloc[:, :4].copy()
+    d.columns = AAII_COLS
+    d["date"] = pd.to_datetime(d["date"], errors="coerce")
+    d = d.dropna(subset=["date"])
+    for c in ("bull", "neutral", "bear"):
+        d[c] = pd.to_numeric(d[c], errors="coerce") * 100.0
+    d = d.dropna(subset=["bull", "bear"])
+    if len(d) < 500:
+        raise RuntimeError("aaii: only %d dated rows - sheet layout probably moved" % len(d))
+    d["date"] = d["date"].dt.normalize() + pd.Timedelta(days=1)
+    return d[AAII_COLS]
+
+
+def aaii():
+    """AAII weekly individual-investor survey, from aaii.com's public workbook.
+
+    Bulls / neutral / bears are fractions in the file and are converted to
+    percent here. The sheet carries three header rows and "Count 'NN" footers,
+    so rows are kept only where the first cell is a real date.
+
+    DATES ARE SHIFTED +1 DAY. The dated day is the Thursday release in the
+    modern file but the survey close in parts of the history (there are
+    Wednesday and Friday rows), so one day is added uniformly: a reading is
+    never visible before it was published, at the cost of being a day late.
+
+    THE DOWNLOAD IS NOT RELIABLE. aaii.com sits behind a bot shield that
+    answers a JavaScript challenge instead of the file whenever it does not
+    like the caller's address; defeating that is out of bounds, so the fetch is
+    allowed to fail and three fallbacks stand behind it, newest winning:
+      - the cached parquet, which keeps the whole 1987-> history;
+      - data_import/AAII.csv (date,bull,neutral,bear - percent, as published),
+        for pasting a fresh week or a hand-downloaded export;
+      - the live workbook when it does come through.
+    The survey is weekly, so a cache that refreshes some weeks and not others
+    loses nothing; the page's staleness check marks it either way.
+    """
+    frames, last = [], None
+    old = load("aaii")
+    if old is not None and not old.empty:
+        frames.append(old[AAII_COLS])
+    for ext, engine, magic in (("xlsx", "openpyxl", b"PK\x03\x04"),
+                               ("xls", "xlrd", b"\xd0\xcf\x11\xe0")):
+        try:
+            frames.append(aaii_sheet(
+                _excel("https://www.aaii.com/files/surveys/sentiment." + ext, engine, magic)))
+            last = None
+            break
+        except Exception as e:
+            last = "%s: %s" % (ext, str(e)[:70])
+    p = os.path.join("data_import", "AAII.csv")
+    if os.path.exists(p):
+        imp = pd.read_csv(p)
+        imp.columns = [c.strip().lower() for c in imp.columns]
+        imp["date"] = pd.to_datetime(imp["date"], errors="coerce")
+        for c in ("bull", "neutral", "bear"):
+            imp[c] = pd.to_numeric(imp.get(c), errors="coerce")
+        frames.append(imp.dropna(subset=["date", "bull", "bear"])[AAII_COLS])
+    if not frames:
+        raise RuntimeError("aaii workbook unavailable (%s)" % last)
+    if last:
+        # Fetch failed but history survives. Report it so the run log says why
+        # the newest row is old, then publish what there is.
+        print("    aaii download blocked (%s); using cache/import" % last)
+    return save("aaii", pd.concat(frames, ignore_index=True))
+
+
+# ------------------------------------------------------------------ NAAIM
+def naaim():
+    """NAAIM Exposure Index - the average US equity exposure its member
+    managers report each week.
+
+    FREE ACCESS HAS ENDED. NAAIM moved the index to a subscription on
+    1 August 2026; the public embed read here is frozen at its last free week
+    and will not advance again. It is kept because the history is still worth
+    charting, and the page's staleness check marks it rather than passing an
+    old number off as current.
+
+    data_import/NAAIM.csv (date,exposure[,deviation]) overrides and extends it,
+    so a subscriber's export - or the pre-2024 history the embed does not
+    carry - drops straight in. Imported dates win over scraped ones.
+
+    Dates are the Wednesday survey close, shifted +1 day to the Thursday
+    release, the same convention as AAII.
+    """
+    rows = []
+    try:
+        html = _get("https://index.naaim.org/embeddable/table",
+                    raw=True).decode("utf-8", "replace")
+        tb = re.search(r"<table.*?</table>", html, re.S)
+        for r in (re.findall(r"<tr.*?</tr>", tb.group(), re.S) if tb else []):
+            c = [x.strip() for x in _cells(r)]
+            if len(c) < 2:
+                continue
+            d = pd.to_datetime(c[0], format="%m/%d/%Y", errors="coerce")
+            if pd.isna(d):
+                continue
+            rows.append({"date": d, "exposure": _num(c[1]),
+                         "deviation": _num(c[7]) if len(c) > 7 else np.nan})
+    except Exception as e:
+        print("    naaim embed failed (%s); import file only" % str(e)[:70])
+    df = pd.DataFrame(rows, columns=["date", "exposure", "deviation"])
+
+    p = os.path.join("data_import", "NAAIM.csv")
+    if os.path.exists(p):
+        imp = pd.read_csv(p)
+        imp.columns = [c.strip().lower() for c in imp.columns]
+        imp["date"] = pd.to_datetime(imp["date"], errors="coerce")
+        imp = imp.dropna(subset=["date"])
+        if "deviation" not in imp:
+            imp["deviation"] = np.nan
+        imp["exposure"] = pd.to_numeric(imp["exposure"], errors="coerce")
+        # Imported rows go last, so save()'s drop_duplicates(keep="last") wins.
+        df = pd.concat([df, imp[["date", "exposure", "deviation"]]], ignore_index=True)
+    if df.empty:
+        raise RuntimeError("naaim: nothing from the embed and no data_import/NAAIM.csv")
+    df["date"] = df["date"].dt.normalize() + pd.Timedelta(days=1)
+    return save("naaim", df)
+
+
+# ------------------------------------------------------------------ CFTC S&P 500
+def cftc_sp500():
+    """S&P 500 Consolidated (e-mini plus the big contract) positioning from the
+    CFTC's Traders in Financial Futures report - the closest free stand-in for
+    the equity allocation a fund-manager survey asks about, and an actual
+    position rather than an opinion. Asset managers are the long-only
+    institutional side, leveraged funds the fast money. From June 2010."""
+    df = _cftc("gpe5-46if", "13874+",
+               ["lev_money_positions_long", "lev_money_positions_short",
+                "asset_mgr_positions_long", "asset_mgr_positions_short"])
+    oi = df["open_interest_all"].replace(0, np.nan)
+    df["sp_lev_net"] = (df["lev_money_positions_long"] - df["lev_money_positions_short"]) / oi * 100
+    df["sp_am_net"] = (df["asset_mgr_positions_long"] - df["asset_mgr_positions_short"]) / oi * 100
+    return save("cftc_sp500", df[["date", "sp_lev_net", "sp_am_net"]])
+
+
 # Registry the build walks. `essential` feeds feed Tier 1 or the price axis;
 # the page refuses to publish a run where one of those failed AND has no cache.
 FEEDS = [
@@ -387,4 +599,10 @@ FEEDS = [
     ("umcsent",         lambda: fred("UMCSENT", "umcsent", "umcsent"), False),
     ("rsafs",           lambda: fred("RSAFS", "rsafs", "rsafs"),       False),
     ("gdelt",           gdelt,                             False),
+    ("etf_btc",         lambda: etf_flow("btc"),           False),
+    ("etf_eth",         lambda: etf_flow("eth"),           False),
+    ("aaii",            aaii,                              False),
+    ("naaim",           naaim,                             False),
+    ("cftc_sp500",      cftc_sp500,                        False),
+    ("nfci",            lambda: fred("NFCI", "nfci", "nfci"),           False),
 ]
