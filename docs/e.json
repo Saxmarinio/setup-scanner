@@ -1,31 +1,62 @@
 {
- "generated": "2026-12-01 10:15 UTC",
+ "generated": "2026-12-02 17:04 UTC",
  "groups": {
   "compression (1d)": [],
   "divergence (1d)": [
    {
+    "symbol": "ZC=F",
+    "tf": "1d",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 0 bars ago",
+    "bars_since": 0,
+    "margin_excess": 0.0,
+    "invalidation": 430.25,
+    "tv_symbol": "CBOT:ZC1!",
+    "htf_favourable": false,
+    "score": 0.575,
+    "dss": {
+     "1d": [
+      0.82,
+      0.723
+     ],
+     "1w": [
+      0.142,
+      0.343
+     ],
+     "1M": [
+      0.8,
+      0.8
+     ]
+    },
+    "trend": {
+     "1h": "none",
+     "1d": "none",
+     "1w": "none"
+    }
+   },
+   {
     "symbol": "CT=F",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 2 bars ago",
-    "bars_since": 2,
+    "detail": "roofed RSI, fired 3 bars ago",
+    "bars_since": 3,
     "margin_excess": 0.0,
     "invalidation": 74.849998,
     "tv_symbol": "ICEUS:CT1!",
     "htf_favourable": false,
-    "score": 0.375,
+    "score": 0.175,
     "dss": {
      "1d": [
-      0.789,
-      0.597
+      0.836,
+      0.65
      ],
      "1w": [
-      0.17,
-      0.179
+      0.153,
+      0.175
      ],
      "1M": [
-      0.941,
-      0.904
+      0.943,
+      0.905
      ]
     },
     "trend": {
