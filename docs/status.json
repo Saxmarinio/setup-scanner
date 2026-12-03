@@ -24,15 +24,15 @@
   "topping": 9
  },
  "E": {
-  "ts": "2026-12-02 17:04 UTC",
+  "ts": "2026-12-03 21:14 UTC",
   "compression": 0,
-  "divergence": 2,
+  "divergence": 4,
   "bottoming": 0
  },
  "F": {
-  "ts": "2026-12-02 17:04 UTC",
+  "ts": "2026-12-03 21:14 UTC",
   "compression": 0,
-  "divergence": 4,
+  "divergence": 8,
   "bottoming": 0
  },
  "S": {
