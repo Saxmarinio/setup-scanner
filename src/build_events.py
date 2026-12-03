@@ -6,9 +6,12 @@ cutting cycles, yield-curve inversions, recessions, elections, halvings,
 crypto crises and more (config/events.yaml).
 
 Two views:
-  ALIGNED   every event's path rebased to 0% on its day 0, on an axis of
-            calendar days before/after, with the mean or median across events
-            and the interquartile band.
+  ALIGNED   the asset's CURRENT path, rebased to 0% at its last close, is
+            always drawn; every event you switch on lays the same asset's path
+            from the time of that event over it, rebased to 0% on its own day 0,
+            with the mean or median across events and the interquartile band.
+            The Now curve has no right-hand half - that is what the event
+            curves are for.
   TIMELINE  the asset's whole history with a vertical line at each event, and
             optionally the Fed funds rate with hike/cut cycle starts marked.
 
@@ -212,6 +215,10 @@ select{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--l
 label.ck{display:flex;align-items:center;gap:7px;padding:3px 0;cursor:pointer;font-size:13px}
 label.ck input{accent-color:#2196f3;margin:0}
 label.ck.off{opacity:.4;cursor:default}
+.nowrow{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:13px;color:var(--txt)}
+.nowrow b{font-weight:600}
+tr.now td{background:#171e2e}
+tr.now td:first-child{font-weight:600}
 .sw{width:11px;height:11px;border-radius:2px;flex:none}
 .blurb{color:var(--dim);font-size:11.5px;margin-top:8px;line-height:1.45}
 .evs{display:flex;flex-direction:column;gap:3px;max-height:360px;overflow-y:auto;margin-top:2px}
@@ -219,7 +226,6 @@ label.ck.off{opacity:.4;cursor:default}
 .evs button .d{margin-left:auto;font-size:10.5px;opacity:.75;font-variant-numeric:tabular-nums}
 .evs button .dot{width:9px;height:9px;border-radius:2px;flex:none;border:1px solid #3d4452}
 .evs button.on{color:var(--txt);background:#20263a}
-.evs button.latest{color:var(--txt)}
 .evs button.nodata{opacity:.35;cursor:default;border-style:dashed}
 .grp label{display:flex;align-items:center;gap:7px;padding:2px 0;cursor:pointer;font-size:12.5px}
 .grp label.none{opacity:.35;cursor:default}
@@ -253,23 +259,29 @@ tr.pick td:first-child{font-weight:600}
     <div class=card><h3>View</h3><div class=seg id=view><button data-v=aligned class=on>Aligned</button><button data-v=timeline>Timeline</button></div>
       <label class=ck id=fedWrap style="margin-top:8px"><input type=checkbox id=fed><span>Fed funds rate</span></label></div>
     <div class=card><h3>Curves</h3>
-      <label class=ck><input type=checkbox id=cLatest><span class=sw style="background:var(--actual)"></span><span id=latestLab>Latest event</span></label>
+      <div class=nowrow><span class=sw style="background:var(--actual)"></span><span id=nowLab><b>Now</b></span></div>
       <label class=ck><input type=checkbox id=cAll><span class=sw style="background:#26a69a"></span><span id=allLab>All events</span></label>
       <label class=ck id=selWrap><input type=checkbox id=cSel><span class=sw style="background:#f06292"></span><span id=selLab>Average of selected</span></label>
-      <label class=ck><input type=checkbox id=cIqr><span class=sw style="background:rgba(38,166,154,.35)"></span><span>Middle 50% band</span></label></div>
+      <label class=ck><input type=checkbox id=cIqr><span class=sw style="background:rgba(38,166,154,.35)"></span><span>Middle 50% band</span></label>
+      <div class=blurb><b style="color:var(--txt)">Now</b> is always drawn and cannot be switched off &mdash; it is
+        what the event curves are being compared against. Its day 0 is this asset's last close, so it has
+        no right-hand half: that part has not happened. Read the run-in against the events' run-ins, then
+        read across to what followed them.</div></div>
     <div class=card id=grpCard><h3>Groups <a id=grpClear>clear</a></h3>
       <div class=grp id=grp></div>
       <div class=blurb>Each group is one averaged curve over the events in it. Groups overlap &mdash; a meeting is in a quarter and a presidential year at once.</div></div>
     <div class=card><h3>Events <a id=clear>clear</a></h3>
       <div class=evs id=evs></div>
-      <div class=blurb>Click an event to draw its own curve. Dashed = no price data for this asset then.</div></div>
+      <div class=blurb>Click an event to bring this asset's path from the time of that event onto the
+        same axis as <b style="color:var(--txt)">Now</b>. Dashed = no price data for this asset then.</div></div>
   </div>
   <div class=main>
     <div class=verdict id=verdict></div>
     <div id=chart></div>
     <div class=note id=note></div>
     <div class=tblwrap><table id=tbl></table>
-      <div class=note>Close-to-close from day 0, the last close on or before the event. <b>All days</b> = the same horizon from every day of this asset's history over the span the events cover; <b>p</b> = how often the same number of random days does as well, 2,000 draws. "Before" is the move INTO the event.</div></div>
+      <div class=note>Close-to-close from day 0 &mdash; the last close on or before the event, or the latest
+        close for the <b>Now</b> row, whose forward columns are blank because they have not happened. <b>All days</b> = the same horizon from every day of this asset's history over the span the events cover; <b>p</b> = how often the same number of random days does as well, 2,000 draws. "Before" is the move INTO the event.</div></div>
   </div>
 </div>
 <script>
@@ -281,7 +293,7 @@ const $=s=>document.querySelector(s);
 const PAL=["#ffb74d","#ba68c8","#aed581","#ff8a65","#fff176","#e57373","#9575cd","#dce775","#f48fb1",
            "#a1887f","#ffcc80","#ce93d8","#c5e1a5","#ef9a9a","#ffe082","#b39ddb","#bcaaa4","#e6ee9c","#ff80ab","#d7ccc8"];
 const S={set:SETS[0].id, asset:"SPX", win:91, stat:"median", view:"aligned", fed:false,
-         latest:true, all:true, selAvg:false, iqr:false, sel:{}, grp:{}};
+         all:true, selAvg:false, iqr:false, sel:{}, grp:{}};
 // Group curves get their own palette, clear of the blue actual line and the
 // teal all-events line.
 const GPAL=["#ffa726","#ab47bc","#9ccc65","#ff7043","#7e57c2","#26c6da",
@@ -316,13 +328,18 @@ function retAt(A,t0,k){
 }
 const events=()=>SETS.find(s=>s.id===S.set).events;
 function usable(A,e){ const t=toDay(e.date), a=idx(A,t); return a>=0 && t-A.D[a]<=7 && t>=A.D[0] && t<=A.D[A.D.length-1]; }
-// The "actual" curve: the asset around the most recent event it has data for -
-// this page's equivalent of the composites page's Actual line for the live year.
-function latestEvent(A){ const ev=events().filter(e=>usable(A,e)); return ev.length?ev[ev.length-1]:null; }
+// Day 0 for the Now curve is the asset's LAST CLOSE, not literally today: a
+// weekend, a holiday or a feed a day behind must not put the anchor on a day
+// with no price. The FTSE and the Treasury series routinely sit a day back.
+const nowDay = A => A.D[A.D.length-1];
 const colourOf=e=>PAL[events().indexOf(e)%PAL.length];
 
-function pathOf(A,e){
-  const W=S.win, t0=toDay(e.date), ys=[], cd=[];
+function pathOf(A,e){ return pathFrom(A, toDay(e.date)); }
+// One builder for both: an event's path is rebased to 0% on the event, the Now
+// path on the last close. retAt already returns null past the end of the data,
+// so every k>0 of the Now path is empty without a special case.
+function pathFrom(A,t0){
+  const W=S.win, ys=[], cd=[];
   for(let k=-W;k<=W;k++){ const r=retAt(A,t0,k); ys.push(r===null?null:+r.toFixed(2)); cd.push([fromDay(t0+k), pctf(r)]); }
   return {ys,cd};
 }
@@ -337,23 +354,23 @@ function combine(paths){
 }
 
 async function draw(){
-  const A=await asset(S.asset), set=SETS.find(s=>s.id===S.set), L=latestEvent(A);
+  const A=await asset(S.asset), set=SETS.find(s=>s.id===S.set);
   $("#blurb").innerHTML=set.blurb+(set.derived?' <i>Dates derived from data, updated every build.</i>':"");
   $("#fedWrap").style.display=S.view==="timeline"?"":"none";
-  $("#latestLab").textContent = L ? "Latest: "+L.label+" ("+L.date.slice(0,7)+")" : "Latest event (none for this asset)";
+  $("#nowLab").innerHTML=`<b>Now</b> &middot; ${A.name} to ${fromDay(nowDay(A))}`;
   const nUse=events().filter(e=>usable(A,e)).length, nSel=[...sel()].filter(k=>events().some(e=>keyOf(e)===k&&usable(A,e))).length;
   $("#allLab").textContent=`All events (${S.stat} ×${nUse})`;
   $("#selLab").textContent=`Average of selected (×${nSel})`;
   $("#selWrap").classList.toggle("off", nSel<2); $("#cSel").disabled=nSel<2;
   groupList(A);
-  eventList(A,L);
+  eventList(A);
   overlapNote(A);
-  if(S.view==="aligned") aligned(A,L); else await timeline(A,L);
-  table(A,L);
+  if(S.view==="aligned") aligned(A); else await timeline(A);
+  table(A);
   save();
 }
 
-function aligned(A,L){
+function aligned(A){
   const W=S.win, ks=[]; for(let k=-W;k<=W;k++) ks.push(k);
   const usableEv=events().filter(e=>usable(A,e));
   const allPaths=usableEv.map(e=>({e,...pathOf(A,e)}));
@@ -377,7 +394,7 @@ function aligned(A,L){
       line:{width:2,color:GPAL[gi%GPAL.length]},text:c.mid.map(pctf),
       hovertemplate:`${g.label} (${S.stat} ×${gp.length}): %{text}<extra></extra>`});
   });
-  const picked=allPaths.filter(p=>sel().has(keyOf(p.e)) && !(L&&keyOf(p.e)===keyOf(L)&&S.latest));
+  const picked=allPaths.filter(p=>sel().has(keyOf(p.e)));
   if(S.selAvg){
     const sp=allPaths.filter(p=>sel().has(keyOf(p.e)));
     if(sp.length>=2){ const c=combine(sp);
@@ -387,11 +404,10 @@ function aligned(A,L){
   for(const p of picked)
     tr.push({x:ks,y:p.ys,customdata:p.cd,type:"scatter",mode:"lines",name:p.e.label,connectgaps:false,
       line:{width:1.5,color:colourOf(p.e)},hovertemplate:`${p.e.label} · %{customdata[0]}: %{customdata[1]}<extra></extra>`});
-  if(S.latest && L){
-    const p=pathOf(A,L);
-    tr.push({x:ks,y:p.ys,customdata:p.cd,type:"scatter",mode:"lines",name:"Latest: "+L.label,connectgaps:false,
-      line:{width:2.6,color:"#2196f3"},hovertemplate:`<b>${L.label}</b> · %{customdata[0]}: %{customdata[1]}<extra></extra>`});
-  }
+  // Always last, so it is drawn on top of everything it is being compared with.
+  const t0=nowDay(A), NP=pathFrom(A,t0);
+  tr.push({x:ks,y:NP.ys,customdata:NP.cd,type:"scatter",mode:"lines",name:"Now (to "+fromDay(t0)+")",connectgaps:false,
+    line:{width:2.8,color:"#2196f3"},hovertemplate:`<b>Now</b> · %{customdata[0]}: %{customdata[1]}<extra></extra>`});
   Plotly.react("chart",tr,{paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",font:{color:"#9aa0ac",size:11},
     margin:{l:56,r:16,t:12,b:126},hovermode:"x unified",
     hoverlabel:{bgcolor:"#1f2430",bordercolor:"#2a2e39",font:{color:"#d1d4dc",size:11.5}},
@@ -399,16 +415,18 @@ function aligned(A,L){
     // two rows of it, which used to print straight over the title.
     legend:{orientation:"h",y:-0.24,yanchor:"top",font:{size:11.5}},
     // tickformat on the axis also formats the hover header: "day +34".
-    xaxis:{gridcolor:"#20242f",zeroline:false,range:[-W,W],tickformat:"+d",title:{text:"days from the event",font:{size:11},standoff:12},hoverformat:"+d"},
+    xaxis:{gridcolor:"#20242f",zeroline:false,range:[-W,W],tickformat:"+d",
+      title:{text:"days from day 0 \u2014 the event, or the last close for Now",font:{size:11},standoff:12},hoverformat:"+d"},
     yaxis:{gridcolor:"#20242f",zerolinecolor:"#3d4452",ticksuffix:"%",title:{text:"% from day 0",font:{size:11}}},
     shapes:[{type:"line",x0:0,x1:0,yref:"paper",y0:0,y1:1,line:{color:"#ffa726",width:1.5,dash:"dot"}}],
-    annotations:[{x:0,y:1,yref:"paper",text:"event",showarrow:false,font:{color:"#ffa726",size:11},yanchor:"bottom"}]},
+    annotations:[{x:0,y:1,yref:"paper",text:"day 0 \u2014 event / now",showarrow:false,font:{color:"#ffa726",size:11},yanchor:"bottom"}]},
     {displaylogo:false,responsive:true});
-  $("#note").innerHTML = tr.length ? "Hover for each curve's value and its actual date. Click events in the list to add their own curves."
-    : "Nothing switched on. Tick a curve or click an event.";
+  $("#note").innerHTML = `<b style="color:var(--actual)">Now</b> is ${A.name} up to ${fromDay(t0)}, rebased to 0%
+    at its last close, so it only occupies the left half. Click events on the left to lay the same asset's path
+    from the time of each one over it, and read across day 0 to what followed. Hover for values and real dates.`;
 }
 
-async function timeline(A,L){
+async function timeline(A){
   const xs=[], ys=[]; for(let i=0;i<A.D.length;i++){ xs.push(fromDay(A.D[i])); ys.push(A.C[i]); }
   const tr=[{x:xs,y:ys,type:"scatter",mode:"lines",name:A.name,line:{color:"#d1d4dc",width:1.2},
              hovertemplate:"%{x|%d %b %Y}: %{y:,.4~g}<extra></extra>"}];
@@ -419,8 +437,8 @@ async function timeline(A,L){
   const DENSE=events().length>40;
   let lab=0;
   events().forEach((e,j)=>{
-    const on=sel().has(keyOf(e)) || (L&&keyOf(e)===keyOf(L)&&S.latest);
-    const col=L&&keyOf(e)===keyOf(L)?"#2196f3":on?colourOf(e):"rgba(255,167,38,.45)";
+    const on=sel().has(keyOf(e));
+    const col=on?colourOf(e):"rgba(255,167,38,.45)";
     shapes.push({type:"line",x0:e.date,x1:e.date,yref:"paper",y0:0,y1:DENSE&&!on?0.055:1,
       line:{color:DENSE&&!on?"rgba(255,167,38,.5)":col,width:on?1.6:1,dash:on?"solid":"dot"}});
     if(DENSE && !on) return;
@@ -456,7 +474,7 @@ async function timeline(A,L){
     if(r) fitTimeline(A,r);
   });
   $("#note").innerHTML=(DENSE?`${events().length} events: only the ones you pick are named, the rest are ticks along the bottom. `:"")
-    +"Selected events are drawn solid in their own colours; the latest in blue. Drag to zoom; the axes refit.";
+    +"Selected events are drawn solid in their own colours. The right-hand edge is now. Drag to zoom; the axes refit.";
 }
 function fitTimeline(A,r){
   const a=toDay(String(r[0]).slice(0,10)), b=toDay(String(r[1]).slice(0,10));
@@ -504,27 +522,31 @@ function overlapNote(A){
     shape rather than the significance.`;
 }
 
-function eventList(A,L){
+function eventList(A){
   $("#evs").innerHTML=events().map(e=>{
-    const k=keyOf(e), ok=usable(A,e), isL=L&&k===keyOf(L), on=sel().has(k)||(isL&&S.latest);
-    const dot=isL?"#2196f3":colourOf(e);
-    return `<button class="${on?"on":""} ${isL?"latest":""} ${ok?"":"nodata"}" data-k="${k.replace(/"/g,"&quot;")}"
-      title="${e.date}${e.verified?" · date "+e.verified:""}${isL?" · the latest event: its curve is the Latest line":""}">
-      <span class=dot style="background:${on?dot:"transparent"}"></span>${e.label}<span class=d>${e.date.slice(0,7)}</span></button>`;
+    const k=keyOf(e), ok=usable(A,e), on=sel().has(k);
+    return `<button class="${on?"on":""} ${ok?"":"nodata"}" data-k="${k.replace(/"/g,"&quot;")}"
+      title="${e.date}${e.verified?" · date "+e.verified:""}${ok?"":" · no price data for this asset then"}">
+      <span class=dot style="background:${on?colourOf(e):"transparent"}"></span>${e.label}<span class=d>${e.date.slice(0,7)}</span></button>`;
   }).join("");
   $("#evs").querySelectorAll("button:not(.nodata)").forEach(b=>b.onclick=()=>{
-    const k=b.dataset.k;
-    if(L&&k===keyOf(L)){ S.latest=!S.latest; $("#cLatest").checked=S.latest; }
-    else { const s=sel(); s.has(k)?s.delete(k):s.add(k); }
-    draw();
+    const s=sel(), k=b.dataset.k; s.has(k)?s.delete(k):s.add(k); draw();
   });
 }
 
-function table(A,L){
+function table(A){
   const H=[["Before",-S.win],["+1m",30],["+3m",91],["+6m",182],["+12m",365]];
   const evs=events().filter(e=>usable(A,e));
-  const r0=(e,k)=>{ const t0=toDay(e.date); return k<0 ? retAt(A,t0+k,-k) : retAt(A,t0,k); };
+  const at=(t0,k)=> k<0 ? retAt(A,t0+k,-k) : retAt(A,t0,k);
+  const r0=(e,k)=>at(toDay(e.date),k);
   let h=`<tr><th>Event</th><th>Date</th>${H.map(([n])=>`<th>${n==="Before"?"Before (−"+(S.win>=365?"12":Math.round(S.win/30.4))+"m)":n}</th>`).join("")}</tr>`;
+  // Where we actually are, in the same columns. Only "Before" can be filled:
+  // the forward horizons from today have not happened, and printing a trailing
+  // number in a forward column would be a lie dressed as a comparison.
+  const t0=nowDay(A);
+  h+=`<tr class=now><td><span class=sw style="display:inline-block;background:#2196f3;margin-right:6px"></span>Now</td>
+      <td>${fromDay(t0)}</td>`+H.map(([n,kk])=>{ const r=kk<0?at(t0,kk):null;
+        return `<td class="${r===null?"":r>=0?"up":"dn"}"${kk>0?' title="not happened yet"':""}>${pctf(r)}</td>`; }).join("")+`</tr>`;
   const col={}, scol={}, gcol={}; H.forEach(([n])=>{col[n]=[]; scol[n]=[];});
   for(const g of groupsOf()) if(gsel().has(g.id)){ gcol[g.id]={}; H.forEach(([n])=>gcol[g.id][n]=[]); }
   // Every event feeds the summary rows, but a 280-row table is unreadable, so
@@ -533,9 +555,9 @@ function table(A,L){
   for(const k of sel()) shown.add(k);
   let hidden=0;
   for(const e of evs){
-    const k=keyOf(e), isL=L&&k===keyOf(L), picked=sel().has(k);
-    const sw=isL?"#2196f3":picked?colourOf(e):null;
-    const vis=shown.has(k)||isL;
+    const k=keyOf(e), picked=sel().has(k);
+    const sw=picked?colourOf(e):null;
+    const vis=shown.has(k);
     if(!vis) hidden++;
     let row=`<tr class="${sw?"pick":""}"><td>${sw?`<span class=sw style="display:inline-block;background:${sw};margin-right:6px"></span>`:""}${e.label}</td><td>${e.date}</td>`;
     for(const [n,kk] of H){ const r=r0(e,kk);
@@ -588,12 +610,12 @@ function seg(id,key,num){ document.querySelectorAll("#"+id+" button").forEach(b=
 // Everything you pick is remembered, per event set, across visits and across
 // assets - the same as the composites page keeps your years.
 function save(){ try{ localStorage.setItem("ev2.state",JSON.stringify({set:S.set,asset:S.asset,win:S.win,stat:S.stat,view:S.view,
-  fed:S.fed,latest:S.latest,all:S.all,selAvg:S.selAvg,iqr:S.iqr,
+  fed:S.fed,all:S.all,selAvg:S.selAvg,iqr:S.iqr,
   sel:Object.fromEntries(Object.entries(S.sel).map(([k,v])=>[k,[...v]])),
   grp:Object.fromEntries(Object.entries(S.grp).map(([k,v])=>[k,[...v]]))})); }catch(_){} }
 function restore(){ try{ const r=JSON.parse(localStorage.getItem("ev2.state")||"null"); if(!r) return;
   if(SETS.some(s=>s.id===r.set)) S.set=r.set; if(ASSETS.some(a=>a.key===r.asset)) S.asset=r.asset;
-  for(const k of ["win","stat","view","fed","latest","all","selAvg","iqr"]) if(r[k]!==undefined) S[k]=r[k];
+  for(const k of ["win","stat","view","fed","all","selAvg","iqr"]) if(r[k]!==undefined) S[k]=r[k];
   if(r.sel) for(const [k,v] of Object.entries(r.sel)) S.sel[k]=new Set(v);
   if(r.grp) for(const [k,v] of Object.entries(r.grp)) S.grp[k]=new Set(v);
   for(const id of ["win","stat","view"]) document.querySelectorAll("#"+id+" button").forEach(b=>b.classList.toggle("on",String(S[id])===b.dataset.v));
@@ -603,7 +625,7 @@ $("#set").innerHTML=SETS.map(s=>`<option value="${s.id}">${s.title} (${s.events.
 $("#asset").innerHTML=ASSETS.map(a=>`<option value="${a.key}">${a.name} · from ${a.first.slice(0,4)}</option>`).join("");
 restore();
 $("#set").value=S.set; $("#asset").value=S.asset;
-for(const [id,key] of [["fed","fed"],["cLatest","latest"],["cAll","all"],["cSel","selAvg"],["cIqr","iqr"]]){
+for(const [id,key] of [["fed","fed"],["cAll","all"],["cSel","selAvg"],["cIqr","iqr"]]){
   $("#"+id).checked=S[key]; $("#"+id).onchange=e=>{ S[key]=e.target.checked; draw(); }; }
 $("#set").onchange=e=>{ S.set=e.target.value; draw(); };
 $("#asset").onchange=e=>{ S.asset=e.target.value; draw(); };
