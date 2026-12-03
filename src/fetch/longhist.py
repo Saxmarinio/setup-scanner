@@ -27,10 +27,23 @@ SYMBOLS = {
     "NDX":    ("Nasdaq 100",     "yahoo",       "^NDX"),
     "DJI":    ("Dow Jones",      "yahoo",       "^DJI"),
     "RUT":    ("Russell 2000",   "yahoo",       "^RUT"),
+    "FTSE":   ("FTSE 100",       "yahoo",       "^FTSE"),
     "GOLD":   ("Gold",           "yahoo",       "GC=F"),
     "SILVER": ("Silver",         "yahoo",       "SI=F"),
     "OIL":    ("Crude Oil (WTI)", "yahoo",      "CL=F"),
     "COPPER": ("Copper",         "yahoo",       "HG=F"),
+    # DX-Y.NYB is ICE's dollar index itself, back to 1971. DX=F (the front
+    # future) is not on Yahoo at all, and a rolled future would put contract
+    # rolls into a seasonal composite, which is the last thing it needs.
+    "DXY":    ("US Dollar Index", "yahoo",      "DX-Y.NYB"),
+    "VIX":    ("VIX",            "yahoo",       "^VIX"),
+    # Yields come from FRED, not Yahoo: there is no 2-year index on Yahoo
+    # (^FVX/^TNX/^TYX are 5/10/30), and DGS2/DGS10 are the constant-maturity
+    # series everything else quotes anyway. They are LEVELS IN PERCENT, so a
+    # percentage path through them is a change in a rate, not a return - see
+    # the note the composites page shows when one is selected.
+    "US2Y":   ("US 2-year yield", "fred",       "DGS2"),
+    "US10Y":  ("US 10-year yield", "fred",      "DGS10"),
     # ETH priced in BTC. Derived from the two reference rates above rather than
     # fetched, so it is exact and starts with ETH itself (Aug 2015).
     "ETHBTC": ("ETH / BTC",      "ratio",       ("ETH", "BTC")),
@@ -96,6 +109,18 @@ def _coinmetrics(asset, start="2010-01-01"):
     return df[["datetime", "close"]].reset_index(drop=True)
 
 
+def _fredseries(sid):
+    """A FRED daily series as a close history. Holidays are written '.' and are
+    dropped by fed._fred, so the result is trading days only, like Yahoo's."""
+    from fetch import fed
+    d = fed.fred_series(sid)
+    if d is None or d.empty:
+        return pd.DataFrame()
+    out = pd.DataFrame({"datetime": pd.to_datetime(d["date"]).dt.normalize(),
+                        "close": pd.to_numeric(d["v"], errors="coerce")})
+    return out.dropna().drop_duplicates("datetime", keep="last").reset_index(drop=True)
+
+
 def _yahoo(ticker):
     from fetch import equity
     df = equity.klines(ticker, "1d", lookback="max")
@@ -127,7 +152,9 @@ def load(key, refresh_days=1):
                              "close": m["close_n"] / m["close_d"]}).reset_index(drop=True)
     if src == "import":
         return _import(sid)                       # never cached: the CSV is the source
-    df = _coinmetrics(sid) if src == "coinmetrics" else _yahoo(sid)
+    df = (_coinmetrics(sid) if src == "coinmetrics"
+          else _fredseries(sid) if src == "fred"
+          else _yahoo(sid))
     if df is None or df.empty:
         # Never discard a good cache because today's fetch failed.
         return pd.read_csv(p, parse_dates=["datetime"]) if os.path.exists(p) else None

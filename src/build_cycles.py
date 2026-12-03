@@ -66,7 +66,27 @@ table.tt{border-collapse:collapse;font-size:12px}
 
 <div class=wrap>
   <div class=side>
-    <div class=card><h3>Instrument</h3><select id=sym></select></div>
+    <div class=card><h3>Instrument</h3><select id=sym></select>
+      <h3 style="margin-top:12px">Compare with <span class=help tabindex=0>?<span>
+        <b>A second instrument, on its own scale</b>
+        Draws the same curves you have switched on for a second instrument,
+        <em style="display:inline">dotted</em>, against the right-hand axis.
+        <b style="color:#26a69a;margin-top:6px">Why a second axis</b>
+        The two rarely share units. On the price axis one is $90,000 and the
+        other is 105; even on the percent axis Bitcoin swings 100% in a year
+        where the dollar index moves 8%, and a shared scale would flatten the
+        second to a straight line.
+        <b style="color:#26a69a;margin-top:6px">The years are the main
+        instrument's</b>
+        "Bull years" means the main instrument's bull years, so you are asking
+        what the other one did in <em style="display:inline">those</em> years.
+        Years the compared instrument has no data for are dropped from its
+        average, and the count in the legend says how many it actually used.
+        <em>Two independent scales can make any two curves look alike: the
+        shapes are comparable, the amplitudes are not.</em>
+      </span></span></h3>
+      <select id=cmp></select>
+      <div class=warn id=cmpWarn></div></div>
 
     <div class=card>
       <h3>Alignment <span class=help tabindex=0>?<span>
@@ -224,16 +244,18 @@ const COHORTS = [
 const S = {sym:SYMBOLS[0].key, align:"trading", stat:"mean", yaxis:"pct", scale:"linear",
            sampling:"consec", anchorMode:"rolling", anchorYear:null, ext:true, fedOn:false,
            on:new Set(["all"]), periods:new Set(), custom:new Set(),
-           data:null, hover:null, x0:0, x1:1};
+           data:null, cmp:"", cmpData:null, hover:null, x0:0, x1:1};
 
 const $ = s => document.querySelector(s);
 const median = a => { const b=[...a].sort((x,y)=>x-y), n=b.length;
   return n%2 ? b[(n-1)/2] : (b[n/2-1]+b[n/2])/2; };
-const domainW = () => S.align==="trading"
-  ? (S.data.tradingTypical || S.data.tradingLen) : S.data.calendarLen;
+const widthOf = d => S.align==="trading"
+  ? (d.tradingTypical || d.tradingLen) : d.calendarLen;
+const domainW = () => widthOf(S.data);
+const padOf = d => S.ext ? (d[S.align].pad || 0) : 0;
 // Context months either side. PAD is 0 when the toggle is off, which collapses
 // every bit of extension arithmetic below back to the original 12-month view.
-const PAD = () => S.ext ? (S.data[S.align].pad || 0) : 0;
+const PAD = () => padOf(S.data);
 const fullW = () => PAD()*2 + domainW();
 // Index of the focus year inside the extended domain.
 const mainA = () => PAD(), mainB = () => PAD() + domainW() - 1;
@@ -242,6 +264,11 @@ function eligible(){
   const part = new Set(S.data.partialYears);
   return S.data[S.align].years.filter(y => !part.has(y));
 }
+
+// Which document a curve is built from. The compared instrument reuses the
+// MAIN instrument's year selection, so "bull years" keeps meaning the main
+// one's bull years whichever document is being averaged.
+const docOf = main => main ? S.data : S.cmpData;
 
 // The 2x2: {consecutive | every Nth} x {rolling | fixed anchor}.
 function periodYears(n){
@@ -287,12 +314,17 @@ function cohortYears(id){
 // blocks are averaged the same way and by the same rule, so a dashed wing is as
 // honest as the solid middle - it is just a part of the path that belongs to the
 // neighbouring year.
-function composite(years){
-  const A = S.data[S.align], w = domainW(), pad = PAD();
+function composite(years, doc){
+  const D = doc || S.data;
+  const A = D[S.align], w = widthOf(D), pad = padOf(D);
   const out = new Array(pad*2 + w).fill(null);
   // A point must be backed by most of the cohort, or the final index is
   // averaged from leap years alone and the curve ends in a cliff.
-  const need = Math.min(years.length, Math.max(2, Math.ceil(years.length*0.6)));
+  // Count only the years this document actually carries: the compared
+  // instrument may be younger than the main one, and requiring 60% of years
+  // it has never heard of would blank its curve entirely.
+  const have = years.filter(y => (A.paths||{})[y]);
+  const need = Math.min(have.length, Math.max(2, Math.ceil(have.length*0.6)));
   const avg = v => S.stat==="mean" ? v.reduce((a,b)=>a+b,0)/v.length : median(v);
   const fill = (src, from, len) => {
     if(!src) return;
@@ -307,28 +339,46 @@ function composite(years){
   fill(A.paths, pad, w);
   return out;
 }
-function toPrice(arr){
-  const p0 = S.data.currentStart;
+function toPrice(arr, doc){
+  const p0 = (doc||S.data).currentStart;
   if(!p0) return arr;
   return arr.map(v => v===null||v===undefined ? null : p0*(1+v/100));
 }
-function series(){
+// The compared instrument has its own trading-day count - the FTSE runs ~252
+// sessions where Bitcoin runs 365 - so its index i is not the main one's. Each
+// of its curves is therefore resampled through the CALENDAR OFFSET both
+// documents agree on: main index -> day of year -> compared index. In calendar
+// alignment that is the identity; in trading alignment it is the same
+// month-knot interpolation the x-axis labels already use, and is approximate
+// to a session or two in the same way.
+function regrid(arr, doc){
+  const out=new Array(fullW()).fill(null), n=arr.length;
+  for(let i=0;i<out.length;i++){
+    const j=Math.round(offToXIn(doc, xToOff(i)));
+    if(j>=0 && j<n) out[i]=arr[j];
+  }
+  return out;
+}
+
+function seriesFor(doc, main){
   const out=[], px = S.yaxis==="price";
+  const fin = a => { const b = px?toPrice(a,doc):a; return main?b:regrid(b,doc); };
+  const yrsIn = ys => ys.filter(y => doc[S.align].paths[y]).length;
   // The live year goes through the same extended builder so its lead-in from
   // last autumn is drawn too. Its post wing is simply empty - it has not
   // happened - which is correct rather than something to hide.
-  if(S.data[S.align].paths[S.data.currentYear]){
-    const a = composite([S.data.currentYear]);
+  if(doc[S.align].paths[S.data.currentYear]){
+    const a = composite([S.data.currentYear], doc);
     out.push({id:"actual", label:"Actual "+S.data.currentYear, colorRaw:"#2196f3",
-              data: px?toPrice(a):a, n:1});
+              data: fin(a), n:1});
   }
   for(const p of PERIODS){
     if(!S.periods.has(p.n)) continue;
     const ys = periodYears(p.n);
-    if(ys.length<2) continue;
-    const d0 = composite(ys);
+    if(ys.length<2 || yrsIn(ys)<2) continue;
+    const d0 = composite(ys, doc);
     out.push({id:"p"+p.n, label:periodLabel(p.n), colorRaw:p.color,
-              data:px?toPrice(d0):d0, n:ys.length, years:ys});
+              data:fin(d0), n:yrsIn(ys), years:ys});
   }
   for(const c of COHORTS){
     if(!S.on.has(c.id)) continue;
@@ -337,16 +387,21 @@ function series(){
     // than an average of anything, which is exactly what picking a single year
     // off the grid should give you. Name it by the year so the legend does not
     // claim a composite that isn't one.
-    if(!ys.length) continue;
-    const d0 = composite(ys);
+    if(!ys.length || !yrsIn(ys)) continue;
+    const d0 = composite(ys, doc);
     out.push({id:c.id, label: ys.length===1 ? String(ys[0]) : c.label,
-              colorRaw:c.color, data:px?toPrice(d0):d0, n:ys.length, years:ys});
+              colorRaw:c.color, data:fin(d0), n:yrsIn(ys), years:ys});
   }
   return out;
 }
+const series = () => seriesFor(S.data, true);
+const cmpSeries = () => S.cmpData ? seriesFor(S.cmpData, false) : [];
 
 const W=900,H=470,ML=64,MT=16,MB=54;
-let MR=14;          // widens to make room for the Fed axis when the overlay is on
+// The right gutter can hold two scales: the compared instrument's, nearest the
+// plot, and the Fed funds axis outside it. MR is the total, so the plot's right
+// edge is W-MR either way.
+let MR=14, MRC=0, MRF=0;
 const BW=900,BH=52,BM=4;
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
@@ -374,15 +429,16 @@ function dayLabel(i){ const d=new Date(2001,0,1); d.setDate(i+1);
 const MSTART=[0,31,59,90,120,151,181,212,243,273,304,334,365];
 function knots(){ const w=domainW(), mt=S.data[S.align].monthTicks;
   return {xs:[...mt, w], ds:MSTART}; }
-function offToX(off){
-  const pad=PAD(), w=domainW();
+function offToXIn(doc, off){
+  const pad=padOf(doc), w=widthOf(doc);
   if(S.align==="calendar") return pad+off;
-  const {xs,ds}=knots();
+  const xs=[...doc[S.align].monthTicks, w], ds=MSTART;
   if(off<0) return pad+off*w/365;
   if(off>=365) return pad+w+(off-365)*w/365;
   let k=0; while(k<11 && off>=ds[k+1]) k++;
   return pad+xs[k]+(off-ds[k])/(ds[k+1]-ds[k])*(xs[k+1]-xs[k]);
 }
+const offToX = off => offToXIn(S.data, off);
 function xToOff(x){
   const pad=PAD(), w=domainW(), j=x-pad;
   if(S.align==="calendar") return j;
@@ -434,8 +490,9 @@ function fedLayer(X, i0, i1){
   });
   rmax=Math.max(1, Math.ceil(rmax+0.5));
   const RY=r=>MT+(1-r/rmax)*(H-MT-MB);
+  // MRC is the compared instrument's gutter; the rate labels sit outside it.
   for(let r=0;r<=rmax;r+=rmax>8?2:1)
-    g+=`<text x=${W-MR+6} y=${(RY(r)+4).toFixed(1)} fill="#a08a3c" font-size="10.5">${r}%</text>`;
+    g+=`<text x=${W-MR+MRC+6} y=${(RY(r)+4).toFixed(1)} fill="#a08a3c" font-size="10.5">${r}%</text>`;
   for(const p of paths){
     let d=""; p.pts.forEach(([i,r],j)=>{ d+=(j?"L":"M")+X(i).toFixed(1)+" "+RY(r).toFixed(1)+" "; });
     if(d) g+=`<path d="${d}" fill="none" stroke="${p.col}" stroke-width="1.6" stroke-linejoin="round" opacity=".9"/>`;
@@ -467,9 +524,42 @@ function fedLayer(X, i0, i1){
   return g;
 }
 
+// Independent scale for the right-hand axis. Exactly the same fitting the left
+// axis gets, over the same visible window, from the compared instrument alone.
+function fitAxis(ss, i0, i1){
+  let lo=Infinity, hi=-Infinity;
+  for(const s of ss) for(let i=i0;i<=i1;i++){ const v=s.data[i];
+    if(v!==null&&v!==undefined){ if(v<lo)lo=v; if(v>hi)hi=v; } }
+  if(!isFinite(lo)){ lo=-10; hi=10; }
+  if(hi===lo){ hi=lo+1; lo-=1; }
+  const logOn = (S.scale==="log" && S.yaxis==="price" && lo>0);
+  if(logOn){ const f=Math.pow(hi/lo,0.04); lo/=f; hi*=f; }
+  else { const pad=(hi-lo)*0.08||1; lo-=pad; hi+=pad; }
+  return {lo,hi,logOn};
+}
+function ticksFor(a){
+  const L=Math.log10, tk=[];
+  if(a.logOn){
+    const lLo=L(a.lo), lHi=L(a.hi);
+    for(let e=Math.floor(lLo); e<=Math.ceil(lHi); e++)
+      for(const m of [1,2,5]){ const v=m*Math.pow(10,e); if(v>=a.lo&&v<=a.hi) tk.push(v); }
+    if(tk.length<3){ tk.length=0; for(let k=0;k<=5;k++) tk.push(Math.pow(10,lLo+(lHi-lLo)*k/5)); }
+  } else {
+    const st=niceStep((a.hi-a.lo)/6);
+    for(let v=Math.ceil(a.lo/st)*st; v<=a.hi; v+=st) tk.push(v);
+  }
+  return tk;
+}
+const mapper = a => { const L=Math.log10, lLo=a.logOn?L(a.lo):0, lHi=a.logOn?L(a.hi):0;
+  return v => a.logOn ? MT + (1-(L(v)-lLo)/(lHi-lLo))*(H-MT-MB)
+                      : MT + (1-(v-a.lo)/(a.hi-a.lo))*(H-MT-MB); };
+
 function draw(){
-  MR = S.fedOn && S.fed ? 46 : 14;
-  const ss=series(), [i0,i1]=viewRange(), span=Math.max(1,i1-i0);
+  const cs0=cmpSeries();
+  MRC = cs0.length ? 48 : 0;
+  MRF = (S.fedOn && S.fed) ? 32 : 0;
+  MR = 14 + MRC + MRF;
+  const ss=series(), cs=cs0, [i0,i1]=viewRange(), span=Math.max(1,i1-i0);
   let lo=Infinity, hi=-Infinity;
   for(const s of ss) for(let i=i0;i<=i1;i++){ const v=s.data[i];
     if(v!==null&&v!==undefined){ if(v<lo)lo=v; if(v>hi)hi=v; } }
@@ -545,12 +635,45 @@ function draw(){
     }
     g+=`<path d="${seg(s,mainA(),mainB())}" fill="none" stroke="${s.colorRaw}" stroke-width="${lw}" stroke-linejoin="round"/>`;
   }
+  // The compared instrument: its own scale, dotted so the two instruments are
+  // never confused, and cohort colours kept so a curve still says which cohort
+  // it is. Drawn before the hover marks so those sit on top.
+  let CY=null;
+  if(cs.length){
+    const ax=fitAxis(cs, i0, i1); CY=mapper(ax);
+    const RX=W-MR;
+    g+=`<line x1=${RX} y1=${MT} x2=${RX} y2=${H-MB} stroke="#39404f" stroke-width="1"/>`;
+    for(const v of ticksFor(ax))
+      g+=`<text x=${RX+6} y=${(CY(v)+4).toFixed(1)} fill="#8d93a1" font-size="10.5">${fmt(v)}</text>`;
+    // Right-aligned to the canvas edge: "US Dollar Index" is wider than the
+    // gutter and would run off a left-anchored label.
+    g+=`<text x=${W-2} y=${MT-4} fill="#b0b6c4" font-size="10.5" font-weight="600" text-anchor="end">${S.cmpData.name}</text>`;
+    const cseg=(s,a,b)=>{ let d="",pen=false;
+      for(let i=Math.max(a,i0);i<=Math.min(b,i1);i++){ const v=s.data[i];
+        if(v===null||v===undefined){ pen=false; continue; }
+        d += (pen?"L":"M")+X(i).toFixed(1)+" "+CY(v).toFixed(1)+" "; pen=true; }
+      return d; };
+    for(const s of cs){
+      const lw = s.id==="actual"?1.9:1.4;
+      // One dot pattern for the whole compared instrument, wings included. The
+      // focus-year boundary lines already say where the wings begin, and a
+      // second dash pattern on top of a dotted line reads as noise.
+      let a=mainA(), b=mainB();
+      while(a<b && (s.data[a]===null||s.data[a]===undefined)) a++;
+      while(b>a && (s.data[b]===null||s.data[b]===undefined)) b--;
+      if(pad) for(const d of [cseg(s,0,a), cseg(s,b,fullW()-1)])
+        if(d) g+=`<path d="${d}" fill="none" stroke="${s.colorRaw}" stroke-width="${lw}" stroke-linecap="round" stroke-dasharray="1 4" opacity=".45"/>`;
+      g+=`<path d="${cseg(s,mainA(),mainB())}" fill="none" stroke="${s.colorRaw}" stroke-width="${lw}" stroke-linecap="round" stroke-dasharray="1 3.5" opacity=".9"/>`;
+    }
+  }
   g += fedLayer(X, i0, i1);
   if(S.hover!==null && S.hover>=i0 && S.hover<=i1){
     const x=X(S.hover).toFixed(1);
     g+=`<line x1=${x} y1=${MT} x2=${x} y2=${H-MB} stroke="#5d6270" stroke-width="1" stroke-dasharray="3 3"/>`;
     for(const s of ss){ const v=s.data[S.hover]; if(v===null||v===undefined) continue;
       g+=`<circle cx=${x} cy=${Y(v).toFixed(1)} r="3" fill="${s.colorRaw}"/>`; }
+    if(CY) for(const s of cs){ const v=s.data[S.hover]; if(v===null||v===undefined) continue;
+      g+=`<circle cx=${x} cy=${CY(v).toFixed(1)} r="2.6" fill="none" stroke="${s.colorRaw}" stroke-width="1.4"/>`; }
     // The date under the cursor, on the axis itself, so it can be read without
     // looking away to the note below the chart.
     const lab=axisLabel(S.hover), tw=lab.length*6.3+14;
@@ -559,16 +682,21 @@ function draw(){
     g+=`<text x=${(px+tw/2).toFixed(1)} y=${H-MB+15} fill="#d1d4dc" font-size="11" text-anchor="middle">${lab}</text>`;
   }
   let lx=ML, leg="";
-  for(const s of ss){
+  const chip=(s,dot)=>{
     const t = (s.id==="actual"||s.n===1) ? s.label : `${s.label} ×${s.n}`;
-    leg+=`<rect x=${lx} y=${H-26} width="9" height="9" rx="2" fill="${s.colorRaw}"/>`;
-    leg+=`<text x=${lx+14} y=${H-18} fill="#d1d4dc" font-size="11.5">${t}</text>`;
-    lx += 26 + t.length*6.1;
+    const lab = dot ? `${S.cmp} ${t}` : t;
+    leg+= dot
+      ? `<circle cx=${lx+4.5} cy=${H-21.5} r="2.6" fill="none" stroke="${s.colorRaw}" stroke-width="1.6"/>`
+      : `<rect x=${lx} y=${H-26} width="9" height="9" rx="2" fill="${s.colorRaw}"/>`;
+    leg+=`<text x=${lx+14} y=${H-18} fill="${dot?"#9aa0ac":"#d1d4dc"}" font-size="11.5">${lab}</text>`;
+    lx += 26 + lab.length*6.1;
     if(lx > W-120){ lx=ML; }
-  }
+  };
+  for(const s of ss) chip(s,false);
+  for(const s of cs) chip(s,true);
   $("#chart").innerHTML = g+leg;
   drawBrush(ss);
-  tooltip(ss);
+  tooltip(ss, cs);
   saveState();   // every change routes through draw(), so this is the one hook
 }
 
@@ -603,7 +731,7 @@ function drawBrush(ss){
              : "Full year · drag the strip to zoom");
 }
 
-function tooltip(ss){
+function tooltip(ss, cs){
   const el=$("#note"), [i0,i1]=viewRange();
   if(S.hover===null||S.hover<i0||S.hover>i1){
     el.innerHTML = S.data.alwaysOpen
@@ -612,10 +740,14 @@ function tooltip(ss){
     return;
   }
   const lbl = axisLabel(S.hover);
-  const rows = ss.filter(s=>s.data[S.hover]!==null&&s.data[S.hover]!==undefined)
-    .map(s=>`<tr><td style="padding:1px 12px 1px 0"><span class=sw style="display:inline-block;background:${s.colorRaw}"></span> ${s.label}</td>
-      <td style="text-align:right;font-variant-numeric:tabular-nums">${fmt(s.data[S.hover])}</td>
-      <td style="text-align:right;color:var(--dim);padding-left:10px">${s.years?s.years.length+"y":""}</td></tr>`).join("");
+  const row = (s,dot)=>`<tr><td style="padding:1px 12px 1px 0"><span class=sw style="display:inline-block;background:${
+      dot?"transparent":s.colorRaw};${dot?`box-shadow:inset 0 0 0 1.5px ${s.colorRaw}`:""}"></span> ${
+      dot?S.cmp+" ":""}${s.label}</td>
+      <td style="text-align:right;font-variant-numeric:tabular-nums${dot?";color:#9aa0ac":""}">${fmt(s.data[S.hover])}</td>
+      <td style="text-align:right;color:var(--dim);padding-left:10px">${s.n>1?s.n+"y":""}</td></tr>`;
+  const live = a => (a||[]).filter(s=>s.data[S.hover]!==null&&s.data[S.hover]!==undefined);
+  const rows = live(ss).map(s=>row(s,false)).join("")
+             + live(cs).map(s=>row(s,true)).join("");
   el.innerHTML = `<b>${lbl}</b><table class=tt>${rows}</table>`;
 }
 
@@ -687,6 +819,50 @@ function syncScale(){
   } else warn.style.display="none";
 }
 
+// Loaded documents are kept: flipping the compared instrument back and forth
+// then costs nothing, and the main and compared selects share the pool.
+const DOCS={};
+async function doc(k){
+  if(!DOCS[k]) DOCS[k] = await (await fetch("cycles/"+k+".json")).json();
+  return DOCS[k];
+}
+
+function fillCmpSelect(){
+  const el=$("#cmp");
+  el.innerHTML = `<option value="">&mdash; none &mdash;</option>` +
+    SYMBOLS.filter(x=>x.key!==S.sym)
+           .map(x=>`<option value="${x.key}">${x.name}</option>`).join("");
+  if(S.cmp===S.sym) S.cmp="";          // never compare an instrument with itself
+  el.value=S.cmp;
+}
+
+// Said rather than assumed: the yields and the VIX are levels in percent, so a
+// percentage path through them is the change in a rate, not a return - a year
+// that took the 2-year from 0.13 to 0.73 reads as +460%.
+const RATEKEYS=new Set(["US2Y","US10Y","VIX"]);
+function cmpWarn(){
+  const w=$("#cmpWarn"), rate=[S.sym, S.cmp].filter(k=>RATEKEYS.has(k));
+  const parts=[];
+  if(rate.length && S.yaxis==="pct")
+    parts.push(`${rate.join(" and ")} ${rate.length>1?"are levels":"is a level"} in percent,
+      so a percentage path is the <b>ratio</b> change in a rate, not a return. Use the price
+      axis for points, and the median rather than the mean — a year that took a yield from
+      0.1 to 0.7 counts as +600%.`);
+  if(S.cmp && S.align==="trading" && S.cmpData &&
+     Math.abs(widthOf(S.data)-widthOf(S.cmpData))>8)
+    parts.push(`Session counts differ (${widthOf(S.data)} vs ${widthOf(S.cmpData)} a year), so the
+      compared curve is matched by date and is approximate to a session or two. Calendar
+      alignment is exact.`);
+  w.innerHTML=parts.join("<br><br>");
+  w.style.display = parts.length ? "block" : "none";
+}
+
+async function loadCmp(k){
+  S.cmp=k; S.hover=null;
+  S.cmpData = k ? await doc(k) : null;
+  cmpWarn(); draw();
+}
+
 async function loadSym(k){
   // Year selection SURVIVES an asset change. Picking 2017 and 2021 on gold and
   // then switching to copper used to wipe the choice, which made comparing the
@@ -694,14 +870,18 @@ async function loadSym(k){
   // not have simply go unused by cohortYears() and come back if you switch
   // back, so nothing is silently discarded either.
   S.sym=k; S.x0=0; S.x1=1; S.hover=null;
-  S.data = await (await fetch("cycles/"+k+".json")).json();
+  S.data = await doc(k);
   $("#sub").innerHTML=`${S.data.name} &middot; ${S.data[S.align].years.length} years of daily history
     (${S.data.first} &rarr; ${S.data.last}) &middot; every year rebased to 0% at its first bar`;
-  buildControls(); syncScale(); draw();
+  fillCmpSelect();
+  if(S.cmp && !S.cmpData) S.cmpData = await doc(S.cmp);
+  if(!S.cmp) S.cmpData = null;
+  buildControls(); syncScale(); cmpWarn(); draw();
 }
 
 $("#sym").innerHTML=SYMBOLS.map(s=>`<option value="${s.key}">${s.name}</option>`).join("");
 $("#sym").onchange=e=>loadSym(e.target.value);
+$("#cmp").onchange=e=>loadCmp(e.target.value);
 $("#anchorYear").onchange=e=>{ S.anchorYear=+e.target.value; buildControls(); draw(); };
 for(const grp of ["align","stat","yaxis","scale","sampling","anchorMode"]){
   $("#"+grp).querySelectorAll("button").forEach(b=>b.onclick=()=>{
@@ -709,7 +889,7 @@ for(const grp of ["align","stat","yaxis","scale","sampling","anchorMode"]){
     $("#"+grp).querySelectorAll("button").forEach(x=>x.classList.remove("on"));
     b.classList.add("on"); S[grp]=b.dataset.v;
     if(grp==="align"){ S.x0=0; S.x1=1; }
-    syncScale(); buildControls(); draw();
+    syncScale(); buildControls(); cmpWarn(); draw();
   });
 }
 $("#zoomReset").onclick=()=>{ S.x0=0; S.x1=1; draw(); };
@@ -760,7 +940,7 @@ for(const ev of ["pointerup","pointercancel"])
 function saveState(){
   try{ localStorage.setItem("cyc.sel", JSON.stringify({
     custom:[...S.custom], on:[...S.on], periods:[...S.periods],
-    anchorYear:S.anchorYear, ext:S.ext, fedOn:S.fedOn})); }catch(_){}
+    anchorYear:S.anchorYear, ext:S.ext, fedOn:S.fedOn, cmp:S.cmp})); }catch(_){}
 }
 function restoreState(){
   try{
@@ -772,6 +952,10 @@ function restoreState(){
     if(typeof r.anchorYear==="number") S.anchorYear = r.anchorYear;
     if(typeof r.ext==="boolean")       S.ext = r.ext;
     if(typeof r.fedOn==="boolean")     S.fedOn = r.fedOn;
+    // The compared instrument is remembered, unlike the main one: it is a view
+    // setting rather than the thing being looked at, and losing it on every
+    // reload is the same retyping chore the year selection was fixed for.
+    if(typeof r.cmp==="string" && SYMBOLS.some(x=>x.key===r.cmp)) S.cmp = r.cmp;
   }catch(_){}
 }
 restoreState();
