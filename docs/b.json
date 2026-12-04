@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04 01:10 UTC",
+ "generated": "2026-12-04 13:59 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
   "divergence (4h)": [],
@@ -74,7 +74,7 @@
      ]
     },
     "trend": {
-     "15m": "none",
+     "15m": "up",
      "1h": "none",
      "4h": "none",
      "12h": "none",
