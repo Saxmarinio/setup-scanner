@@ -1,39 +1,8 @@
 {
- "generated": "2026-12-03 21:14 UTC",
+ "generated": "2026-12-04 10:51 UTC",
  "groups": {
   "compression (1d)": [],
   "divergence (1d)": [
-   {
-    "symbol": "ZW=F",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
-    "margin_excess": 0.0,
-    "invalidation": 558.0,
-    "tv_symbol": "CBOT:ZW1!",
-    "htf_favourable": false,
-    "score": 0.575,
-    "dss": {
-     "1d": [
-      0.551,
-      0.619
-     ],
-     "1w": [
-      0.104,
-      0.278
-     ],
-     "1M": [
-      0.881,
-      0.807
-     ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
    {
     "symbol": "HE=F",
     "tf": "1d",
@@ -51,8 +20,8 @@
       0.707
      ],
      "1w": [
-      0.063,
-      0.054
+      0.024,
+      0.045
      ],
      "1M": [
       0.106,
@@ -66,32 +35,94 @@
     }
    },
    {
-    "symbol": "ZC=F",
+    "symbol": "ZW=F",
     "tf": "1d",
     "state": "divergence",
     "detail": "roofed RSI, fired 1 bars ago",
     "bars_since": 1,
     "margin_excess": 0.0,
-    "invalidation": 430.25,
-    "tv_symbol": "CBOT:ZC1!",
+    "invalidation": 558.0,
+    "tv_symbol": "CBOT:ZW1!",
     "htf_favourable": false,
-    "score": 0.475,
+    "score": 0.495,
     "dss": {
      "1d": [
-      0.86,
-      0.753
+      0.478,
+      0.549
      ],
      "1w": [
-      0.144,
-      0.343
+      0.102,
+      0.278
      ],
      "1M": [
-      0.804,
-      0.801
+      0.879,
+      0.806
      ]
     },
     "trend": {
-     "1h": "up",
+     "1h": "none",
+     "1d": "none",
+     "1w": "none"
+    }
+   },
+   {
+    "symbol": "KC=F",
+    "tf": "1d",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 1 bars ago",
+    "bars_since": 1,
+    "margin_excess": 0.0,
+    "invalidation": 265.0,
+    "tv_symbol": "ICEUS:KC1!",
+    "htf_favourable": false,
+    "score": 0.495,
+    "dss": {
+     "1d": [
+      0.532,
+      0.673
+     ],
+     "1w": [
+      0.057,
+      0.193
+     ],
+     "1M": [
+      0.065,
+      0.188
+     ]
+    },
+    "trend": {
+     "1h": "none",
+     "1d": "none",
+     "1w": "none"
+    }
+   },
+   {
+    "symbol": "ZC=F",
+    "tf": "1d",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 2 bars ago",
+    "bars_since": 2,
+    "margin_excess": 0.0,
+    "invalidation": 430.25,
+    "tv_symbol": "CBOT:ZC1!",
+    "htf_favourable": false,
+    "score": 0.415,
+    "dss": {
+     "1d": [
+      0.891,
+      0.784
+     ],
+     "1w": [
+      0.141,
+      0.343
+     ],
+     "1M": [
+      0.799,
+      0.8
+     ]
+    },
+    "trend": {
+     "1h": "none",
      "1d": "none",
      "1w": "none"
     }
@@ -100,8 +131,8 @@
     "symbol": "CT=F",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
+    "detail": "roofed RSI, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 74.849998,
     "tv_symbol": "ICEUS:CT1!",
@@ -109,12 +140,12 @@
     "score": 0.175,
     "dss": {
      "1d": [
-      0.872,
-      0.7
+      0.901,
+      0.744
      ],
      "1w": [
-      0.166,
-      0.178
+      0.154,
+      0.176
      ],
      "1M": [
       0.943,
