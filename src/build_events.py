@@ -76,8 +76,14 @@ def fomc_events():
     """
     df = fomc.meetings()
     out = []
+    today = dt.date.today()
     for r in df.itertuples():
         d = r.date.date()
+        # The Fed publishes next year's calendar. A meeting that has not
+        # happened is not an observation, and it would sit in the set
+        # inflating its count with nothing to study.
+        if d >= today:
+            continue
         emergency = r.kind in ("unscheduled", "call")
         if r.kind in ("cancelled", "notation"):
             continue
@@ -95,12 +101,40 @@ def fomc_events():
     return out
 
 
+_MEET = None
+
+
+def _announced(day):
+    """A cycle start dated by the FOMC ANNOUNCEMENT, not by the target's
+    effective date.
+
+    fed.cycles() reads the dates off DFEDTAR/DFEDTARU, whose step is normally
+    the day AFTER the decision - the 2022 hiking cycle comes out as 17 March
+    when the market repriced on the 16th, and 2019 and 2024 are a day late the
+    same way. FRED is not even consistent about it: the 2015 liftoff steps on
+    the announcement day itself. So snap back to the meeting that caused it,
+    when there is one in the four days before.
+
+    Before 1994 there is nothing to snap to - the FOMC did not announce - and
+    the effective date stands, which is the best the period allows.
+    """
+    global _MEET
+    if _MEET is None:
+        try:
+            _MEET = sorted(d.date() for d in fomc.meetings()["date"])
+        except Exception:
+            _MEET = []
+    d = pd.Timestamp(day).date()
+    near = [m for m in _MEET if 0 <= (d - m).days <= 4]
+    return str(near[-1]) if near else day
+
+
 def derived(kind):
     if kind == "fomc":
         return fomc_events()
     if kind in ("fed_hike", "fed_cut"):
         k = "hike" if kind == "fed_hike" else "cut"
-        return [{"date": c["date"], "label": "%s %s (%dbp over %d moves)"
+        return [{"date": _announced(c["date"]), "label": "%s %s (%dbp over %d moves)"
                  % (k.capitalize(), c["date"][:7], c["size_bp"], c["moves"])}
                 for c in fed.cycles() if c["kind"] == k]
     if kind in ("curve_inversion", "curve_uninversion"):
@@ -494,7 +528,7 @@ function fillSlots(A){
   const sg=suggestOf().filter(x=>usableDay(A,toDay(x.date)));
   $("#o2").innerHTML =
       `<option value="">&mdash; none &mdash;</option>`
-    + (opts.length?`<optgroup label="Events in this set">${opts.filter(o=>o.v!==o1()).map(mk).join("")}</optgroup>`:"")
+    + (opts.length?`<optgroup label="Events in this set">${opts.map(mk).join("")}</optgroup>`:"")
     + (sg.length?`<optgroup label="Suggested dates">${sg.map(x=>
         `<option value="d|${x.date}">${x.label}</option>`).join("")}</optgroup>`:"")
     + `<optgroup label="Your own"><option value="custom">Custom date\u2026</option></optgroup>`;
@@ -507,7 +541,9 @@ function fillSlots(A){
 
   const a=slot1(A), b=slot2(A), P0=anchorPrice(A);
   $("#o1mini").innerHTML = a ? `day 0 &middot; ${a.date} &middot; <b>${pxf(P0)}</b>` : "nothing to anchor on";
+  const same = a && b && a.t===b.t;
   $("#o2mini").innerHTML = !o2() ? "nothing laid over it"
+    : same ? `the same date as Option 1 &mdash; the two curves coincide`
     : b ? `${b.date} &middot; ${pxf(A.C[idx(A,b.t)])} at its own day 0, scaled to ${pxf(P0)}`
     : custom && !o2d() ? "pick a date"
     : `<span style="color:#ffb74d">no ${A.name} price on or near that date</span>`;
@@ -757,9 +793,10 @@ for(const [id,key] of [["fed","fed"],["cAll","all"],["cIqr","iqr"]]){
   $("#"+id).checked=S[key]; $("#"+id).onchange=e=>{ S[key]=e.target.checked; draw(); }; }
 $("#set").onchange=e=>{ S.set=e.target.value; draw(); };
 $("#asset").onchange=e=>{ S.asset=e.target.value; draw(); };
-// Changing Option 1 moves day 0, so a stale Option 2 pointing at the same
-// event has to go: an event laid over itself is a flat comparison.
-$("#o1").onchange=e=>{ S.o1[S.set]=e.target.value; if(o2()===e.target.value) S.o2[S.set]=""; draw(); };
+// The two slots are independent: changing one never clears the other. Both
+// landing on the same event just draws it twice, which is harmless and is the
+// user's business - silently throwing away the other pick is not.
+$("#o1").onchange=e=>{ S.o1[S.set]=e.target.value; draw(); };
 $("#o2").onchange=e=>{ S.o2[S.set]=e.target.value; draw(); };
 $("#o2d").onchange=e=>{ S.o2d[S.set]=e.target.value; draw(); };
 $("#grpClear").onclick=()=>{ gsel().clear(); draw(); };
