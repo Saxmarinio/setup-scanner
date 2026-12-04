@@ -1,95 +1,31 @@
 {
- "generated": "2026-12-02 21:39 UTC",
+ "generated": "2026-12-04 01:10 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
-  "divergence (4h)": [
-   {
-    "symbol": "ONEUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "channel %B, fired 5 bars ago",
-    "bars_since": 5,
-    "margin_excess": 0.0,
-    "invalidation": 0.000837,
-    "tv_symbol": "BINANCE:ONEUSDT",
-    "htf_favourable": false,
-    "score": 0.375,
-    "dss": {
-     "1d": [
-      0.102,
-      0.134
-     ],
-     "1w": [
-      0.529,
-      0.642
-     ],
-     "1M": [
-      0.244,
-      0.111
-     ]
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "WLFIUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 5 bars ago",
-    "bars_since": 5,
-    "margin_excess": 0.0,
-    "invalidation": 0.0122,
-    "tv_symbol": "BINANCE:WLFIUSDT",
-    "htf_favourable": false,
-    "score": 0.375,
-    "dss": {
-     "1d": [
-      0.078,
-      0.207
-     ],
-     "1w": [
-      0.316,
-      0.617
-     ],
-     "1M": null
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": null
-    }
-   }
-  ],
+  "divergence (4h)": [],
   "bottoming (1d)": [
    {
     "state": "basing",
-    "drawdown_pct": 61.3,
-    "vol_ratio": 10.99,
+    "drawdown_pct": 65.3,
+    "vol_ratio": 10.47,
     "base_bars": 180,
-    "gap_100_atr": 1.41,
-    "gap_res_atr": 0.31,
-    "target_200_pct": 67.3,
-    "target_300_pct": 184.9,
+    "gap_100_atr": 2.17,
+    "gap_res_atr": 1.09,
+    "target_200_pct": 85.0,
+    "target_300_pct": 214.9,
     "resistance": 0.0626,
-    "invalidation": 0.06637959,
-    "close": 0.06,
-    "atr": 0.00838342,
+    "invalidation": 0.06497418,
+    "close": 0.0538,
+    "atr": 0.00805354,
     "symbol": "ERAUSDT",
     "tf": "1d",
     "tv_symbol": "BINANCE:ERAUSDT",
-    "detail": "dd 61.3%, vol x10.99, res 0.31ATR, 100EMA 1.41ATR, targets +67.3%/+184.9%",
-    "score": 0.675,
+    "detail": "dd 65.3%, vol x10.47, res 1.09ATR, 100EMA 2.17ATR, targets +85.0%/+214.9%",
+    "score": 0.604,
     "dss": {
      "1d": [
-      0.292,
-      0.363
+      0.177,
+      0.298
      ],
      "1w": [
       0.902,
@@ -107,26 +43,26 @@
    },
    {
     "state": "basing",
-    "drawdown_pct": 82.7,
-    "vol_ratio": 7.6,
+    "drawdown_pct": 82.8,
+    "vol_ratio": 7.85,
     "base_bars": 180,
-    "gap_100_atr": 2.57,
-    "gap_res_atr": 2.12,
-    "target_200_pct": 94.6,
-    "target_300_pct": 182.6,
-    "resistance": 0.00131,
-    "invalidation": 0.00109951,
-    "close": 0.000896,
-    "atr": 0.00019505,
+    "gap_100_atr": 2.67,
+    "gap_res_atr": 1.52,
+    "target_200_pct": 93.8,
+    "target_300_pct": 185.7,
+    "resistance": 0.001168,
+    "invalidation": 0.00107269,
+    "close": 0.000893,
+    "atr": 0.00018144,
     "symbol": "ONEUSDT",
     "tf": "1d",
     "tv_symbol": "BINANCE:ONEUSDT",
-    "detail": "dd 82.7%, vol x7.6, res 2.12ATR, 100EMA 2.57ATR, targets +94.6%/+182.6%",
-    "score": 0.562,
+    "detail": "dd 82.8%, vol x7.85, res 1.52ATR, 100EMA 2.67ATR, targets +93.8%/+185.7%",
+    "score": 0.54,
     "dss": {
      "1d": [
-      0.102,
-      0.134
+      0.361,
+      0.192
      ],
      "1w": [
       0.529,
@@ -147,26 +83,26 @@
    },
    {
     "state": "basing",
-    "drawdown_pct": 78.4,
-    "vol_ratio": 3.07,
+    "drawdown_pct": 73.0,
+    "vol_ratio": 3.09,
     "base_bars": 180,
-    "gap_100_atr": 3.31,
-    "gap_res_atr": 0.91,
-    "target_200_pct": 57.6,
-    "target_300_pct": 95.7,
-    "resistance": 0.03075,
-    "invalidation": 0.03431119,
-    "close": 0.02727,
-    "atr": 0.00384261,
+    "gap_100_atr": 1.18,
+    "gap_res_atr": 0.04,
+    "target_200_pct": 25.2,
+    "target_300_pct": 56.4,
+    "resistance": 0.03434,
+    "invalidation": 0.03322687,
+    "close": 0.03416,
+    "atr": 0.00459281,
     "symbol": "STRKUSDT",
     "tf": "1d",
     "tv_symbol": "BINANCE:STRKUSDT",
-    "detail": "dd 78.4%, vol x3.07, res 0.91ATR, 100EMA 3.31ATR, targets +57.6%/+95.7%",
-    "score": 0.222,
+    "detail": "dd 73.0%, vol x3.09, res 0.04ATR, 100EMA 1.18ATR, targets +25.2%/+56.4%",
+    "score": 0.219,
     "dss": {
      "1d": [
-      0.776,
-      0.812
+      0.639,
+      0.746
      ],
      "1w": [
       0.436,
