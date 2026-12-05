@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04 10:51 UTC",
+ "generated": "2026-12-05 03:10 UTC",
  "groups": {
   "compression (1d)": [],
   "divergence (1d)": [
@@ -7,8 +7,8 @@
     "symbol": "ALAB",
     "tf": "1d",
     "state": "divergence",
-    "detail": "channel %B, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "channel %B, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
     "invalidation": 167.139999,
     "tv_symbol": "ALAB",
@@ -16,12 +16,12 @@
     "score": 0.575,
     "dss": {
      "1d": [
-      0.955,
-      0.889
+      0.946,
+      0.902
      ],
      "1w": [
-      0.043,
-      0.087
+      0.034,
+      0.086
      ],
      "1M": null
     },
@@ -35,8 +35,8 @@
     "symbol": "AMAT",
     "tf": "1d",
     "state": "divergence",
-    "detail": "channel %B, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "channel %B, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
     "invalidation": 289.470001,
     "tv_symbol": "AMAT",
@@ -44,12 +44,12 @@
     "score": 0.575,
     "dss": {
      "1d": [
-      0.571,
-      0.536
+      0.656,
+      0.562
      ],
      "1w": [
-      0.044,
-      0.059
+      0.025,
+      0.055
      ],
      "1M": [
       0.414,
@@ -66,8 +66,8 @@
     "symbol": "AVGO",
     "tf": "1d",
     "state": "divergence",
-    "detail": "channel %B, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "channel %B, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
     "invalidation": 278.0,
     "tv_symbol": "AVGO",
@@ -75,8 +75,8 @@
     "score": 0.575,
     "dss": {
      "1d": [
-      0.482,
-      0.541
+      0.498,
+      0.532
      ],
      "1w": [
       0.511,
@@ -97,8 +97,8 @@
     "symbol": "COHR",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "roofed RSI, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
     "invalidation": 174.960007,
     "tv_symbol": "COHR",
@@ -106,12 +106,12 @@
     "score": 0.575,
     "dss": {
      "1d": [
-      0.901,
-      0.84
+      0.909,
+      0.855
      ],
      "1w": [
-      0.171,
-      0.151
+      0.143,
+      0.145
      ],
      "1M": [
       0.298,
@@ -119,7 +119,7 @@
      ]
     },
     "trend": {
-     "1h": "up",
+     "1h": "none",
      "1d": "none",
      "1w": "none"
     }
@@ -128,8 +128,8 @@
     "symbol": "CRWV",
     "tf": "1d",
     "state": "divergence",
-    "detail": "channel %B, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "channel %B, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
     "invalidation": 37.400002,
     "tv_symbol": "CRWV",
@@ -137,12 +137,12 @@
     "score": 0.575,
     "dss": {
      "1d": [
-      0.655,
-      0.569
+      0.728,
+      0.604
      ],
      "1w": [
-      0.14,
-      0.28
+      0.123,
+      0.276
      ],
      "1M": null
     },
@@ -156,8 +156,8 @@
     "symbol": "DELL",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "roofed RSI, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
     "invalidation": 265.0,
     "tv_symbol": "DELL",
@@ -165,16 +165,16 @@
     "score": 0.575,
     "dss": {
      "1d": [
-      0.888,
-      0.694
+      0.913,
+      0.742
      ],
      "1w": [
-      0.112,
-      0.267
+      0.107,
+      0.265
      ],
      "1M": [
-      0.702,
-      0.829
+      0.692,
+      0.827
      ]
     },
     "trend": {
@@ -187,8 +187,8 @@
     "symbol": "DJT",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "roofed RSI, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
     "invalidation": 3.37,
     "tv_symbol": "DJT",
@@ -196,16 +196,16 @@
     "score": 0.575,
     "dss": {
      "1d": [
-      0.709,
-      0.548
+      0.761,
+      0.595
      ],
      "1w": [
-      0.102,
-      0.29
+      0.098,
+      0.289
      ],
      "1M": [
-      0.379,
-      0.255
+      0.36,
+      0.251
      ]
     },
     "trend": {
@@ -218,8 +218,8 @@
     "symbol": "GOOGL",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "roofed RSI, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
     "invalidation": 262.730011,
     "tv_symbol": "GOOGL",
@@ -227,12 +227,12 @@
     "score": 0.575,
     "dss": {
      "1d": [
-      0.895,
-      0.771
+      0.918,
+      0.804
      ],
      "1w": [
-      0.072,
-      0.114
+      0.061,
+      0.112
      ],
      "1M": [
       0.344,
@@ -240,7 +240,7 @@
      ]
     },
     "trend": {
-     "1h": "up",
+     "1h": "none",
      "1d": "none",
      "1w": "none"
     }
