@@ -1,64 +1,14 @@
 {
- "generated": "2026-12-07 08:19 UTC",
+ "generated": "2026-12-07 22:01 UTC",
  "groups": {
-  "compression (15m/1h/4h)": [
-   {
-    "state": "forming",
-    "expansion_atr": 4.24,
-    "consol_bars": 23,
-    "consol_start": 976,
-    "coil_end": 999,
-    "bars_since_coil": 0,
-    "res_touches": 2,
-    "channel_atr": 2.11,
-    "gap_atr": 1.96,
-    "bars_to_apex": 21.5,
-    "bars_in_state": 2,
-    "res_kind": "angled",
-    "resistance": 0.000903,
-    "res_slope": -1.8181818181819266e-07,
-    "res_intercept": 0.0010844545454545562,
-    "invalidation": 0.000878,
-    "close": 0.000884,
-    "atr": 1e-05,
-    "ribbon_pct": 2.11,
-    "symbol": "ONEUSDT",
-    "tf": "15m",
-    "tv_symbol": "BINANCE:ONEUSDT",
-    "htf_favourable": true,
-    "trend_bars": 61,
-    "detail": "angled res x2, exp 4.24ATR, ch 2.11ATR, apex 21.5, trend 61b",
-    "score": 0.5,
-    "dss": {
-     "1d": [
-      0.696,
-      0.417
-     ],
-     "1w": [
-      0.436,
-      0.596
-     ],
-     "1M": [
-      0.244,
-      0.111
-     ]
-    },
-    "trend": {
-     "15m": "up",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": "none"
-    }
-   }
-  ],
+  "compression (15m/1h/4h)": [],
   "divergence (4h)": [
    {
     "symbol": "NIGHTUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "roofed RSI, fired 3 bars ago",
+    "bars_since": 3,
     "margin_excess": 0.0,
     "invalidation": 0.04211,
     "tv_symbol": "BINANCE:NIGHTUSDT",
@@ -73,7 +23,7 @@
      "1M": null
     },
     "trend": {
-     "15m": "up",
+     "15m": "none",
      "1h": "none",
      "4h": "none",
      "12h": "none",
@@ -84,8 +34,8 @@
     "symbol": "WLFIUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 2 bars ago",
-    "bars_since": 2,
+    "detail": "roofed RSI, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 0.0069,
     "tv_symbol": "BINANCE:WLFIUSDT",
@@ -182,7 +132,7 @@
      ]
     },
     "trend": {
-     "15m": "up",
+     "15m": "none",
      "1h": "none",
      "4h": "none",
      "12h": "none",
