@@ -1,117 +1,42 @@
 {
- "generated": "2026-12-06 22:53 UTC",
+ "generated": "2026-12-07 08:19 UTC",
  "groups": {
-  "compression (15m/1h/4h)": [],
-  "divergence (4h)": [
+  "compression (15m/1h/4h)": [
    {
-    "symbol": "KITEUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 3 bars ago",
-    "bars_since": 3,
-    "margin_excess": 0.0,
-    "invalidation": 0.0875,
-    "tv_symbol": "BINANCE:KITEUSDT",
-    "htf_favourable": false,
-    "score": 0.575,
-    "dss": {
-     "1d": [
-      0.143,
-      0.377
-     ],
-     "1w": [
-      0.889,
-      0.739
-     ],
-     "1M": null
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": null
-    }
-   },
-   {
-    "symbol": "ASTERUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
-    "margin_excess": 0.0,
-    "invalidation": 0.32,
-    "tv_symbol": "BINANCE:ASTERUSDT",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.403,
-      0.213
-     ],
-     "1w": [
-      0.44,
-      0.641
-     ],
-     "1M": null
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": null
-    }
-   },
-   {
-    "symbol": "MMTUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
-    "margin_excess": 0.0,
-    "invalidation": 0.0898,
-    "tv_symbol": "BINANCE:MMTUSDT",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.135,
-      0.358
-     ],
-     "1w": [
-      0.234,
-      0.158
-     ],
-     "1M": null
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": null
-    }
-   },
-   {
+    "state": "forming",
+    "expansion_atr": 4.24,
+    "consol_bars": 23,
+    "consol_start": 976,
+    "coil_end": 999,
+    "bars_since_coil": 0,
+    "res_touches": 2,
+    "channel_atr": 2.11,
+    "gap_atr": 1.96,
+    "bars_to_apex": 21.5,
+    "bars_in_state": 2,
+    "res_kind": "angled",
+    "resistance": 0.000903,
+    "res_slope": -1.8181818181819266e-07,
+    "res_intercept": 0.0010844545454545562,
+    "invalidation": 0.000878,
+    "close": 0.000884,
+    "atr": 1e-05,
+    "ribbon_pct": 2.11,
     "symbol": "ONEUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
-    "margin_excess": 0.0,
-    "invalidation": 0.000713,
+    "tf": "15m",
     "tv_symbol": "BINANCE:ONEUSDT",
-    "htf_favourable": false,
-    "score": 0.175,
+    "htf_favourable": true,
+    "trend_bars": 61,
+    "detail": "angled res x2, exp 4.24ATR, ch 2.11ATR, apex 21.5, trend 61b",
+    "score": 0.5,
     "dss": {
      "1d": [
-      0.609,
-      0.338
+      0.696,
+      0.417
      ],
      "1w": [
-      0.529,
-      0.642
+      0.436,
+      0.596
      ],
      "1M": [
       0.244,
@@ -120,36 +45,6 @@
     },
     "trend": {
      "15m": "up",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "TRUMPUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
-    "margin_excess": 0.0,
-    "invalidation": 0.625,
-    "tv_symbol": "BINANCE:TRUMPUSDT",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.696,
-      0.721
-     ],
-     "1w": [
-      0.338,
-      0.589
-     ],
-     "1M": null
-    },
-    "trend": {
-     "15m": "none",
      "1h": "none",
      "4h": "none",
      "12h": "none",
@@ -157,34 +52,24 @@
     }
    }
   ],
-  "bottoming (1d)": [
+  "divergence (4h)": [
    {
-    "state": "basing",
-    "drawdown_pct": 73.7,
-    "vol_ratio": 10.16,
-    "base_bars": 180,
-    "gap_100_atr": 3.56,
-    "gap_res_atr": 2.65,
-    "target_200_pct": 141.7,
-    "target_300_pct": 312.1,
-    "resistance": 0.0626,
-    "invalidation": 0.06192802,
-    "close": 0.0407,
-    "atr": 0.00825182,
-    "symbol": "ERAUSDT",
-    "tf": "1d",
-    "tv_symbol": "BINANCE:ERAUSDT",
-    "detail": "dd 73.7%, vol x10.16, res 2.65ATR, 100EMA 3.56ATR, targets +141.7%/+312.1%",
-    "score": 0.639,
+    "symbol": "NIGHTUSDT",
+    "tf": "4h",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 0 bars ago",
+    "bars_since": 0,
+    "margin_excess": 0.0,
+    "invalidation": 0.04211,
+    "tv_symbol": "BINANCE:NIGHTUSDT",
+    "htf_favourable": false,
+    "score": 0.575,
     "dss": {
      "1d": [
-      0.107,
-      0.228
+      0.317,
+      0.551
      ],
-     "1w": [
-      0.902,
-      0.769
-     ],
+     "1w": null,
      "1M": null
     },
     "trend": {
@@ -196,75 +81,104 @@
     }
    },
    {
-    "state": "basing",
-    "drawdown_pct": 84.5,
-    "vol_ratio": 7.56,
-    "base_bars": 180,
-    "gap_100_atr": 3.01,
-    "gap_res_atr": 0.39,
-    "target_200_pct": 112.8,
-    "target_300_pct": 213.1,
-    "resistance": 0.000875,
-    "invalidation": 0.00103108,
-    "close": 0.000804,
-    "atr": 0.00018271,
-    "symbol": "ONEUSDT",
-    "tf": "1d",
-    "tv_symbol": "BINANCE:ONEUSDT",
-    "detail": "dd 84.5%, vol x7.56, res 0.39ATR, 100EMA 3.01ATR, targets +112.8%/+213.1%",
-    "score": 0.487,
+    "symbol": "WLFIUSDT",
+    "tf": "4h",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 2 bars ago",
+    "bars_since": 2,
+    "margin_excess": 0.0,
+    "invalidation": 0.0069,
+    "tv_symbol": "BINANCE:WLFIUSDT",
+    "htf_favourable": false,
+    "score": 0.175,
     "dss": {
      "1d": [
-      0.609,
-      0.338
+      0.022,
+      0.084
      ],
      "1w": [
-      0.529,
-      0.642
+      0.246,
+      0.535
      ],
-     "1M": [
-      0.244,
-      0.111
-     ]
+     "1M": null
     },
     "trend": {
-     "15m": "up",
+     "15m": "none",
      "1h": "none",
      "4h": "none",
      "12h": "none",
-     "1w": "none"
+     "1w": null
+    }
+   }
+  ],
+  "bottoming (1d)": [
+   {
+    "state": "basing",
+    "drawdown_pct": 66.5,
+    "vol_ratio": 10.77,
+    "base_bars": 180,
+    "gap_100_atr": 1.97,
+    "gap_res_atr": 1.18,
+    "target_200_pct": 88.3,
+    "target_300_pct": 221.0,
+    "resistance": 0.0626,
+    "invalidation": 0.06076354,
+    "close": 0.052,
+    "atr": 0.00901923,
+    "symbol": "ERAUSDT",
+    "tf": "1d",
+    "tv_symbol": "BINANCE:ERAUSDT",
+    "detail": "dd 66.5%, vol x10.77, res 1.18ATR, 100EMA 1.97ATR, targets +88.3%/+221.0%",
+    "score": 0.575,
+    "dss": {
+     "1d": [
+      0.12,
+      0.204
+     ],
+     "1w": [
+      0.884,
+      0.795
+     ],
+     "1M": null
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "up",
+     "4h": "none",
+     "12h": "none",
+     "1w": null
     }
    },
    {
     "state": "basing",
-    "drawdown_pct": 70.0,
-    "vol_ratio": 7.03,
+    "drawdown_pct": 83.4,
+    "vol_ratio": 7.49,
     "base_bars": 180,
-    "gap_100_atr": 2.44,
-    "gap_res_atr": 4.04,
-    "target_200_pct": 12.9,
-    "target_300_pct": 2.3,
-    "resistance": 173.13,
-    "invalidation": 145.9539332,
-    "close": 112.05,
-    "atr": 15.11862209,
-    "symbol": "QNTUSDT",
+    "gap_100_atr": 2.72,
+    "gap_res_atr": 0.08,
+    "target_200_pct": 97.9,
+    "target_300_pct": 190.7,
+    "resistance": 0.000875,
+    "invalidation": 0.00101882,
+    "close": 0.00086,
+    "atr": 0.00017807,
+    "symbol": "ONEUSDT",
     "tf": "1d",
-    "tv_symbol": "BINANCE:QNTUSDT",
-    "detail": "dd 70.0%, vol x7.03, res 4.04ATR, 100EMA 2.44ATR, targets +12.9%/+2.3%",
-    "score": 0.075,
+    "tv_symbol": "BINANCE:ONEUSDT",
+    "detail": "dd 83.4%, vol x7.49, res 0.08ATR, 100EMA 2.72ATR, targets +97.9%/+190.7%",
+    "score": 0.275,
     "dss": {
      "1d": [
-      0.508,
-      0.637
+      0.696,
+      0.417
      ],
      "1w": [
-      0.703,
-      0.732
+      0.436,
+      0.596
      ],
      "1M": [
-      0.436,
-      0.323
+      0.244,
+      0.111
      ]
     },
     "trend": {
