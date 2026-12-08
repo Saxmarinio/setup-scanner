@@ -1,55 +1,39 @@
 {
- "generated": "2026-12-08 10:59 UTC",
+ "generated": "2026-12-08 23:41 UTC",
  "groups": {
-  "compression (15m/1h/4h)": [
+  "compression (15m/1h/4h)": [],
+  "divergence (4h)": [
    {
-    "state": "compressed",
-    "expansion_atr": 3.54,
-    "consol_bars": 24,
-    "consol_start": 875,
-    "coil_end": 899,
-    "bars_since_coil": 0,
-    "res_touches": 2,
-    "channel_atr": 0.46,
-    "gap_atr": 0.35,
-    "bars_to_apex": 2.7,
-    "bars_in_state": 2,
-    "res_kind": "angled",
-    "resistance": 2e-06,
-    "res_slope": -3.3333333333333264e-09,
-    "res_intercept": 4.94666666666666e-06,
-    "invalidation": 2e-06,
-    "close": 2e-06,
-    "atr": 0.0,
-    "ribbon_pct": 0.46,
-    "symbol": "BONKUSDT",
-    "tf": "1h",
-    "tv_symbol": "BINANCE:BONKUSDT",
-    "htf_favourable": true,
-    "trend_bars": 18,
-    "detail": "angled res x2, exp 3.54ATR, ch 0.46ATR, apex 2.7, trend 18b",
-    "score": 0.5,
+    "symbol": "XPLUSDT",
+    "tf": "4h",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 0 bars ago",
+    "bars_since": 0,
+    "margin_excess": 0.0,
+    "invalidation": 0.02263,
+    "tv_symbol": "BINANCE:XPLUSDT",
+    "htf_favourable": false,
+    "score": 0.375,
     "dss": {
      "1d": [
-      0.843,
-      0.755
+      0.427,
+      0.705
      ],
      "1w": [
-      0.462,
-      0.668
+      0.129,
+      0.345
      ],
      "1M": null
     },
     "trend": {
      "15m": "none",
-     "1h": "up",
+     "1h": "none",
      "4h": "none",
      "12h": "none",
-     "1w": "none"
+     "1w": null
     }
    }
   ],
-  "divergence (4h)": [],
   "bottoming (1d)": [
    {
     "state": "basing",
