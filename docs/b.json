@@ -1,19 +1,102 @@
 {
- "generated": "2026-12-10 03:08 UTC",
+ "generated": "2026-12-10 19:47 UTC",
  "groups": {
-  "compression (15m/1h/4h)": [],
+  "compression (15m/1h/4h)": [
+   {
+    "state": "compressed",
+    "expansion_atr": 4.39,
+    "consol_bars": 27,
+    "consol_start": 872,
+    "coil_end": 899,
+    "bars_since_coil": 0,
+    "res_touches": 2,
+    "channel_atr": 0.41,
+    "gap_atr": 0.36,
+    "bars_to_apex": 2.7,
+    "bars_in_state": 1,
+    "res_kind": "angled",
+    "resistance": 1.999933,
+    "res_slope": -0.002733333333333351,
+    "res_intercept": 4.457200000000016,
+    "invalidation": 1.974554,
+    "close": 1.99,
+    "atr": 0.027756,
+    "ribbon_pct": 0.41,
+    "symbol": "ARUSDT",
+    "tf": "1h",
+    "tv_symbol": "BINANCE:ARUSDT",
+    "htf_favourable": true,
+    "trend_bars": 2,
+    "detail": "angled res x2, exp 4.39ATR, ch 0.41ATR, apex 2.7, trend 2b",
+    "score": 0.5,
+    "dss": {
+     "1d": [
+      0.758,
+      0.735
+     ],
+     "1w": [
+      0.384,
+      0.621
+     ],
+     "1M": [
+      0.609,
+      0.344
+     ]
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "up",
+     "4h": "none",
+     "12h": "none",
+     "1w": "none"
+    }
+   }
+  ],
   "divergence (4h)": [
    {
-    "symbol": "FFUSDT",
+    "symbol": "FETUSDT",
     "tf": "4h",
     "state": "divergence",
     "detail": "roofed RSI, fired 1 bars ago",
     "bars_since": 1,
     "margin_excess": 0.0,
+    "invalidation": 0.0774,
+    "tv_symbol": "BINANCE:FETUSDT",
+    "htf_favourable": false,
+    "score": 0.575,
+    "dss": {
+     "1d": [
+      0.439,
+      0.645
+     ],
+     "1w": [
+      0.347,
+      0.537
+     ],
+     "1M": [
+      0.212,
+      0.132
+     ]
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "none",
+     "4h": "none",
+     "12h": "none",
+     "1w": "none"
+    }
+   },
+   {
+    "symbol": "FFUSDT",
+    "tf": "4h",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 5 bars ago",
+    "bars_since": 5,
+    "margin_excess": 0.0,
     "invalidation": 0.04527,
     "tv_symbol": "BINANCE:FFUSDT",
     "htf_favourable": false,
-    "score": 0.375,
+    "score": 0.175,
     "dss": {
      "1d": [
       0.051,
