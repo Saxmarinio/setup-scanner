@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09 06:14 UTC",
+ "generated": "2026-12-10 10:01 UTC",
  "groups": {
   "compression (1d)": [],
   "divergence (1d)": [
@@ -7,8 +7,8 @@
     "symbol": "KC=F",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 3 bars ago",
-    "bars_since": 3,
+    "detail": "roofed RSI, fired 4 bars ago",
+    "bars_since": 4,
     "margin_excess": 0.0,
     "invalidation": 265.0,
     "tv_symbol": "ICEUS:KC1!",
@@ -16,12 +16,12 @@
     "score": 0.575,
     "dss": {
      "1d": [
-      0.524,
-      0.618
+      0.63,
+      0.621
      ],
      "1w": [
-      0.044,
-      0.16
+      0.056,
+      0.162
      ],
      "1M": [
       0.065,
@@ -38,8 +38,8 @@
     "symbol": "HE=F",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 3 bars ago",
-    "bars_since": 3,
+    "detail": "roofed RSI, fired 4 bars ago",
+    "bars_since": 4,
     "margin_excess": 0.0,
     "invalidation": 49.825001,
     "tv_symbol": "CME:HE1!",
@@ -47,12 +47,12 @@
     "score": 0.575,
     "dss": {
      "1d": [
-      0.915,
-      0.805
+      0.934,
+      0.834
      ],
      "1w": [
-      0.077,
-      0.054
+      0.081,
+      0.055
      ],
      "1M": [
       0.106,
@@ -69,56 +69,25 @@
     "symbol": "ZW=F",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
+    "detail": "roofed RSI, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 558.0,
     "tv_symbol": "CBOT:ZW1!",
     "htf_favourable": false,
-    "score": 0.375,
-    "dss": {
-     "1d": [
-      0.342,
-      0.365
-     ],
-     "1w": [
-      0.083,
-      0.234
-     ],
-     "1M": [
-      0.878,
-      0.806
-     ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "ZC=F",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 5 bars ago",
-    "bars_since": 5,
-    "margin_excess": 0.0,
-    "invalidation": 430.25,
-    "tv_symbol": "CBOT:ZC1!",
-    "htf_favourable": false,
     "score": 0.175,
     "dss": {
      "1d": [
-      0.912,
-      0.847
+      0.316,
+      0.315
      ],
      "1w": [
-      0.106,
-      0.29
+      0.085,
+      0.235
      ],
      "1M": [
-      0.787,
-      0.797
+      0.875,
+      0.805
      ]
     },
     "trend": {
