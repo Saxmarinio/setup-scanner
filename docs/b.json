@@ -1,27 +1,27 @@
 {
- "generated": "2026-12-09 11:29 UTC",
+ "generated": "2026-12-10 03:08 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
   "divergence (4h)": [
    {
-    "symbol": "XPLUSDT",
+    "symbol": "FFUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 3 bars ago",
-    "bars_since": 3,
+    "detail": "roofed RSI, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
-    "invalidation": 0.02263,
-    "tv_symbol": "BINANCE:XPLUSDT",
+    "invalidation": 0.04527,
+    "tv_symbol": "BINANCE:FFUSDT",
     "htf_favourable": false,
     "score": 0.375,
     "dss": {
      "1d": [
-      0.332,
-      0.622
+      0.051,
+      0.18
      ],
      "1w": [
-      0.129,
-      0.345
+      0.351,
+      0.598
      ],
      "1M": null
     },
@@ -37,26 +37,26 @@
   "bottoming (1d)": [
    {
     "state": "basing",
-    "drawdown_pct": 69.1,
-    "vol_ratio": 9.95,
+    "drawdown_pct": 69.3,
+    "vol_ratio": 8.13,
     "base_bars": 180,
-    "gap_100_atr": 2.35,
-    "gap_res_atr": 1.64,
-    "target_200_pct": 102.4,
-    "target_300_pct": 245.3,
+    "gap_100_atr": 2.42,
+    "gap_res_atr": 1.74,
+    "target_200_pct": 102.7,
+    "target_300_pct": 245.8,
     "resistance": 0.0626,
-    "invalidation": 0.05911001,
-    "close": 0.0479,
-    "atr": 0.0089716,
+    "invalidation": 0.05838814,
+    "close": 0.0476,
+    "atr": 0.00863802,
     "symbol": "ERAUSDT",
     "tf": "1d",
     "tv_symbol": "BINANCE:ERAUSDT",
-    "detail": "dd 69.1%, vol x9.95, res 1.64ATR, 100EMA 2.35ATR, targets +102.4%/+245.3%",
-    "score": 0.625,
+    "detail": "dd 69.3%, vol x8.13, res 1.74ATR, 100EMA 2.42ATR, targets +102.7%/+245.8%",
+    "score": 0.425,
     "dss": {
      "1d": [
-      0.194,
-      0.194
+      0.23,
+      0.202
      ],
      "1w": [
       0.884,
@@ -70,46 +70,6 @@
      "4h": "none",
      "12h": "none",
      "1w": null
-    }
-   },
-   {
-    "state": "basing",
-    "drawdown_pct": 82.9,
-    "vol_ratio": 7.45,
-    "base_bars": 180,
-    "gap_100_atr": 2.56,
-    "gap_res_atr": 1.64,
-    "target_200_pct": 89.3,
-    "target_300_pct": 173.3,
-    "resistance": 0.001168,
-    "invalidation": 0.00099784,
-    "close": 0.000888,
-    "atr": 0.00017096,
-    "symbol": "ONEUSDT",
-    "tf": "1d",
-    "tv_symbol": "BINANCE:ONEUSDT",
-    "detail": "dd 82.9%, vol x7.45, res 1.64ATR, 100EMA 2.56ATR, targets +89.3%/+173.3%",
-    "score": 0.225,
-    "dss": {
-     "1d": [
-      0.816,
-      0.566
-     ],
-     "1w": [
-      0.436,
-      0.596
-     ],
-     "1M": [
-      0.244,
-      0.111
-     ]
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": "none"
     }
    }
   ]
