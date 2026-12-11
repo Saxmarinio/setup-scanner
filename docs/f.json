@@ -1,23 +1,85 @@
 {
- "generated": "2026-12-10 10:01 UTC",
+ "generated": "2026-12-11 11:12 UTC",
  "groups": {
   "compression (1d)": [],
   "divergence (1d)": [
    {
+    "symbol": "SOXS",
+    "tf": "1d",
+    "state": "divergence",
+    "detail": "channel %B, fired 0 bars ago",
+    "bars_since": 0,
+    "margin_excess": 0.0,
+    "invalidation": 37.75,
+    "tv_symbol": "SOXS",
+    "htf_favourable": false,
+    "score": 0.575,
+    "dss": {
+     "1d": [
+      0.138,
+      0.104
+     ],
+     "1w": [
+      0.87,
+      0.87
+     ],
+     "1M": [
+      0.202,
+      0.111
+     ]
+    },
+    "trend": {
+     "1h": "none",
+     "1d": "none",
+     "1w": "none"
+    }
+   },
+   {
+    "symbol": "TMF",
+    "tf": "1d",
+    "state": "divergence",
+    "detail": "channel %B, fired 0 bars ago",
+    "bars_since": 0,
+    "margin_excess": 0.0,
+    "invalidation": 27.780001,
+    "tv_symbol": "TMF",
+    "htf_favourable": false,
+    "score": 0.575,
+    "dss": {
+     "1d": [
+      0.345,
+      0.414
+     ],
+     "1w": [
+      0.873,
+      0.666
+     ],
+     "1M": [
+      0.326,
+      0.36
+     ]
+    },
+    "trend": {
+     "1h": "none",
+     "1d": "none",
+     "1w": "none"
+    }
+   },
+   {
     "symbol": "ALAB",
     "tf": "1d",
     "state": "divergence",
-    "detail": "channel %B, fired 4 bars ago",
-    "bars_since": 4,
+    "detail": "channel %B, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 167.139999,
     "tv_symbol": "ALAB",
     "htf_favourable": false,
-    "score": 0.375,
+    "score": 0.175,
     "dss": {
      "1d": [
-      0.705,
-      0.837
+      0.564,
+      0.776
      ],
      "1w": [
       0.026,
@@ -35,21 +97,21 @@
     "symbol": "AMAT",
     "tf": "1d",
     "state": "divergence",
-    "detail": "channel %B, fired 4 bars ago",
-    "bars_since": 4,
+    "detail": "channel %B, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 289.470001,
     "tv_symbol": "AMAT",
     "htf_favourable": false,
-    "score": 0.375,
+    "score": 0.175,
     "dss": {
      "1d": [
-      0.736,
-      0.637
+      0.686,
+      0.648
      ],
      "1w": [
-      0.022,
-      0.048
+      0.02,
+      0.047
      ],
      "1M": [
       0.414,
@@ -66,17 +128,17 @@
     "symbol": "AVGO",
     "tf": "1d",
     "state": "divergence",
-    "detail": "channel %B, fired 4 bars ago",
-    "bars_since": 4,
+    "detail": "channel %B, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 278.0,
     "tv_symbol": "AVGO",
     "htf_favourable": false,
-    "score": 0.375,
+    "score": 0.175,
     "dss": {
      "1d": [
-      0.476,
-      0.497
+      0.547,
+      0.508
      ],
      "1w": [
       0.62,
@@ -94,24 +156,55 @@
     }
    },
    {
+    "symbol": "COHR",
+    "tf": "1d",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 5 bars ago",
+    "bars_since": 5,
+    "margin_excess": 0.0,
+    "invalidation": 174.960007,
+    "tv_symbol": "COHR",
+    "htf_favourable": false,
+    "score": 0.175,
+    "dss": {
+     "1d": [
+      0.791,
+      0.841
+     ],
+     "1w": [
+      0.205,
+      0.159
+     ],
+     "1M": [
+      0.298,
+      0.553
+     ]
+    },
+    "trend": {
+     "1h": "none",
+     "1d": "none",
+     "1w": "none"
+    }
+   },
+   {
     "symbol": "CRWV",
     "tf": "1d",
     "state": "divergence",
-    "detail": "channel %B, fired 4 bars ago",
-    "bars_since": 4,
+    "detail": "channel %B, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 37.400002,
     "tv_symbol": "CRWV",
     "htf_favourable": false,
-    "score": 0.375,
+    "score": 0.175,
     "dss": {
      "1d": [
-      0.763,
-      0.688
+      0.738,
+      0.699
      ],
      "1w": [
-      0.105,
-      0.238
+      0.096,
+      0.236
      ],
      "1M": null
     },
@@ -125,118 +218,25 @@
     "symbol": "DELL",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
+    "detail": "roofed RSI, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 265.0,
     "tv_symbol": "DELL",
     "htf_favourable": false,
-    "score": 0.375,
+    "score": 0.175,
     "dss": {
      "1d": [
-      0.953,
-      0.848
+      0.951,
+      0.871
      ],
      "1w": [
-      0.084,
+      0.083,
       0.225
      ],
      "1M": [
-      0.692,
-      0.826
-     ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "DJT",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
-    "margin_excess": 0.0,
-    "invalidation": 3.37,
-    "tv_symbol": "DJT",
-    "htf_favourable": false,
-    "score": 0.375,
-    "dss": {
-     "1d": [
-      0.629,
-      0.641
-     ],
-     "1w": [
-      0.076,
-      0.242
-     ],
-     "1M": [
-      0.338,
-      0.246
-     ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "GOOGL",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
-    "margin_excess": 0.0,
-    "invalidation": 262.730011,
-    "tv_symbol": "GOOGL",
-    "htf_favourable": false,
-    "score": 0.375,
-    "dss": {
-     "1d": [
-      0.947,
-      0.878
-     ],
-     "1w": [
-      0.062,
-      0.1
-     ],
-     "1M": [
-      0.344,
-      0.599
-     ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "INTC",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
-    "margin_excess": 0.0,
-    "invalidation": 49.16,
-    "tv_symbol": "INTC",
-    "htf_favourable": false,
-    "score": 0.375,
-    "dss": {
-     "1d": [
-      0.878,
-      0.874
-     ],
-     "1w": [
-      0.054,
-      0.127
-     ],
-     "1M": [
-      0.485,
-      0.724
+      0.68,
+      0.824
      ]
     },
     "trend": {

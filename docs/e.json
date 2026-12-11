@@ -1,93 +1,31 @@
 {
- "generated": "2026-12-10 10:01 UTC",
+ "generated": "2026-12-11 11:13 UTC",
  "groups": {
   "compression (1d)": [],
   "divergence (1d)": [
    {
-    "symbol": "KC=F",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
-    "margin_excess": 0.0,
-    "invalidation": 265.0,
-    "tv_symbol": "ICEUS:KC1!",
-    "htf_favourable": false,
-    "score": 0.575,
-    "dss": {
-     "1d": [
-      0.63,
-      0.621
-     ],
-     "1w": [
-      0.056,
-      0.162
-     ],
-     "1M": [
-      0.065,
-      0.188
-     ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
     "symbol": "HE=F",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
-    "margin_excess": 0.0,
-    "invalidation": 49.825001,
-    "tv_symbol": "CME:HE1!",
-    "htf_favourable": false,
-    "score": 0.575,
-    "dss": {
-     "1d": [
-      0.934,
-      0.834
-     ],
-     "1w": [
-      0.081,
-      0.055
-     ],
-     "1M": [
-      0.106,
-      0.242
-     ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "ZW=F",
     "tf": "1d",
     "state": "divergence",
     "detail": "roofed RSI, fired 5 bars ago",
     "bars_since": 5,
     "margin_excess": 0.0,
-    "invalidation": 558.0,
-    "tv_symbol": "CBOT:ZW1!",
+    "invalidation": 49.825001,
+    "tv_symbol": "CME:HE1!",
     "htf_favourable": false,
-    "score": 0.175,
+    "score": 0.375,
     "dss": {
      "1d": [
-      0.316,
-      0.315
+      0.948,
+      0.859
      ],
      "1w": [
-      0.085,
-      0.235
+      0.082,
+      0.055
      ],
      "1M": [
-      0.875,
-      0.805
+      0.106,
+      0.242
      ]
     },
     "trend": {
