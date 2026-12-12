@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-11 11:00 UTC",
+ "generated": "2026-12-12 11:19 UTC",
  "groups": {
   "compression (1d)": [],
   "divergence (1d)": [
@@ -7,8 +7,8 @@
     "symbol": "TLT",
     "tf": "1d",
     "state": "divergence",
-    "detail": "channel %B, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "channel %B, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
     "invalidation": 79.620003,
     "tv_symbol": "TLT",
@@ -16,16 +16,16 @@
     "score": 0.375,
     "dss": {
      "1d": [
-      0.305,
-      0.39
+      0.35,
+      0.381
      ],
      "1w": [
       0.876,
       0.672
      ],
      "1M": [
-      0.275,
-      0.343
+      0.278,
+      0.344
      ]
     },
     "trend": {
