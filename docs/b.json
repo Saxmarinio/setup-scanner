@@ -1,31 +1,31 @@
 {
- "generated": "2026-12-11 10:22 UTC",
+ "generated": "2026-12-12 05:58 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
   "divergence (4h)": [
    {
-    "symbol": "FETUSDT",
+    "symbol": "ATOMUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 5 bars ago",
-    "bars_since": 5,
+    "detail": "roofed RSI, fired 0 bars ago",
+    "bars_since": 0,
     "margin_excess": 0.0,
-    "invalidation": 0.0774,
-    "tv_symbol": "BINANCE:FETUSDT",
+    "invalidation": 0.984,
+    "tv_symbol": "BINANCE:ATOMUSDT",
     "htf_favourable": false,
     "score": 0.375,
     "dss": {
      "1d": [
-      0.342,
-      0.578
+      0.705,
+      0.54
      ],
      "1w": [
-      0.347,
-      0.537
+      0.333,
+      0.553
      ],
      "1M": [
-      0.212,
-      0.132
+      0.833,
+      0.786
      ]
     },
     "trend": {
@@ -40,26 +40,26 @@
   "bottoming (1d)": [
    {
     "state": "basing",
-    "drawdown_pct": 69.3,
-    "vol_ratio": 6.37,
+    "drawdown_pct": 69.4,
+    "vol_ratio": 6.04,
     "base_bars": 180,
-    "gap_100_atr": 2.31,
-    "gap_res_atr": 2.84,
-    "target_200_pct": 10.1,
-    "target_300_pct": 0.1,
+    "gap_100_atr": 2.36,
+    "gap_res_atr": 2.95,
+    "target_200_pct": 10.4,
+    "target_300_pct": 0.5,
     "resistance": 153.24,
-    "invalidation": 137.98169899,
-    "close": 114.52,
-    "atr": 13.64531434,
+    "invalidation": 136.4685065,
+    "close": 114.14,
+    "atr": 13.26454863,
     "symbol": "QNTUSDT",
     "tf": "1d",
     "tv_symbol": "BINANCE:QNTUSDT",
-    "detail": "dd 69.3%, vol x6.37, res 2.84ATR, 100EMA 2.31ATR, targets +10.1%/+0.1%",
+    "detail": "dd 69.4%, vol x6.04, res 2.95ATR, 100EMA 2.36ATR, targets +10.4%/+0.5%",
     "score": 0.425,
     "dss": {
      "1d": [
-      0.239,
-      0.391
+      0.186,
+      0.345
      ],
      "1w": [
       0.561,
