@@ -1,31 +1,124 @@
 {
- "generated": "2026-12-11 11:12 UTC",
+ "generated": "2026-12-12 11:33 UTC",
  "groups": {
   "compression (1d)": [],
   "divergence (1d)": [
    {
-    "symbol": "SOXS",
+    "symbol": "BABA",
     "tf": "1d",
     "state": "divergence",
-    "detail": "channel %B, fired 0 bars ago",
+    "detail": "roofed RSI, fired 0 bars ago",
     "bars_since": 0,
     "margin_excess": 0.0,
-    "invalidation": 37.75,
-    "tv_symbol": "SOXS",
+    "invalidation": 84.510002,
+    "tv_symbol": "BABA",
     "htf_favourable": false,
     "score": 0.575,
     "dss": {
      "1d": [
-      0.138,
-      0.104
+      0.902,
+      0.734
      ],
      "1w": [
-      0.87,
-      0.87
+      0.105,
+      0.278
      ],
      "1M": [
-      0.202,
-      0.111
+      0.07,
+      0.229
+     ]
+    },
+    "trend": {
+     "1h": "none",
+     "1d": "none",
+     "1w": "none"
+    }
+   },
+   {
+    "symbol": "FRHC",
+    "tf": "1d",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 0 bars ago",
+    "bars_since": 0,
+    "margin_excess": 0.0,
+    "invalidation": 115.580002,
+    "tv_symbol": "FRHC",
+    "htf_favourable": false,
+    "score": 0.575,
+    "dss": {
+     "1d": [
+      0.908,
+      0.798
+     ],
+     "1w": [
+      0.344,
+      0.595
+     ],
+     "1M": [
+      0.592,
+      0.374
+     ]
+    },
+    "trend": {
+     "1h": "none",
+     "1d": "none",
+     "1w": "none"
+    }
+   },
+   {
+    "symbol": "NFLX",
+    "tf": "1d",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 0 bars ago",
+    "bars_since": 0,
+    "margin_excess": 0.0,
+    "invalidation": 57.93,
+    "tv_symbol": "NFLX",
+    "htf_favourable": false,
+    "score": 0.575,
+    "dss": {
+     "1d": [
+      0.933,
+      0.808
+     ],
+     "1w": [
+      0.113,
+      0.259
+     ],
+     "1M": [
+      0.011,
+      0.053
+     ]
+    },
+    "trend": {
+     "1h": "none",
+     "1d": "none",
+     "1w": "none"
+    }
+   },
+   {
+    "symbol": "SOXS",
+    "tf": "1d",
+    "state": "divergence",
+    "detail": "channel %B, fired 1 bars ago",
+    "bars_since": 1,
+    "margin_excess": 0.0,
+    "invalidation": 37.75,
+    "tv_symbol": "SOXS",
+    "htf_favourable": false,
+    "score": 0.175,
+    "dss": {
+     "1d": [
+      0.18,
+      0.121
+     ],
+     "1w": [
+      0.857,
+      0.867
+     ],
+     "1M": [
+      0.179,
+      0.106
      ]
     },
     "trend": {
@@ -38,205 +131,25 @@
     "symbol": "TMF",
     "tf": "1d",
     "state": "divergence",
-    "detail": "channel %B, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "channel %B, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
     "invalidation": 27.780001,
     "tv_symbol": "TMF",
     "htf_favourable": false,
-    "score": 0.575,
+    "score": 0.175,
     "dss": {
      "1d": [
-      0.345,
-      0.414
+      0.399,
+      0.411
      ],
      "1w": [
       0.873,
       0.666
      ],
      "1M": [
-      0.326,
-      0.36
-     ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "ALAB",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "channel %B, fired 5 bars ago",
-    "bars_since": 5,
-    "margin_excess": 0.0,
-    "invalidation": 167.139999,
-    "tv_symbol": "ALAB",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.564,
-      0.776
-     ],
-     "1w": [
-      0.026,
-      0.072
-     ],
-     "1M": null
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "AMAT",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "channel %B, fired 5 bars ago",
-    "bars_since": 5,
-    "margin_excess": 0.0,
-    "invalidation": 289.470001,
-    "tv_symbol": "AMAT",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.686,
-      0.648
-     ],
-     "1w": [
-      0.02,
-      0.047
-     ],
-     "1M": [
-      0.414,
-      0.65
-     ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "AVGO",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "channel %B, fired 5 bars ago",
-    "bars_since": 5,
-    "margin_excess": 0.0,
-    "invalidation": 278.0,
-    "tv_symbol": "AVGO",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.547,
-      0.508
-     ],
-     "1w": [
-      0.62,
-      0.322
-     ],
-     "1M": [
-      0.124,
-      0.305
-     ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "COHR",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 5 bars ago",
-    "bars_since": 5,
-    "margin_excess": 0.0,
-    "invalidation": 174.960007,
-    "tv_symbol": "COHR",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.791,
-      0.841
-     ],
-     "1w": [
-      0.205,
-      0.159
-     ],
-     "1M": [
-      0.298,
-      0.553
-     ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "CRWV",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "channel %B, fired 5 bars ago",
-    "bars_since": 5,
-    "margin_excess": 0.0,
-    "invalidation": 37.400002,
-    "tv_symbol": "CRWV",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.738,
-      0.699
-     ],
-     "1w": [
-      0.096,
-      0.236
-     ],
-     "1M": null
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "DELL",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 5 bars ago",
-    "bars_since": 5,
-    "margin_excess": 0.0,
-    "invalidation": 265.0,
-    "tv_symbol": "DELL",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.951,
-      0.871
-     ],
-     "1w": [
-      0.083,
-      0.225
-     ],
-     "1M": [
-      0.68,
-      0.824
+      0.331,
+      0.361
      ]
     },
     "trend": {

@@ -1,40 +1,8 @@
 {
- "generated": "2026-12-11 11:13 UTC",
+ "generated": "2026-12-12 11:33 UTC",
  "groups": {
   "compression (1d)": [],
-  "divergence (1d)": [
-   {
-    "symbol": "HE=F",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 5 bars ago",
-    "bars_since": 5,
-    "margin_excess": 0.0,
-    "invalidation": 49.825001,
-    "tv_symbol": "CME:HE1!",
-    "htf_favourable": false,
-    "score": 0.375,
-    "dss": {
-     "1d": [
-      0.948,
-      0.859
-     ],
-     "1w": [
-      0.082,
-      0.055
-     ],
-     "1M": [
-      0.106,
-      0.242
-     ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   }
-  ],
+  "divergence (1d)": [],
   "bottoming (1d/1w)": []
  }
 }
