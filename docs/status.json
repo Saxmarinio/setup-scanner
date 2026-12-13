@@ -6,10 +6,10 @@
   "bottoming": 0
  },
  "B": {
-  "ts": "2026-12-12 05:58 UTC",
+  "ts": "2026-12-13 00:15 UTC",
   "compression": 0,
-  "divergence": 1,
-  "bottoming": 1
+  "divergence": 8,
+  "bottoming": 0
  },
  "C": {
   "ts": "2026-12-12 11:19 UTC",
