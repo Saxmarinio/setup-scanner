@@ -1,8 +1,42 @@
 {
- "generated": "2026-12-12 14:43 UTC",
+ "generated": "2026-12-13 13:18 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
-  "divergence (4h)": [],
+  "divergence (4h)": [
+   {
+    "symbol": "BTCUSDT",
+    "tf": "4h",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 4 bars ago",
+    "bars_since": 4,
+    "margin_excess": 0.0,
+    "invalidation": 45649.23,
+    "tv_symbol": "BINANCE:BTCUSDT",
+    "htf_favourable": false,
+    "score": 0.375,
+    "dss": {
+     "1d": [
+      0.389,
+      0.489
+     ],
+     "1w": [
+      0.361,
+      0.615
+     ],
+     "1M": [
+      0.069,
+      0.113
+     ]
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "none",
+     "4h": "none",
+     "1d": "none",
+     "1w": "none"
+    }
+   }
+  ],
   "bottoming (1d/1w)": []
  }
 }
