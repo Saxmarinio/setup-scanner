@@ -1,31 +1,31 @@
 {
- "generated": "2026-12-13 13:18 UTC",
+ "generated": "2026-12-14 13:56 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
   "divergence (4h)": [
    {
-    "symbol": "BTCUSDT",
+    "symbol": "NEARUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
+    "detail": "roofed RSI, fired 2 bars ago",
+    "bars_since": 2,
     "margin_excess": 0.0,
-    "invalidation": 45649.23,
-    "tv_symbol": "BINANCE:BTCUSDT",
+    "invalidation": 2.464,
+    "tv_symbol": "BINANCE:NEARUSDT",
     "htf_favourable": false,
     "score": 0.375,
     "dss": {
      "1d": [
-      0.389,
-      0.489
+      0.175,
+      0.42
      ],
      "1w": [
-      0.361,
-      0.615
+      0.377,
+      0.594
      ],
      "1M": [
-      0.069,
-      0.113
+      0.829,
+      0.587
      ]
     },
     "trend": {
