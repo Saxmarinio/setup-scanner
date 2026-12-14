@@ -22,7 +22,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.11", cache: pip}
       - run: pip install -r requirements.txt
-      - uses: actions/cache@v4
+      # restore/save split, not plain actions/cache: the combined action only
+      # writes the cache in a post-step, and a post-step is skipped when the
+      # job fails. So one failing build froze the cache, every later run did a
+      # full cold refetch of all 16 symbols, and that is exactly the condition
+      # that makes a rate-limited feed fail again. The save below runs anyway.
+      - uses: actions/cache/restore@v4
         with:
           path: data
           key: boards-${{ github.run_id }}
@@ -49,6 +54,14 @@ jobs:
       - run: python src/build_cycles.py
       - run: python src/build_events.py
       - run: python src/build_home.py
+
+      # Keep whatever was fetched this run, even if a later step failed.
+      - name: save data cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: boards-${{ github.run_id }}
 
       - name: commit and push results
         shell: bash

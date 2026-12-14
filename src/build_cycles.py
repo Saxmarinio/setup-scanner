@@ -977,13 +977,30 @@ loadSym(S.sym);
 def main(keys):
     os.makedirs(os.path.join(OUT, "cycles"), exist_ok=True)
     meta = []
+    bad = []
     for k in keys:
         name = longhist.SYMBOLS[k][0]
-        df = longhist.load(k)
+        # One feed erroring must not cost the whole page. load() already falls
+        # back to a good cache when a fetch comes back EMPTY, but an HTTP error
+        # - CoinMetrics' raise_for_status, or Yahoo/FRED refusing a CI runner's
+        # IP - raises straight through and killed the build (and with it
+        # build_events, build_home and the commit step). Skip the symbol and
+        # carry on, the same treatment the Fed block below already gets.
+        try:
+            df = longhist.load(k)
+        except Exception as e:
+            bad.append(k)
+            print("  %-7s FEED ERROR - skipped: %s" % (k, str(e)[:90]))
+            continue
         if df is None or df.empty:
             print("  %-7s NO DATA - skipped" % k)
             continue
-        payload = cycles.build(df, k, name)
+        try:
+            payload = cycles.build(df, k, name)
+        except Exception as e:
+            bad.append(k)
+            print("  %-7s BUILD ERROR - skipped: %s" % (k, str(e)[:90]))
+            continue
         p = os.path.join(OUT, "cycles", "%s.json" % k)
         with open(p, "w", encoding="utf-8") as f:
             json.dump(payload, f, separators=(",", ":"))
@@ -1003,6 +1020,14 @@ def main(keys):
         print("  FED      %d steps, %d cycle starts" % (len(steps), len(fdoc["cycles"])))
     except Exception as e:                       # the page works without it
         print("  FED      skipped:", str(e)[:80])
+    # Degrade on partial failure, but still shout if EVERY feed is down -
+    # silently publishing an empty page would hide a real outage. Leave the
+    # existing cycles.html untouched in that case rather than blanking it.
+    if not meta:
+        print("no instruments built - leaving the existing page in place")
+        sys.exit(1)
+    if bad:
+        print("skipped %d of %d: %s" % (len(bad), len(keys), ", ".join(bad)))
     html = PAGE.replace("__SYMBOLS__", json.dumps(meta))
     with open(os.path.join(OUT, "cycles.html"), "w", encoding="utf-8") as f:
         f.write(html)
