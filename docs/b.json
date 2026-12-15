@@ -1,110 +1,27 @@
 {
- "generated": "2026-12-14 06:33 UTC",
+ "generated": "2026-12-15 05:15 UTC",
  "groups": {
-  "compression (15m/1h/4h)": [
-   {
-    "state": "compressed",
-    "expansion_atr": 4.4,
-    "consol_bars": 24,
-    "consol_start": 875,
-    "coil_end": 899,
-    "bars_since_coil": 0,
-    "res_touches": 2,
-    "channel_atr": 0.71,
-    "gap_atr": 0.79,
-    "bars_to_apex": 4.2,
-    "bars_in_state": 0,
-    "res_kind": "angled",
-    "resistance": 1.410429,
-    "res_slope": -0.0011904761904761698,
-    "res_intercept": 2.4806666666666475,
-    "invalidation": 1.397494,
-    "close": 1.402,
-    "atr": 0.010672,
-    "ribbon_pct": 0.71,
-    "symbol": "CAKEUSDT",
-    "tf": "1h",
-    "tv_symbol": "BINANCE:CAKEUSDT",
-    "htf_favourable": true,
-    "trend_bars": 1,
-    "detail": "angled res x2, exp 4.4ATR, ch 0.71ATR, apex 4.2, trend 1b",
-    "score": 0.5,
-    "dss": {
-     "1d": [
-      0.388,
-      0.471
-     ],
-     "1w": [
-      0.146,
-      0.386
-     ],
-     "1M": [
-      0.257,
-      0.253
-     ]
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "up",
-     "4h": "none",
-     "12h": "none",
-     "1w": "none"
-    }
-   }
-  ],
+  "compression (15m/1h/4h)": [],
   "divergence (4h)": [
    {
-    "symbol": "RAYUSDT",
+    "symbol": "STRKUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "roofed RSI, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
-    "invalidation": 1.0914,
-    "tv_symbol": "BINANCE:RAYUSDT",
+    "invalidation": 0.03626,
+    "tv_symbol": "BINANCE:STRKUSDT",
     "htf_favourable": false,
-    "score": 0.575,
+    "score": 0.375,
     "dss": {
      "1d": [
-      0.689,
-      0.793
+      0.716,
+      0.787
      ],
      "1w": [
-      0.283,
-      0.546
-     ],
-     "1M": [
-      0.449,
-      0.19
-     ]
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "WIFUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
-    "margin_excess": 0.0,
-    "invalidation": 0.1107,
-    "tv_symbol": "BINANCE:WIFUSDT",
-    "htf_favourable": false,
-    "score": 0.575,
-    "dss": {
-     "1d": [
-      0.214,
-      0.476
-     ],
-     "1w": [
-      0.243,
-      0.503
+      0.275,
+      0.499
      ],
      "1M": null
     },
@@ -114,72 +31,50 @@
      "4h": "none",
      "12h": "none",
      "1w": "none"
-    }
-   },
-   {
-    "symbol": "APTUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 3 bars ago",
-    "bars_since": 3,
-    "margin_excess": 0.0,
-    "invalidation": 0.3302,
-    "tv_symbol": "BINANCE:APTUSDT",
-    "htf_favourable": false,
-    "score": 0.275,
-    "dss": {
-     "1d": [
-      0.897,
-      0.918
-     ],
-     "1w": [
-      0.314,
-      0.542
-     ],
-     "1M": [
-      0.019,
-      0.027
-     ]
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "KITEUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "channel %B, fired 4 bars ago",
-    "bars_since": 4,
-    "margin_excess": 0.0,
-    "invalidation": 0.0705,
-    "tv_symbol": "BINANCE:KITEUSDT",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.08,
-      0.13
-     ],
-     "1w": [
-      0.751,
-      0.76
-     ],
-     "1M": null
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": null
     }
    }
   ],
-  "bottoming (1d)": []
+  "bottoming (1d)": [
+   {
+    "state": "basing",
+    "drawdown_pct": 70.2,
+    "vol_ratio": 6.11,
+    "base_bars": 180,
+    "gap_100_atr": 2.44,
+    "gap_res_atr": 3.15,
+    "target_200_pct": 13.0,
+    "target_300_pct": 3.1,
+    "resistance": 153.24,
+    "invalidation": 132.44765929,
+    "close": 111.3,
+    "atr": 13.30450863,
+    "symbol": "QNTUSDT",
+    "tf": "1d",
+    "tv_symbol": "BINANCE:QNTUSDT",
+    "detail": "dd 70.2%, vol x6.11, res 3.15ATR, 100EMA 2.44ATR, targets +13.0%/+3.1%",
+    "score": 0.425,
+    "dss": {
+     "1d": [
+      0.181,
+      0.271
+     ],
+     "1w": [
+      0.436,
+      0.637
+     ],
+     "1M": [
+      0.436,
+      0.323
+     ]
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "none",
+     "4h": "none",
+     "12h": "none",
+     "1w": "none"
+    }
+   }
+  ]
  }
 }
