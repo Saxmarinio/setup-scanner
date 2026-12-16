@@ -1,62 +1,31 @@
 {
- "generated": "2026-12-15 05:15 UTC",
+ "generated": "2026-12-16 03:48 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
-  "divergence (4h)": [
-   {
-    "symbol": "STRKUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 5 bars ago",
-    "bars_since": 5,
-    "margin_excess": 0.0,
-    "invalidation": 0.03626,
-    "tv_symbol": "BINANCE:STRKUSDT",
-    "htf_favourable": false,
-    "score": 0.375,
-    "dss": {
-     "1d": [
-      0.716,
-      0.787
-     ],
-     "1w": [
-      0.275,
-      0.499
-     ],
-     "1M": null
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": "none"
-    }
-   }
-  ],
+  "divergence (4h)": [],
   "bottoming (1d)": [
    {
     "state": "basing",
-    "drawdown_pct": 70.2,
-    "vol_ratio": 6.11,
+    "drawdown_pct": 69.5,
+    "vol_ratio": 6.13,
     "base_bars": 180,
-    "gap_100_atr": 2.44,
-    "gap_res_atr": 3.15,
-    "target_200_pct": 13.0,
-    "target_300_pct": 3.1,
+    "gap_100_atr": 2.24,
+    "gap_res_atr": 3.01,
+    "target_200_pct": 10.3,
+    "target_300_pct": 0.8,
     "resistance": 153.24,
-    "invalidation": 132.44765929,
-    "close": 111.3,
-    "atr": 13.30450863,
+    "invalidation": 131.17530459,
+    "close": 113.95,
+    "atr": 13.0547832,
     "symbol": "QNTUSDT",
     "tf": "1d",
     "tv_symbol": "BINANCE:QNTUSDT",
-    "detail": "dd 70.2%, vol x6.11, res 3.15ATR, 100EMA 2.44ATR, targets +13.0%/+3.1%",
+    "detail": "dd 69.5%, vol x6.13, res 3.01ATR, 100EMA 2.24ATR, targets +10.3%/+0.8%",
     "score": 0.425,
     "dss": {
      "1d": [
-      0.181,
-      0.271
+      0.141,
+      0.242
      ],
      "1w": [
       0.436,
