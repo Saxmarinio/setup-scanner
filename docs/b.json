@@ -1,54 +1,7 @@
 {
- "generated": "2026-12-19 14:16 UTC",
+ "generated": "2026-12-19 19:55 UTC",
  "groups": {
-  "compression (15m/1h/4h)": [
-   {
-    "state": "forming",
-    "expansion_atr": 3.59,
-    "consol_bars": 22,
-    "consol_start": 977,
-    "coil_end": 999,
-    "bars_since_coil": 0,
-    "res_touches": 2,
-    "channel_atr": 1.44,
-    "gap_atr": 1.53,
-    "bars_to_apex": 18.4,
-    "bars_in_state": 0,
-    "res_kind": "horizontal",
-    "resistance": 2e-06,
-    "res_slope": 2.9101954102590666e-24,
-    "res_intercept": 2.069999999999998e-06,
-    "invalidation": 2e-06,
-    "close": 2e-06,
-    "atr": 0.0,
-    "ribbon_pct": 1.44,
-    "symbol": "BONKUSDT",
-    "tf": "15m",
-    "tv_symbol": "BINANCE:BONKUSDT",
-    "htf_favourable": true,
-    "trend_bars": 42,
-    "detail": "horizontal res x2, exp 3.59ATR, ch 1.44ATR, apex 18.4, trend 42b",
-    "score": 0.5,
-    "dss": {
-     "1d": [
-      0.937,
-      0.916
-     ],
-     "1w": [
-      0.359,
-      0.599
-     ],
-     "1M": null
-    },
-    "trend": {
-     "15m": "up",
-     "1h": "up",
-     "4h": "none",
-     "12h": "none",
-     "1w": "none"
-    }
-   }
-  ],
+  "compression (15m/1h/4h)": [],
   "divergence (4h)": [],
   "bottoming (1d)": []
  }
