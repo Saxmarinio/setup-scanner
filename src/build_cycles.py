@@ -16,6 +16,14 @@ import cycles
 
 OUT = "docs"
 
+# build-boards runs every 4h, but longhist.load defaults to refetching only
+# once a day - so five runs in six served yesterday's close and the page sat up
+# to 24h behind spot. Refresh on every scheduled run instead. This is only safe
+# because the per-symbol guard below degrades a rate-limited feed to a skipped
+# line rather than a dead build; before that guard, fetching more often would
+# have meant failing more often.
+REFRESH_DAYS = 0.17        # ~4h, matching the build-boards cron
+
 PAGE = r"""<!doctype html><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>Cycle Composites</title>
@@ -987,7 +995,7 @@ def main(keys):
         # build_events, build_home and the commit step). Skip the symbol and
         # carry on, the same treatment the Fed block below already gets.
         try:
-            df = longhist.load(k)
+            df = longhist.load(k, refresh_days=REFRESH_DAYS)
         except Exception as e:
             bad.append(k)
             print("  %-7s FEED ERROR - skipped: %s" % (k, str(e)[:90]))

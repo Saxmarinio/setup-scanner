@@ -35,6 +35,11 @@ sys.path.insert(0, HERE)
 from fetch import longhist, fed, fomc
 
 OUT = "docs"
+
+# Match build_cycles: refresh every scheduled run, not once a day. Within one
+# build-boards run the cycles step has already refilled the cache, so this
+# costs no extra fetches - it only stops a 24h-old file being served.
+REFRESH_DAYS = 0.17
 EPOCH = pd.Timestamp("1970-01-01")
 
 
@@ -291,7 +296,7 @@ def resolve_sets():
 
 # ------------------------------------------------------------------ asset files
 def write_asset(key):
-    df = longhist.load(key)
+    df = longhist.load(key, refresh_days=REFRESH_DAYS)
     if df is None or df.empty:
         print("  %-7s NO DATA" % key)
         return None
@@ -809,14 +814,43 @@ draw();
 def main():
     os.makedirs(os.path.join(OUT, "events"), exist_ok=True)
     sets = resolve_sets()
-    assets = [a for a in (write_asset(k) for k in longhist.SYMBOLS) if a]
-    steps, last = fed.steps()
-    with open(os.path.join(OUT, "events", "fed.json"), "w", encoding="utf-8") as f:
-        json.dump({"steps": steps, "cycles": fed.cycles(), "last": last}, f, separators=(",", ":"))
+    # One dead feed must not cost the whole page - the same treatment
+    # build_cycles.main() got on 2026-12-14. write_asset() already handles an
+    # EMPTY frame, but an HTTP error (CoinMetrics' raise_for_status, or
+    # Yahoo/FRED refusing a CI runner's IP) raised straight out of this
+    # comprehension and killed the build, taking build_home and the commit
+    # step with it - which is why build-boards stayed red after the cycles fix.
+    assets, bad = [], []
+    for k in longhist.SYMBOLS:
+        try:
+            a = write_asset(k)
+        except Exception as e:
+            bad.append(k)
+            print("  %-7s FEED ERROR - skipped: %s" % (k, str(e)[:90]))
+            continue
+        if a:
+            assets.append(a)
+    # The page renders without the Fed overlay, so this is never fatal either.
+    # On failure the previous docs/events/fed.json is left in place.
+    try:
+        steps, last = fed.steps()
+        with open(os.path.join(OUT, "events", "fed.json"), "w", encoding="utf-8") as f:
+            json.dump({"steps": steps, "cycles": fed.cycles(), "last": last},
+                      f, separators=(",", ":"))
+    except Exception as e:
+        print("  FED     skipped: %s" % str(e)[:80])
+    # Degrade on partial failure, but still go red if EVERY feed is down -
+    # publishing an assetless page would hide a real outage. Leave the existing
+    # events.html alone in that case rather than blanking it.
+    if not assets:
+        print("no assets built - leaving the existing page in place")
+        sys.exit(1)
     html = PAGE.replace("__SETS__", json.dumps(sets)).replace("__ASSETS__", json.dumps(assets))
     with open(os.path.join(OUT, "events.html"), "w", encoding="utf-8") as f:
         f.write(html)
     print("wrote docs/events.html  (%d sets, %d assets)" % (len(sets), len(assets)))
+    if bad:
+        print("skipped %d of %d: %s" % (len(bad), len(longhist.SYMBOLS), ", ".join(bad)))
 
 
 if __name__ == "__main__":

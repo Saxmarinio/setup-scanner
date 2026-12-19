@@ -20,15 +20,56 @@ CACHE = os.path.join("data", "longhist")
 MIN_CYCLE_BP = 75
 
 
+# FRED rate-limits by IP, and the build pulls 9 series. Fired back-to-back it
+# answers the first couple and then stalls or 403s the rest - measured directly
+# on 2026-12-19, and the reason build-boards had been red: the 403 propagated
+# out of an unguarded loop. Three things stop that: space the requests out,
+# retry with backoff, and if FRED still will not answer, serve the stale cache
+# instead of raising. A day-old yield curve beats no dashboard.
+_MIN_GAP = 3.0          # seconds between FRED requests
+_LAST = [0.0]           # when we last hit it
+_DEAD = [0]             # consecutive hard failures; trips the breaker at 2
+
+
+def _fred_get(sid, tries=3):
+    """One FRED series, throttled and retried. Raises if it never answers."""
+    if _DEAD[0] >= 2:   # FRED is plainly down - do not burn 9x the retries
+        raise requests.HTTPError("FRED unavailable (breaker open)")
+    err = None
+    for n in range(tries):
+        gap = _MIN_GAP - (time.time() - _LAST[0])
+        if gap > 0:
+            time.sleep(gap)
+        _LAST[0] = time.time()
+        try:
+            r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv",
+                             params={"id": sid}, timeout=30,
+                             headers={"User-Agent": "setup-scanner/1.0"})
+            if r.status_code in (403, 429, 503):      # throttled, not fatal
+                raise requests.HTTPError("%d throttled" % r.status_code)
+            r.raise_for_status()
+            _DEAD[0] = 0
+            return r
+        except Exception as e:
+            err = e
+            if n < tries - 1:
+                time.sleep(4 * 3 ** n)                # 4s, then 12s
+    _DEAD[0] += 1
+    raise err
+
+
 def _fred(sid):
     p = os.path.join(CACHE, "FRED_%s.csv.gz" % sid)
     os.makedirs(CACHE, exist_ok=True)
     if os.path.exists(p) and time.time() - os.path.getmtime(p) < 20 * 3600:
         return pd.read_csv(p, parse_dates=["date"])
-    r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv",
-                     params={"id": sid}, timeout=60,
-                     headers={"User-Agent": "setup-scanner/1.0"})
-    r.raise_for_status()
+    try:
+        r = _fred_get(sid)
+    except Exception as e:
+        if os.path.exists(p):
+            print("    FRED %-9s %s - using stale cache" % (sid, str(e)[:52]))
+            return pd.read_csv(p, parse_dates=["date"])
+        raise
     df = pd.read_csv(io.BytesIO(r.content))
     df.columns = ["date", "v"]
     df["date"] = pd.to_datetime(df["date"])
