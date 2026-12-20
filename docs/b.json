@@ -1,14 +1,64 @@
 {
- "generated": "2026-12-20 05:06 UTC",
+ "generated": "2026-12-20 14:39 UTC",
  "groups": {
-  "compression (15m/1h/4h)": [],
+  "compression (15m/1h/4h)": [
+   {
+    "state": "triggered",
+    "expansion_atr": 2.6,
+    "consol_bars": 24,
+    "consol_start": 874,
+    "coil_end": 898,
+    "bars_since_coil": 1,
+    "res_touches": 2,
+    "channel_atr": 1.28,
+    "gap_atr": 0.94,
+    "bars_to_apex": 17.9,
+    "bars_in_state": 34,
+    "res_kind": "horizontal",
+    "resistance": 1.3004,
+    "res_slope": 2.3076923076914775e-05,
+    "res_intercept": 1.27967692307693,
+    "invalidation": 1.282589,
+    "close": 1.3168,
+    "atr": 0.012165,
+    "ribbon_pct": 1.28,
+    "symbol": "RAYUSDT",
+    "tf": "1h",
+    "tv_symbol": "BINANCE:RAYUSDT",
+    "htf_favourable": true,
+    "trend_bars": 56,
+    "detail": "horizontal res x2, exp 2.6ATR, ch 1.28ATR, apex 17.9, trend 56b, broke 1b after coil",
+    "score": 0.5,
+    "dss": {
+     "1d": [
+      0.628,
+      0.561
+     ],
+     "1w": [
+      0.283,
+      0.546
+     ],
+     "1M": [
+      0.449,
+      0.19
+     ]
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "up",
+     "4h": "none",
+     "12h": "none",
+     "1w": "none"
+    }
+   }
+  ],
   "divergence (4h)": [
    {
     "symbol": "BCHUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 2 bars ago",
-    "bars_since": 2,
+    "detail": "roofed RSI, fired 4 bars ago",
+    "bars_since": 4,
     "margin_excess": 0.0,
     "invalidation": 171.6,
     "tv_symbol": "BINANCE:BCHUSDT",
