@@ -1,46 +1,46 @@
 {
- "generated": "2026-12-20 14:39 UTC",
+ "generated": "2026-12-20 20:10 UTC",
  "groups": {
   "compression (15m/1h/4h)": [
    {
-    "state": "triggered",
-    "expansion_atr": 2.6,
-    "consol_bars": 24,
-    "consol_start": 874,
-    "coil_end": 898,
-    "bars_since_coil": 1,
+    "state": "forming",
+    "expansion_atr": 4.14,
+    "consol_bars": 33,
+    "consol_start": 866,
+    "coil_end": 899,
+    "bars_since_coil": 0,
     "res_touches": 2,
-    "channel_atr": 1.28,
-    "gap_atr": 0.94,
-    "bars_to_apex": 17.9,
-    "bars_in_state": 34,
-    "res_kind": "horizontal",
-    "resistance": 1.3004,
-    "res_slope": 2.3076923076914775e-05,
-    "res_intercept": 1.27967692307693,
-    "invalidation": 1.282589,
-    "close": 1.3168,
-    "atr": 0.012165,
-    "ribbon_pct": 1.28,
-    "symbol": "RAYUSDT",
+    "channel_atr": 1.43,
+    "gap_atr": 1.6,
+    "bars_to_apex": 12.7,
+    "bars_in_state": 0,
+    "res_kind": "angled",
+    "resistance": 0.027602,
+    "res_slope": -1.149999999999958e-05,
+    "res_intercept": 0.037940499999999634,
+    "invalidation": 0.026998,
+    "close": 0.0271,
+    "atr": 0.000313,
+    "ribbon_pct": 1.43,
+    "symbol": "KAVAUSDT",
     "tf": "1h",
-    "tv_symbol": "BINANCE:RAYUSDT",
+    "tv_symbol": "BINANCE:KAVAUSDT",
     "htf_favourable": true,
-    "trend_bars": 56,
-    "detail": "horizontal res x2, exp 2.6ATR, ch 1.28ATR, apex 17.9, trend 56b, broke 1b after coil",
+    "trend_bars": 34,
+    "detail": "angled res x2, exp 4.14ATR, ch 1.43ATR, apex 12.7, trend 34b",
     "score": 0.5,
     "dss": {
      "1d": [
-      0.628,
-      0.561
+      0.571,
+      0.408
      ],
      "1w": [
-      0.283,
-      0.546
+      0.376,
+      0.631
      ],
      "1M": [
-      0.449,
-      0.19
+      0.115,
+      0.155
      ]
     },
     "trend": {
@@ -54,28 +54,28 @@
   ],
   "divergence (4h)": [
    {
-    "symbol": "BCHUSDT",
+    "symbol": "PROMUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
+    "detail": "roofed RSI, fired 0 bars ago",
+    "bars_since": 0,
     "margin_excess": 0.0,
-    "invalidation": 171.6,
-    "tv_symbol": "BINANCE:BCHUSDT",
+    "invalidation": 3.534,
+    "tv_symbol": "BINANCE:PROMUSDT",
     "htf_favourable": false,
     "score": 0.375,
     "dss": {
      "1d": [
-      0.602,
-      0.413
+      0.594,
+      0.724
      ],
      "1w": [
-      0.309,
-      0.586
+      0.287,
+      0.571
      ],
      "1M": [
-      0.154,
-      0.363
+      0.277,
+      0.293
      ]
     },
     "trend": {
