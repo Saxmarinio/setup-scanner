@@ -1,64 +1,14 @@
 {
- "generated": "2026-12-20 23:38 UTC",
+ "generated": "2026-12-21 05:45 UTC",
  "groups": {
-  "compression (15m/1h/4h)": [
-   {
-    "state": "forming",
-    "expansion_atr": 4.14,
-    "consol_bars": 36,
-    "consol_start": 863,
-    "coil_end": 899,
-    "bars_since_coil": 0,
-    "res_touches": 2,
-    "channel_atr": 1.37,
-    "gap_atr": 1.84,
-    "bars_to_apex": 13.2,
-    "bars_in_state": 0,
-    "res_kind": "angled",
-    "resistance": 0.027567,
-    "res_slope": -1.150000000000007e-05,
-    "res_intercept": 0.03790600000000006,
-    "invalidation": 0.027011,
-    "close": 0.02702,
-    "atr": 0.000298,
-    "ribbon_pct": 1.37,
-    "symbol": "KAVAUSDT",
-    "tf": "1h",
-    "tv_symbol": "BINANCE:KAVAUSDT",
-    "htf_favourable": true,
-    "trend_bars": 37,
-    "detail": "angled res x2, exp 4.14ATR, ch 1.37ATR, apex 13.2, trend 37b",
-    "score": 0.5,
-    "dss": {
-     "1d": [
-      0.571,
-      0.408
-     ],
-     "1w": [
-      0.376,
-      0.631
-     ],
-     "1M": [
-      0.115,
-      0.155
-     ]
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "up",
-     "4h": "none",
-     "12h": "none",
-     "1w": "none"
-    }
-   }
-  ],
+  "compression (15m/1h/4h)": [],
   "divergence (4h)": [
    {
     "symbol": "PROMUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "roofed RSI, fired 2 bars ago",
+    "bars_since": 2,
     "margin_excess": 0.0,
     "invalidation": 3.534,
     "tv_symbol": "BINANCE:PROMUSDT",
@@ -66,12 +16,12 @@
     "score": 0.375,
     "dss": {
      "1d": [
-      0.594,
-      0.724
+      0.462,
+      0.666
      ],
      "1w": [
-      0.287,
-      0.571
+      0.224,
+      0.493
      ],
      "1M": [
       0.277,
