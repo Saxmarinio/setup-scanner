@@ -1,27 +1,117 @@
 {
- "generated": "2026-12-19 00:56 UTC",
+ "generated": "2026-12-22 02:55 UTC",
  "groups": {
   "compression (1d)": [],
   "divergence (1d)": [
    {
-    "symbol": "ALAB",
+    "symbol": "CRWV",
     "tf": "1d",
     "state": "divergence",
     "detail": "channel %B, fired 0 bars ago",
     "bars_since": 0,
     "margin_excess": 0.0,
-    "invalidation": 174.360001,
-    "tv_symbol": "ALAB",
+    "invalidation": 39.52,
+    "tv_symbol": "CRWV",
     "htf_favourable": false,
     "score": 0.575,
     "dss": {
      "1d": [
-      0.503,
-      0.464
+      0.605,
+      0.539
      ],
      "1w": [
-      0.05,
-      0.067
+      0.139,
+      0.192
+     ],
+     "1M": null
+    },
+    "trend": {
+     "1h": "none",
+     "1d": "none",
+     "1w": "none"
+    }
+   },
+   {
+    "symbol": "HPE",
+    "tf": "1d",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 0 bars ago",
+    "bars_since": 0,
+    "margin_excess": 0.0,
+    "invalidation": 41.080002,
+    "tv_symbol": "HPE",
+    "htf_favourable": false,
+    "score": 0.575,
+    "dss": {
+     "1d": [
+      0.797,
+      0.79
+     ],
+     "1w": [
+      0.08,
+      0.195
+     ],
+     "1M": [
+      0.42,
+      0.659
+     ]
+    },
+    "trend": {
+     "1h": "up",
+     "1d": "none",
+     "1w": "none"
+    }
+   },
+   {
+    "symbol": "KSTR",
+    "tf": "1d",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 0 bars ago",
+    "bars_since": 0,
+    "margin_excess": 0.0,
+    "invalidation": 18.66,
+    "tv_symbol": "KSTR",
+    "htf_favourable": false,
+    "score": 0.575,
+    "dss": {
+     "1d": [
+      0.304,
+      0.584
+     ],
+     "1w": [
+      0.666,
+      0.365
+     ],
+     "1M": [
+      0.355,
+      0.665
+     ]
+    },
+    "trend": {
+     "1h": "none",
+     "1d": "none",
+     "1w": "none"
+    }
+   },
+   {
+    "symbol": "ALAB",
+    "tf": "1d",
+    "state": "divergence",
+    "detail": "channel %B, fired 1 bars ago",
+    "bars_since": 1,
+    "margin_excess": 0.0,
+    "invalidation": 174.360001,
+    "tv_symbol": "ALAB",
+    "htf_favourable": false,
+    "score": 0.495,
+    "dss": {
+     "1d": [
+      0.613,
+      0.497
+     ],
+     "1w": [
+      0.079,
+      0.07
      ],
      "1M": null
     },
@@ -35,21 +125,21 @@
     "symbol": "AXTI",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "roofed RSI, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
     "invalidation": 31.309999,
     "tv_symbol": "AXTI",
     "htf_favourable": false,
-    "score": 0.575,
+    "score": 0.495,
     "dss": {
      "1d": [
-      0.578,
-      0.649
+      0.671,
+      0.654
      ],
      "1w": [
-      0.1,
-      0.223
+      0.094,
+      0.194
      ],
      "1M": [
       0.36,
@@ -57,7 +147,7 @@
      ]
     },
     "trend": {
-     "1h": "none",
+     "1h": "up",
      "1d": "none",
      "1w": "none"
     }
@@ -66,21 +156,21 @@
     "symbol": "BE",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "roofed RSI, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
     "invalidation": 170.910004,
     "tv_symbol": "BE",
     "htf_favourable": false,
-    "score": 0.575,
+    "score": 0.495,
     "dss": {
      "1d": [
-      0.465,
-      0.609
+      0.456,
+      0.575
      ],
      "1w": [
-      0.175,
-      0.262
+      0.192,
+      0.246
      ],
      "1M": [
       0.265,
@@ -94,57 +184,29 @@
     }
    },
    {
-    "symbol": "DELL",
+    "symbol": "NOK",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "roofed RSI, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
-    "invalidation": 295.01001,
-    "tv_symbol": "DELL",
+    "invalidation": 7.4,
+    "tv_symbol": "NOK",
     "htf_favourable": false,
-    "score": 0.575,
+    "score": 0.495,
     "dss": {
      "1d": [
-      0.479,
-      0.673
+      0.666,
+      0.672
      ],
      "1w": [
-      0.068,
-      0.19
+      0.189,
+      0.182
      ],
      "1M": [
-      0.692,
-      0.826
+      0.172,
+      0.327
      ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "NBIS",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
-    "margin_excess": 0.0,
-    "invalidation": 82.779999,
-    "tv_symbol": "NBIS",
-    "htf_favourable": false,
-    "score": 0.575,
-    "dss": {
-     "1d": [
-      0.648,
-      0.682
-     ],
-     "1w": [
-      0.042,
-      0.107
-     ],
-     "1M": null
     },
     "trend": {
      "1h": "up",
@@ -153,90 +215,28 @@
     }
    },
    {
-    "symbol": "NOK",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
-    "margin_excess": 0.0,
-    "invalidation": 7.4,
-    "tv_symbol": "NOK",
-    "htf_favourable": false,
-    "score": 0.575,
-    "dss": {
-     "1d": [
-      0.571,
-      0.674
-     ],
-     "1w": [
-      0.136,
-      0.181
-     ],
-     "1M": [
-      0.172,
-      0.327
-     ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
     "symbol": "STX",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "roofed RSI, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
     "invalidation": 494.0,
     "tv_symbol": "STX",
     "htf_favourable": false,
-    "score": 0.575,
+    "score": 0.495,
     "dss": {
      "1d": [
-      0.598,
-      0.652
+      0.687,
+      0.66
      ],
      "1w": [
-      0.075,
-      0.051
+      0.125,
+      0.067
      ],
      "1M": [
       0.254,
       0.531
-     ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "FLNC",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "channel %B, fired 3 bars ago",
-    "bars_since": 3,
-    "margin_excess": 0.0,
-    "invalidation": 4.81,
-    "tv_symbol": "FLNC",
-    "htf_favourable": false,
-    "score": 0.335,
-    "dss": {
-     "1d": [
-      0.839,
-      0.833
-     ],
-     "1w": [
-      0.599,
-      0.295
-     ],
-     "1M": [
-      0.265,
-      0.47
      ]
     },
     "trend": {
