@@ -1,8 +1,42 @@
 {
- "generated": "2026-12-22 11:41 UTC",
+ "generated": "2026-12-22 19:24 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
-  "divergence (4h)": [],
+  "divergence (4h)": [
+   {
+    "symbol": "PROMUSDT",
+    "tf": "4h",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 0 bars ago",
+    "bars_since": 0,
+    "margin_excess": 0.0,
+    "invalidation": 3.514,
+    "tv_symbol": "BINANCE:PROMUSDT",
+    "htf_favourable": false,
+    "score": 0.375,
+    "dss": {
+     "1d": [
+      0.359,
+      0.598
+     ],
+     "1w": [
+      0.224,
+      0.493
+     ],
+     "1M": [
+      0.277,
+      0.293
+     ]
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "none",
+     "4h": "none",
+     "12h": "none",
+     "1w": "none"
+    }
+   }
+  ],
   "bottoming (1d)": []
  }
 }
