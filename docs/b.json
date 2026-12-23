@@ -1,39 +1,99 @@
 {
- "generated": "2026-12-23 11:35 UTC",
+ "generated": "2026-12-23 19:03 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
   "divergence (4h)": [
    {
-    "symbol": "PROMUSDT",
+    "symbol": "DASHUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
+    "detail": "channel %B, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
-    "invalidation": 3.514,
-    "tv_symbol": "BINANCE:PROMUSDT",
+    "invalidation": 27.16,
+    "tv_symbol": "BINANCE:DASHUSDT",
     "htf_favourable": false,
     "score": 0.375,
     "dss": {
      "1d": [
-      0.279,
-      0.527
+      0.732,
+      0.468
      ],
      "1w": [
-      0.224,
-      0.493
+      0.205,
+      0.45
      ],
      "1M": [
-      0.277,
-      0.293
+      0.37,
+      0.394
      ]
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "up",
+     "4h": "none",
+     "12h": "none",
+     "1w": "none"
+    }
+   },
+   {
+    "symbol": "KITEUSDT",
+    "tf": "4h",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 1 bars ago",
+    "bars_since": 1,
+    "margin_excess": 0.0,
+    "invalidation": 0.0563,
+    "tv_symbol": "BINANCE:KITEUSDT",
+    "htf_favourable": false,
+    "score": 0.375,
+    "dss": {
+     "1d": [
+      0.037,
+      0.052
+     ],
+     "1w": [
+      0.584,
+      0.721
+     ],
+     "1M": null
+    },
+    "trend": {
+     "15m": "up",
+     "1h": "none",
+     "4h": "none",
+     "12h": "none",
+     "1w": null
+    }
+   },
+   {
+    "symbol": "WLFIUSDT",
+    "tf": "4h",
+    "state": "divergence",
+    "detail": "channel %B, fired 1 bars ago",
+    "bars_since": 1,
+    "margin_excess": 0.0,
+    "invalidation": 0.0058,
+    "tv_symbol": "BINANCE:WLFIUSDT",
+    "htf_favourable": false,
+    "score": 0.375,
+    "dss": {
+     "1d": [
+      0.742,
+      0.488
+     ],
+     "1w": [
+      0.149,
+      0.39
+     ],
+     "1M": null
     },
     "trend": {
      "15m": "none",
      "1h": "none",
      "4h": "none",
      "12h": "none",
-     "1w": "none"
+     "1w": null
     }
    }
   ],
