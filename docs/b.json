@@ -1,23 +1,56 @@
 {
- "generated": "2026-12-23 19:03 UTC",
+ "generated": "2026-12-24 00:28 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
   "divergence (4h)": [
    {
+    "symbol": "ICPUSDT",
+    "tf": "4h",
+    "state": "divergence",
+    "detail": "channel %B, fired 0 bars ago",
+    "bars_since": 0,
+    "margin_excess": 0.0,
+    "invalidation": 1.407,
+    "tv_symbol": "BINANCE:ICPUSDT",
+    "htf_favourable": false,
+    "score": 0.575,
+    "dss": {
+     "1d": [
+      0.852,
+      0.706
+     ],
+     "1w": [
+      0.211,
+      0.445
+     ],
+     "1M": [
+      0.617,
+      0.522
+     ]
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "none",
+     "4h": "none",
+     "12h": "none",
+     "1w": "none"
+    }
+   },
+   {
     "symbol": "DASHUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "channel %B, fired 1 bars ago",
-    "bars_since": 1,
+    "detail": "channel %B, fired 3 bars ago",
+    "bars_since": 3,
     "margin_excess": 0.0,
     "invalidation": 27.16,
     "tv_symbol": "BINANCE:DASHUSDT",
     "htf_favourable": false,
-    "score": 0.375,
+    "score": 0.175,
     "dss": {
      "1d": [
-      0.732,
-      0.468
+      0.791,
+      0.54
      ],
      "1w": [
       0.205,
@@ -40,17 +73,17 @@
     "symbol": "KITEUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 1 bars ago",
-    "bars_since": 1,
+    "detail": "roofed RSI, fired 3 bars ago",
+    "bars_since": 3,
     "margin_excess": 0.0,
     "invalidation": 0.0563,
     "tv_symbol": "BINANCE:KITEUSDT",
     "htf_favourable": false,
-    "score": 0.375,
+    "score": 0.175,
     "dss": {
      "1d": [
-      0.037,
-      0.052
+      0.031,
+      0.047
      ],
      "1w": [
       0.584,
@@ -70,17 +103,17 @@
     "symbol": "WLFIUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "channel %B, fired 1 bars ago",
-    "bars_since": 1,
+    "detail": "channel %B, fired 3 bars ago",
+    "bars_since": 3,
     "margin_excess": 0.0,
     "invalidation": 0.0058,
     "tv_symbol": "BINANCE:WLFIUSDT",
     "htf_favourable": false,
-    "score": 0.375,
+    "score": 0.175,
     "dss": {
      "1d": [
-      0.742,
-      0.488
+      0.799,
+      0.557
      ],
      "1w": [
       0.149,
