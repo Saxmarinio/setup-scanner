@@ -1,19 +1,49 @@
 {
- "generated": "2026-12-24 00:28 UTC",
+ "generated": "2026-12-24 11:33 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
   "divergence (4h)": [
    {
-    "symbol": "ICPUSDT",
+    "symbol": "ETHFIUSDT",
     "tf": "4h",
     "state": "divergence",
     "detail": "channel %B, fired 0 bars ago",
     "bars_since": 0,
     "margin_excess": 0.0,
+    "invalidation": 0.33,
+    "tv_symbol": "BINANCE:ETHFIUSDT",
+    "htf_favourable": false,
+    "score": 0.575,
+    "dss": {
+     "1d": [
+      0.831,
+      0.69
+     ],
+     "1w": [
+      0.151,
+      0.392
+     ],
+     "1M": null
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "none",
+     "4h": "none",
+     "12h": "none",
+     "1w": "none"
+    }
+   },
+   {
+    "symbol": "ICPUSDT",
+    "tf": "4h",
+    "state": "divergence",
+    "detail": "channel %B, fired 2 bars ago",
+    "bars_since": 2,
+    "margin_excess": 0.0,
     "invalidation": 1.407,
     "tv_symbol": "BINANCE:ICPUSDT",
     "htf_favourable": false,
-    "score": 0.575,
+    "score": 0.415,
     "dss": {
      "1d": [
       0.852,
@@ -40,8 +70,8 @@
     "symbol": "DASHUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "channel %B, fired 3 bars ago",
-    "bars_since": 3,
+    "detail": "channel %B, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 27.16,
     "tv_symbol": "BINANCE:DASHUSDT",
@@ -62,7 +92,7 @@
      ]
     },
     "trend": {
-     "15m": "none",
+     "15m": "up",
      "1h": "up",
      "4h": "none",
      "12h": "none",
@@ -73,8 +103,8 @@
     "symbol": "KITEUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 3 bars ago",
-    "bars_since": 3,
+    "detail": "roofed RSI, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 0.0563,
     "tv_symbol": "BINANCE:KITEUSDT",
@@ -92,7 +122,7 @@
      "1M": null
     },
     "trend": {
-     "15m": "up",
+     "15m": "none",
      "1h": "none",
      "4h": "none",
      "12h": "none",
@@ -103,8 +133,8 @@
     "symbol": "WLFIUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "channel %B, fired 3 bars ago",
-    "bars_since": 3,
+    "detail": "channel %B, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 0.0058,
     "tv_symbol": "BINANCE:WLFIUSDT",
