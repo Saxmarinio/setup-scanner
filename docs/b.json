@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24 11:33 UTC",
+ "generated": "2026-12-24 18:49 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
   "divergence (4h)": [
@@ -7,8 +7,8 @@
     "symbol": "ETHFIUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "channel %B, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "channel %B, fired 2 bars ago",
+    "bars_since": 2,
     "margin_excess": 0.0,
     "invalidation": 0.33,
     "tv_symbol": "BINANCE:ETHFIUSDT",
@@ -37,13 +37,13 @@
     "symbol": "ICPUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "channel %B, fired 2 bars ago",
-    "bars_since": 2,
+    "detail": "channel %B, fired 4 bars ago",
+    "bars_since": 4,
     "margin_excess": 0.0,
     "invalidation": 1.407,
     "tv_symbol": "BINANCE:ICPUSDT",
     "htf_favourable": false,
-    "score": 0.415,
+    "score": 0.175,
     "dss": {
      "1d": [
       0.852,
@@ -64,99 +64,6 @@
      "4h": "none",
      "12h": "none",
      "1w": "none"
-    }
-   },
-   {
-    "symbol": "DASHUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "channel %B, fired 5 bars ago",
-    "bars_since": 5,
-    "margin_excess": 0.0,
-    "invalidation": 27.16,
-    "tv_symbol": "BINANCE:DASHUSDT",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.791,
-      0.54
-     ],
-     "1w": [
-      0.205,
-      0.45
-     ],
-     "1M": [
-      0.37,
-      0.394
-     ]
-    },
-    "trend": {
-     "15m": "up",
-     "1h": "up",
-     "4h": "none",
-     "12h": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "KITEUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 5 bars ago",
-    "bars_since": 5,
-    "margin_excess": 0.0,
-    "invalidation": 0.0563,
-    "tv_symbol": "BINANCE:KITEUSDT",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.031,
-      0.047
-     ],
-     "1w": [
-      0.584,
-      0.721
-     ],
-     "1M": null
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": null
-    }
-   },
-   {
-    "symbol": "WLFIUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "channel %B, fired 5 bars ago",
-    "bars_since": 5,
-    "margin_excess": 0.0,
-    "invalidation": 0.0058,
-    "tv_symbol": "BINANCE:WLFIUSDT",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.799,
-      0.557
-     ],
-     "1w": [
-      0.149,
-      0.39
-     ],
-     "1M": null
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": null
     }
    }
   ],
