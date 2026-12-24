@@ -1,31 +1,62 @@
 {
- "generated": "2026-12-23 01:50 UTC",
+ "generated": "2026-12-24 02:00 UTC",
  "groups": {
   "compression (1d)": [],
   "divergence (1d)": [
    {
-    "symbol": "OJ=F",
+    "symbol": "PL=F",
     "tf": "1d",
     "state": "divergence",
-    "detail": "channel %B, fired 0 bars ago",
+    "detail": "roofed RSI, fired 0 bars ago",
     "bars_since": 0,
     "margin_excess": 0.0,
-    "invalidation": 112.150002,
-    "tv_symbol": "ICEUS:OJ1!",
+    "invalidation": 1258.800049,
+    "tv_symbol": "NYMEX:PL1!",
     "htf_favourable": false,
     "score": 0.575,
     "dss": {
      "1d": [
-      0.724,
-      0.629
+      0.688,
+      0.669
      ],
      "1w": [
-      0.487,
-      0.531
+      0.086,
+      0.225
      ],
      "1M": [
-      0.03,
-      0.028
+      0.211,
+      0.474
+     ]
+    },
+    "trend": {
+     "1h": "none",
+     "1d": "none",
+     "1w": "none"
+    }
+   },
+   {
+    "symbol": "OJ=F",
+    "tf": "1d",
+    "state": "divergence",
+    "detail": "channel %B, fired 1 bars ago",
+    "bars_since": 1,
+    "margin_excess": 0.0,
+    "invalidation": 112.150002,
+    "tv_symbol": "ICEUS:OJ1!",
+    "htf_favourable": false,
+    "score": 0.375,
+    "dss": {
+     "1d": [
+      0.78,
+      0.663
+     ],
+     "1w": [
+      0.452,
+      0.523
+     ],
+     "1M": [
+      0.019,
+      0.025
      ]
     },
     "trend": {
@@ -38,25 +69,25 @@
     "symbol": "HG=F",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "roofed RSI, fired 1 bars ago",
+    "bars_since": 1,
     "margin_excess": 0.0,
     "invalidation": 5.191,
     "tv_symbol": "COMEX:HG1!",
     "htf_favourable": false,
-    "score": 0.575,
+    "score": 0.375,
     "dss": {
      "1d": [
-      0.716,
-      0.677
+      0.758,
+      0.69
      ],
      "1w": [
-      0.06,
+      0.062,
       0.195
      ],
      "1M": [
-      0.895,
-      0.818
+      0.896,
+      0.819
      ]
     },
     "trend": {
@@ -69,8 +100,8 @@
     "symbol": "ZW=F",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 1 bars ago",
-    "bars_since": 1,
+    "detail": "roofed RSI, fired 2 bars ago",
+    "bars_since": 2,
     "margin_excess": 0.0,
     "invalidation": 528.75,
     "tv_symbol": "CBOT:ZW1!",
@@ -78,16 +109,16 @@
     "score": 0.175,
     "dss": {
      "1d": [
-      0.787,
-      0.536
+      0.834,
+      0.602
      ],
      "1w": [
-      0.052,
+      0.055,
       0.164
      ],
      "1M": [
-      0.865,
-      0.803
+      0.867,
+      0.804
      ]
     },
     "trend": {
@@ -100,8 +131,8 @@
     "symbol": "ZC=F",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 1 bars ago",
-    "bars_since": 1,
+    "detail": "roofed RSI, fired 2 bars ago",
+    "bars_since": 2,
     "margin_excess": 0.0,
     "invalidation": 416.5,
     "tv_symbol": "CBOT:ZC1!",
@@ -109,20 +140,20 @@
     "score": 0.175,
     "dss": {
      "1d": [
-      0.742,
-      0.644
+      0.8,
+      0.678
      ],
      "1w": [
-      0.076,
+      0.079,
       0.207
      ],
      "1M": [
-      0.773,
-      0.794
+      0.78,
+      0.795
      ]
     },
     "trend": {
-     "1h": "none",
+     "1h": "up",
      "1d": "none",
      "1w": "none"
     }
