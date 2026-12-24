@@ -1,8 +1,8 @@
 {
  "A": {
-  "ts": "2026-12-23 05:52 UTC",
+  "ts": "2026-12-24 05:57 UTC",
   "compression": 0,
-  "divergence": 0,
+  "divergence": 1,
   "bottoming": 0
  },
  "B": {
