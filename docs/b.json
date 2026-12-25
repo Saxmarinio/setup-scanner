@@ -1,19 +1,69 @@
 {
- "generated": "2026-12-25 06:10 UTC",
+ "generated": "2026-12-25 15:47 UTC",
  "groups": {
-  "compression (15m/1h/4h)": [],
+  "compression (15m/1h/4h)": [
+   {
+    "state": "forming",
+    "expansion_atr": 3.0,
+    "consol_bars": 22,
+    "consol_start": 877,
+    "coil_end": 899,
+    "bars_since_coil": 0,
+    "res_touches": 2,
+    "channel_atr": 0.15,
+    "gap_atr": -0.0,
+    "bars_to_apex": 0.9,
+    "bars_in_state": 3,
+    "res_kind": "angled",
+    "resistance": 0.2861,
+    "res_slope": -5.714285714285969e-05,
+    "res_intercept": 0.3374714285714308,
+    "invalidation": 0.285716,
+    "close": 0.2861,
+    "atr": 0.000587,
+    "ribbon_pct": 0.15,
+    "symbol": "TRXUSDT",
+    "tf": "1h",
+    "tv_symbol": "BINANCE:TRXUSDT",
+    "htf_favourable": true,
+    "trend_bars": 39,
+    "detail": "angled res x2, exp 3.0ATR, ch 0.15ATR, apex 0.9, trend 39b",
+    "score": 0.5,
+    "dss": {
+     "1d": [
+      0.976,
+      0.914
+     ],
+     "1w": [
+      0.107,
+      0.236
+     ],
+     "1M": [
+      0.444,
+      0.476
+     ]
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "up",
+     "4h": "none",
+     "12h": "none",
+     "1w": "none"
+    }
+   }
+  ],
   "divergence (4h)": [
    {
     "symbol": "FETUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 2 bars ago",
-    "bars_since": 2,
+    "detail": "roofed RSI, fired 4 bars ago",
+    "bars_since": 4,
     "margin_excess": 0.0,
     "invalidation": 0.0768,
     "tv_symbol": "BINANCE:FETUSDT",
     "htf_favourable": false,
-    "score": 0.575,
+    "score": 0.375,
     "dss": {
      "1d": [
       0.54,
@@ -27,36 +77,6 @@
       0.212,
       0.132
      ]
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "ETHFIUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "channel %B, fired 5 bars ago",
-    "bars_since": 5,
-    "margin_excess": 0.0,
-    "invalidation": 0.33,
-    "tv_symbol": "BINANCE:ETHFIUSDT",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.865,
-      0.729
-     ],
-     "1w": [
-      0.151,
-      0.392
-     ],
-     "1M": null
     },
     "trend": {
      "15m": "none",
