@@ -1,35 +1,35 @@
 {
- "generated": "2026-12-24 01:40 UTC",
+ "generated": "2026-12-25 01:31 UTC",
  "groups": {
   "compression (1d)": [],
   "divergence (1d)": [
    {
-    "symbol": "QQQ",
+    "symbol": "IWM",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
+    "detail": "channel %B, fired 0 bars ago",
     "bars_since": 0,
     "margin_excess": 0.0,
-    "invalidation": 626.340027,
-    "tv_symbol": "QQQ",
+    "invalidation": 255.449997,
+    "tv_symbol": "IWM",
     "htf_favourable": false,
-    "score": 0.375,
+    "score": 0.575,
     "dss": {
      "1d": [
-      0.747,
-      0.69
+      0.302,
+      0.374
      ],
      "1w": [
-      0.097,
-      0.172
+      0.317,
+      0.166
      ],
      "1M": [
-      0.288,
-      0.548
+      0.457,
+      0.698
      ]
     },
     "trend": {
-     "1h": "up",
+     "1h": "none",
      "1d": "none",
      "1w": "none"
     }
