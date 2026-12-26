@@ -1,8 +1,86 @@
 {
- "generated": "2026-12-25 21:25 UTC",
+ "generated": "2026-12-26 05:57 UTC",
  "groups": {
-  "compression (15m/1h/4h)": [],
-  "divergence (4h)": [],
+  "compression (15m/1h/4h)": [
+   {
+    "state": "forming",
+    "expansion_atr": 5.03,
+    "consol_bars": 37,
+    "consol_start": 862,
+    "coil_end": 899,
+    "bars_since_coil": 0,
+    "res_touches": 2,
+    "channel_atr": 0.84,
+    "gap_atr": 1.07,
+    "bars_to_apex": 7.9,
+    "bars_in_state": 0,
+    "res_kind": "angled",
+    "resistance": 0.008974,
+    "res_slope": -6.4705882352940705e-06,
+    "res_intercept": 0.014790980392156814,
+    "invalidation": 0.008807,
+    "close": 0.00884,
+    "atr": 0.000125,
+    "ribbon_pct": 0.84,
+    "symbol": "PLUMEUSDT",
+    "tf": "1h",
+    "tv_symbol": "BINANCE:PLUMEUSDT",
+    "htf_favourable": true,
+    "trend_bars": 13,
+    "detail": "angled res x2, exp 5.03ATR, ch 0.84ATR, apex 7.9, trend 13b",
+    "score": 0.5,
+    "dss": {
+     "1d": [
+      0.855,
+      0.706
+     ],
+     "1w": [
+      0.157,
+      0.383
+     ],
+     "1M": null
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "up",
+     "4h": "none",
+     "12h": "none",
+     "1w": null
+    }
+   }
+  ],
+  "divergence (4h)": [
+   {
+    "symbol": "EIGENUSDT",
+    "tf": "4h",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 0 bars ago",
+    "bars_since": 0,
+    "margin_excess": 0.0,
+    "invalidation": 0.0686,
+    "tv_symbol": "BINANCE:EIGENUSDT",
+    "htf_favourable": false,
+    "score": 0.375,
+    "dss": {
+     "1d": [
+      0.801,
+      0.682
+     ],
+     "1w": [
+      0.129,
+      0.303
+     ],
+     "1M": null
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "none",
+     "4h": "none",
+     "12h": "none",
+     "1w": "none"
+    }
+   }
+  ],
   "bottoming (1d)": []
  }
 }
