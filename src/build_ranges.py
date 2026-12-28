@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Range system page: docs/ranges.html + docs/ranges/*.json
+
+  python src/build_ranges.py                     # full universe
+  python src/build_ranges.py --only BTCUSDT,SPY
+  python src/build_ranges.py --standalone x.html # one self-contained file too
+
+docs/ranges/ledger.json is the memory: once a range has been logged as
+established / confirmed / broken, that date is never rewritten. Entries carry
+live=true when they were logged as they happened, false when backfilled from
+history, so the live ones can be judged as a genuine forward record.
+"""
+import argparse, datetime as dt, json, os, sys, time
+from concurrent.futures import ThreadPoolExecutor
+import numpy as np, yaml
+
+sys.path.insert(0, os.path.dirname(__file__))
+from detectors import noodle, range_system as rs, ranges as rg
+from fetch import crypto, equity
+
+OUT, BARS = "docs/ranges", 260
+
+
+def sig(x, n=6):
+    return None if x is None or not np.isfinite(x) else float(f"{float(x):.{n}g}")
+
+
+def clean(o):
+    if isinstance(o, dict): return {str(k): clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)): return [clean(v) for v in o]
+    if isinstance(o, (bool, np.bool_)): return bool(o)
+    if isinstance(o, (int, np.integer)): return int(o)
+    if isinstance(o, (float, np.floating)): return sig(o)
+    return o
+
+
+def universe(only):
+    cfg = yaml.safe_load(open("config/tiers.yaml", encoding="utf-8"))
+    if only:
+        return [dict(s=s, kind="crypto" if s.endswith("USDT") else "equity", name="",
+                     tv=("BINANCE:" + s) if s.endswith("USDT") else s) for s in only]
+    from scan import scanner_universe
+    u = [dict(s=s, kind="crypto", tv="BINANCE:" + s, name="") for s in scanner_universe(cfg)]
+    for t in open(cfg["universe"]["equity"]["tickers_file"], encoding="utf-8"):
+        if t.strip(): u.append(dict(s=t.strip(), kind="equity", tv=t.strip(), name=""))
+    for t in open("config/commodities.txt", encoding="utf-8"):
+        p = t.split(None, 2)
+        if p and not p[0].startswith("#"):
+            u.append(dict(s=p[0], kind="equity", tv=p[1] if len(p) > 1 else p[0],
+                          name=p[2].strip() if len(p) > 2 else ""))
+    return u
+
+
+def fetch(a):
+    if a["kind"] == "crypto":
+        return tuple(crypto.klines(a["s"], tf, limit=k) for tf, k in (("1d", 1000), ("1w", 1000), ("4h", 300)))
+    d, w = equity.klines(a["s"], "1d"), equity.klines(a["s"], "1w")
+    now = dt.datetime.now(dt.timezone.utc)
+    if len(d) and now.hour < 21:                     # today's bar is still forming
+        d = d[d.datetime.dt.date < now.date()]
+    return d, w.iloc[:-1], None
+
+
+def payload(a, A):
+    d, n, R = A["d1"], len(A["d1"]), A["engine"]
+    k0 = max(0, n - BARS)
+    day = lambda i: None if i is None else d.datetime.iloc[int(i)].strftime("%Y-%m-%d")
+    nd = noodle.money_noodle(d)
+    x = d.iloc[k0:]
+    hist = [dict(id=r["id"], lo=r["lo"], hi=r["hi"], a=r["start_i"] - k0,
+                 b=(r["end_i"] if r["end_i"] is not None else n - 1) - k0, est=day(r["est_i"]),
+                 conf=day(r["conf_i"]), brk=day(r["brk_i"]), dir=r["brk_dir"], status=r["status"],
+                 sweeps=r["sweeps"], merges=r["merges"], failed=sum(b["result"] == "failed" for b in r["breaks"]), vol=r["vol_x"], first=r["first"])
+            for r in R["ranges"] if (r["end_i"] if r["end_i"] is not None else n) > k0]
+    f = R["forming"] if A["status"] == "FORMING" else None
+    out = dict(
+        s=a["s"], name=a["name"], tv=a["tv"], kind=a["kind"], price=A["price"], atr=A["atr"],
+        status=A["status"], age=A["age"], risk=A["risk"], bias=A["bias"], plans=A["plans"],
+        bounce=A["bounce"], reached=A["reached"], signals=A["signals"], macro=A["macro"] and A["macro"][:2],
+        range=next((h for h in hist[::-1] if h["brk"] is None), None) if R["active"] else None, ranges=hist,
+        brk=(lambda b: b and dict(dir=b["brk_dir"], conf=b["conf"], since=day(b["brk_i"]), retests=b["retests"],
+                                 lo=b["lo"], hi=b["hi"]))(None if R["active"] else R["broken"]),
+        forming=f and dict(q=[f["Q"]["i"] - k0, f["Q"]["p"]], p=[f["P"]["i"] - k0, f["P"]["p"]],
+                           t=f["P"]["t"], known=day(f["P"]["known"]), vol=f["P"]["vol_x"]),
+        forks={k: dict(kind=g["kind"], counts=g["counts"], x0=g["x0"] - k0, y0=g["y0"], m=g["m"],
+                       half=g["half"], pts=[[p[0] - k0, p[1]] for p in g["pts"]]) for k, g in A["forks"].items()},
+        levels=[dict(l, i=l["i"] - k0) if "i" in l else l for l in A["levels"]
+                if l["hi"] > d.low.iloc[k0:].min() * .7 and l["lo"] < d.high.iloc[k0:].max() * 1.3],
+        t=[q.strftime("%Y-%m-%d") for q in x.datetime],
+        **{c: [sig(v, 5) for v in x[k]] for c, k in zip("ohlc", ("open", "high", "low", "close"))},
+        nu=[sig(v, 5) for v in nd["upper"].iloc[k0:]], nl=[sig(v, 5) for v in nd["lower"].iloc[k0:]],
+        rsi=[sig(v, 3) for v in A["series"]["RSI"][k0:]], dss=[sig(v, 3) for v in A["series"]["DSS"][k0:]],
+        eh=[sig(v, 3) for v in A["series"]["Ehlers stoch"][k0:]])
+    return clean(out)
+
+
+def summary(p):
+    live = [q for q in p["plans"] if q["state"] in ("at", "near", "wait")]
+    q, r = (live[0] if live else None), p["range"]
+    return dict(s=p["s"], name=p["name"], kind=p["kind"], price=p["price"], status=p["status"], age=p["age"],
+                risk=bool(p["risk"]), bias=p["bias"], conf=p["brk"] and p["brk"]["conf"], asof=p["t"][-1],
+                pos=r and round((p["price"] - r["lo"]) / (r["hi"] - r["lo"]), 3),
+                next=q and {k: q[k] for k in ("name", "side", "dist", "state", "score", "turned", "with_bias", "entry", "system")})
+
+
+def remember(ledger, sym, ranges, today):
+    book = ledger.setdefault(sym, {})
+    for r in ranges:
+        e = book.setdefault(r["id"], {})
+        for k in ("est", "conf", "brk"):
+            if r[k] and k not in e:
+                late = (today - dt.date.fromisoformat(r[k])).days
+                e[k] = dict(date=r[k], lo=r["lo"], hi=r["hi"], live=late <= 4)
+                if k == "brk": e[k]["dir"] = r["dir"]
+        if "brk" in e and not r["brk"]:                # the break failed: keep that fact too
+            e.setdefault("failed_breaks", []).append(e.pop("brk"))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", default=""); ap.add_argument("--standalone", default="")
+    a = ap.parse_args()
+    cfg = yaml.safe_load(open("config/ranges.yaml", encoding="utf-8"))
+    uni, today = universe([s for s in a.only.split(",") if s]), dt.datetime.now(dt.timezone.utc).date()
+    os.makedirs(OUT, exist_ok=True)
+    lp = f"{OUT}/ledger.json"
+    ledger = json.load(open(lp, encoding="utf-8")) if os.path.exists(lp) else {}
+    rows, full, failed = [], {}, []
+
+    def job(x):
+        try:
+            d, w, h = fetch(x)
+            if d is None or len(d) < 120: return x, None, "under 120 daily bars"
+            c = dict(cfg, macro_reversal=cfg["macro_reversal" if x["kind"] == "crypto" else "macro_reversal_tradfi"])
+            b = rg.bounce_series(d, mult=cfg["bounce_atr_mult"],
+                                 fixed=cfg["bounce_btc"] if x["s"] == "BTCUSDT" else None)
+            return x, payload(x, rs.assess(x["s"], d, w, h, b, c, today)), None
+        except Exception as e:
+            return x, None, f"{type(e).__name__}: {e}"
+
+    # yfinance keeps global state and is not thread-safe, so tradfi goes one at a time
+    with ThreadPoolExecutor(8) as ex:
+        done = list(ex.map(job, [x for x in uni if x["kind"] == "crypto"]))
+    done += [job(x) for x in uni if x["kind"] != "crypto"]
+    for x, p, err in done:
+        if err: failed.append(f"{x['s']} ({err})"); continue
+        rows.append(summary(p)); full[p["s"]] = p
+        remember(ledger, p["s"], p["ranges"], today)
+        json.dump(p, open(f"{OUT}/{p['s']}.json", "w", encoding="utf-8"), separators=(",", ":"))
+    if not rows: raise SystemExit("nothing built: " + "; ".join(failed[:5]))
+    rank = {"at": 0, "near": 1, "wait": 2}
+    rows.sort(key=lambda r: (rank[r["next"]["state"]], -r["next"]["score"]) if r["next"] else (9, 0))
+    idx = dict(built=time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), rows=rows, failed=failed)
+    json.dump(ledger, open(lp, "w", encoding="utf-8"), indent=0, sort_keys=True)
+    json.dump(idx, open(f"{OUT}/index.json", "w", encoding="utf-8"), separators=(",", ":"))
+    html = open("src/ranges_page.html", encoding="utf-8").read()
+    open("docs/ranges.html", "w", encoding="utf-8").write(html)
+    if a.standalone:
+        blob = json.dumps(dict(index=idx, full=full), separators=(",", ":")).replace("</", "<\\/")
+        open(a.standalone, "w", encoding="utf-8").write(
+            html.replace("/*INLINE*/", "window.INLINE=" + blob + ";"))
+    n = lambda k: sum(1 for r in rows if r["next"] and r["next"]["state"] == k)
+    print(f"ranges: {len(rows)} assets, {n('at')} at entry, {n('near')} near, {len(failed)} skipped")
+    for f in failed[:12]: print("  skipped", f)
+
+
+if __name__ == "__main__":
+    main()

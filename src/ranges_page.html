@@ -1,0 +1,134 @@
+<!doctype html><html lang=en><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Range System</title>
+<style>
+:root{--bg:#131722;--panel:#1a1e29;--line:#2a2e39;--txt:#d1d4dc;--dim:#8b909c;--up:#26a69a;--dn:#ef5350;--blue:#4c9aff;--amb:#ffa726;--vio:#b388ff}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.45 -apple-system,Segoe UI,sans-serif;display:grid;grid-template:auto 1fr/372px 1fr;overflow:hidden}
+a{color:var(--blue);text-decoration:none}button,input{font:inherit;color:inherit}
+header{grid-column:1/-1;display:flex;gap:14px;align-items:baseline;padding:9px 14px;border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0;font-weight:600}.dim{color:var(--dim)}.up{color:var(--up)}.dn{color:var(--dn)}.amb{color:var(--amb)}
+#list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#f{padding:8px 10px;display:flex;flex-wrap:wrap;gap:5px;border-bottom:1px solid var(--line)}
+#f input{flex:1 1 90px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:4px 8px}
+.b{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:3px 8px;cursor:pointer;color:var(--dim);font-size:12px}
+.b.on{color:#fff;background:#2a3142;border-color:#46506a}.b:focus-visible,.row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+#rows{overflow:auto;flex:1}
+.row{display:grid;grid-template-columns:1fr auto;gap:1px 8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #1e222d;padding:7px 11px;cursor:pointer}
+.row:hover{background:#181c27}.row.on{background:#222839}
+.row b{font-size:13.5px}.r{text-align:right}.row small{color:var(--dim);font-size:11.5px}
+.tag{font-size:10.5px;padding:1px 6px;border-radius:3px;background:#262b38;color:#b6bcc8;margin-left:5px}
+.tag.at{background:#4a3510;color:#ffc46b}.tag.near{background:#1d3350;color:#8cc0ff}.tag.turn{background:#164038;color:#6fdccf}
+.tf{display:inline-flex;gap:2px;vertical-align:middle}.tf i{font-style:normal;font-size:10px;min-width:17px;padding:0 3px;text-align:center;border-radius:2px;line-height:15px;color:#fff}
+.tf .u{background:#1c7a70}.tf .d{background:#b03a37}.tf .n{background:#2f3442;color:#7c8290}
+#main{display:grid;grid-template:auto 1fr/1fr 318px;min-height:0;min-width:0}
+#top{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
+#top h2{font-size:17px;margin:0}#lay{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+#ch{position:relative;min-height:0;min-width:0;overflow:hidden}#ch svg{position:absolute;inset:0;display:block}
+#side{border-left:1px solid var(--line);overflow:auto;padding:10px 12px}
+#side h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin:14px 0 6px}#side h3:first-child{margin-top:0}
+.p{border:1px solid var(--line);border-left:3px solid var(--dim);background:var(--panel);border-radius:4px;padding:8px 10px;margin-bottom:8px}
+.p.l{border-left-color:var(--up)}.p.s{border-left-color:var(--dn)}.p.off{opacity:.5}
+.p .hd{display:flex;justify-content:space-between;gap:8px}.p table{width:100%;border-collapse:collapse;margin:5px 0;font-variant-numeric:tabular-nums}
+.p td{padding:1px 0}.p td+td{text-align:right}.why{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#aeb4c0}
+details summary{cursor:pointer;color:var(--dim);font-size:11.5px}
+#tip{position:absolute;pointer-events:none;background:#0e1119e8;border:1px solid var(--line);border-radius:3px;padding:5px 8px;font-size:11.5px;display:none;white-space:nowrap;font-variant-numeric:tabular-nums;z-index:3}
+text{font:10.5px -apple-system,Segoe UI,sans-serif}
+@media(max-width:1000px){body{display:block;overflow:auto}#list{border:0}#rows{max-height:34vh}#main{display:block}#ch{height:66vh}#side{border:0}#lay{margin:0}header{flex-wrap:wrap}}
+</style>
+<header><h1>Range System</h1><span class=dim id=built></span><span style="margin-left:auto"><a href="index.html">&larr; dashboard</a></span></header>
+<div id=list><div id=f></div><div id=rows></div></div>
+<div id=main><div id=top></div><div id=ch><div id=tip></div></div><div id=side></div></div>
+<script>/*INLINE*/</script>
+<script>
+const $=s=>document.querySelector(s),I=window.INLINE,E=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=v=>v==null?'–':Math.abs(v)>=1000?v.toLocaleString('en-GB',{maximumFractionDigits:0}):String(+v.toPrecision(Math.abs(v)>=100?5:4));
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('rng_'+k));localStorage.setItem('rng_'+k,JSON.stringify(v))}catch(e){return null}};
+const LAY={fib:'Fibs',lvl:'MA / VWAP / opens',fork:'Range fork',mfork:'Macro fork',fvg:'FVG',ob:'Order blocks',nd:'Noodle',old:'Past ranges'};
+let IDX,D,cur,q='',flt=store('flt')||'all',lay=Object.assign({fib:1,lvl:1,fork:1,mfork:0,fvg:1,ob:0,nd:1,old:1},store('lay')),span=store('span')||0;
+const FL={all:['All',r=>1],at:['At entry',r=>r.next&&r.next.state=='at'],near:['Near',r=>r.next&&r.next.state=='near'],turn:['Turned',r=>r.next&&r.next.turned],
+ L:['Long',r=>r.next&&r.next.side>0],S:['Short',r=>r.next&&r.next.side<0],wb:['With bias',r=>r.next&&r.next.with_bias],form:['Forming',r=>r.status=='FORMING'],brk:['Breaking',r=>r.conf!=null],tf:['TradFi',r=>r.kind!='crypto']};
+const tfs=b=>'<span class=tf>'+['Y','M','W','D','4H'].map(t=>`<i class=${b.tf[t]>0?'u':b.tf[t]<0?'d':'n'} title="${t}: last closed candle ${b.tf[t]>0?'green':b.tf[t]<0?'red':'n/a'}">${t}</i>`).join('')+'</span>';
+const nm=s=>s.replace(/USDT$/,''),ST={at:'at entry',near:'near',wait:'waiting',passed:'passed',dead:'invalid'};
+function rows(){
+ $('#f').innerHTML=`<input placeholder="Search" value="${E(q)}" aria-label="Search assets">`+Object.entries(FL).map(([k,v])=>`<button class="b ${flt==k?'on':''}" data-k=${k}>${v[0]} ${IDX.rows.filter(v[1]).length}</button>`).join('');
+ $('#f input').oninput=e=>{q=e.target.value;draw()};
+ $('#f').querySelectorAll('button').forEach(b=>b.onclick=()=>{flt=b.dataset.k;store('flt',flt);rows()});draw()}
+function draw(){
+ const L=IDX.rows.filter(FL[flt][1]).filter(r=>(r.s+' '+r.name).toLowerCase().includes(q.toLowerCase()));
+ $('#rows').innerHTML=L.map(r=>{const n=r.next;return `<button class="row ${r.s==cur?'on':''}" data-s="${E(r.s)}"><span><b>${E(r.name||nm(r.s))}</b><span class=tag>${r.status.toLowerCase()}${r.age!=null?' '+r.age+'d':''}</span>${r.conf!=null?`<span class=tag>break ${r.conf}</span>`:''}${r.risk?'<span class="tag at">time line</span>':''}</span>
+ <span class=r>${n?`<span class="tag ${n.state}">${ST[n.state]}</span>${n.turned?'<span class="tag turn">turned</span>':''}`:''}</span>
+ <small>${n?`<span class=${n.side>0?'up':'dn'}>${n.side>0?'▲ long':'▼ short'}</span> ${E(n.name)} · ${Math.abs(n.dist).toFixed(1)} ATR`:'no plan: trending'}</small>
+ <span class=r>${tfs(r.bias)} ${n?`<b title="confluence score">${n.score.toFixed(1)}</b>`:''}</span></button>`}).join('')||'<p class=dim style="padding:12px">Nothing matches this filter.</p>';
+ $('#rows').querySelectorAll('.row').forEach(b=>b.onclick=()=>open_(b.dataset.s))}
+async function open_(s){cur=s;try{history.replaceState(0,'','#'+s)}catch(e){}
+ draw();
+ try{D=I?I.full[s]:await(await fetch('ranges/'+encodeURIComponent(s)+'.json')).json()}catch(e){$('#side').textContent='Could not load '+s;return}
+ if(s!=cur)return;top_();side();chart()}
+function top_(){const r=D.range,b=D.bias;
+ $('#top').innerHTML=`<h2>${E(D.name||nm(D.s))}</h2><b>${num(D.price)}</b>${tfs(b)}<span>Bias <b class=${b.side>0?'up':b.side<0?'dn':''}>${b.word}</b> <span class=dim>${b.agree} of ${b.of} in a row agree</span></span>
+ <span>${r?`${D.status[0]+D.status.slice(1).toLowerCase()} range <b>${num(r.lo)} – ${num(r.hi)}</b> <span class=dim>(${((r.hi/r.lo-1)*100).toFixed(1)}%), day ${D.age}</span>`:D.forming?`Forming: ${D.forming.t=='L'?'bounced off':'dropped from'} <b>${num(D.forming.p[1])}</b>`:D.brk?'':'Trending, no range'}</span>
+ ${D.brk?`<span>Broke <b class=${D.brk.dir>0?'up':'dn'}>${D.brk.dir>0?'above '+num(D.brk.hi):'below '+num(D.brk.lo)}</b> on ${D.brk.since}, confidence <b>${D.brk.conf}</b>, ${D.brk.retests?'retest used':'no retest yet'}</span>`:''}${D.risk?`<span class=amb>${E(D.risk)}</span>`:''}<a target=_blank rel=noopener href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(D.tv)}&interval=D">TradingView</a>
+ <div id=lay>${[[0,'Fit'],[90,'90d'],[260,'All']].map(x=>`<button class="b ${span==x[0]?'on':''}" data-n=${x[0]}>${x[1]}</button>`).join('')}<span style="width:6px"></span>${Object.entries(LAY).map(([k,v])=>`<button class="b ${lay[k]?'on':''}" data-l=${k} aria-pressed=${!!lay[k]}>${v}</button>`).join('')}</div>`;
+ $('#lay').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.l){lay[b.dataset.l]=lay[b.dataset.l]?0:1;store('lay',lay)}else{span=+b.dataset.n;store('span',span)}top_();chart()})}
+function side(){const r=D.range,g=Object.entries(D.forks);
+ $('#side').innerHTML='<h3>Trade plans</h3>'+(D.plans.length?D.plans.map(p=>`<div class="p ${p.side>0?'l':'s'} ${p.state=='dead'||p.state=='passed'?'off':''}"><div class=hd><b>${p.side>0?'Long':'Short'} · ${E(p.name)}</b><b title="confluence score">${p.score.toFixed(1)}</b></div>
+ <span class="tag ${p.state}" style="margin:0">${ST[p.state]}</span>${p.turned?'<span class="tag turn">turned</span>':p.state=='at'?'<span class=tag>wait for the turn</span>':''}${p.system=='break'?'<span class=tag>break confidence '+D.brk.conf+'</span>':''}
+ <table><tr><td>Entry<td>${num(p.entry)}<td class=dim>${((p.entry/D.price-1)*100).toFixed(1)}%<tr><td>Stop<td>${num(p.sl)}<td class=dim>${((p.sl/p.entry-1)*100).toFixed(1)}%${p.tps.map(t=>`<tr><td>${E(t.label)}<td>${num(t.p)}<td class=${t.rr<1?'amb':'up'}>${t.rr.toFixed(1)}R`).join('')}</table>
+ <details ${p.state=='at'||p.state=='near'?'open':''}><summary>Confluence</summary>${p.why.map(w=>`<div class=why><span>${E(w[0])}</span><span class=${w[1]<0?'dn':''}>${w[1]>0?'+':''}${w[1]}</span></div>`).join('')}</details></div>`).join(''):'<p class=dim>No range and none forming. Nothing to do until price turns '+(D.bounce*100).toFixed(1)+'% off a swing wick.</p>')
+ +(r?`<h3>This range</h3><div class=why><span>First extreme</span><span>${r.id}</span></div><div class=why><span>Established</span><span>${r.est}</span></div><div class=why><span>Confirmed</span><span>${r.conf||'not yet'}</span></div><div class=why><span>Reversal volume</span><span>${r.vol?r.vol.toFixed(1)+'x normal':'–'}</span></div><div class=why><span>Wicks beyond the edge</span><span>${r.sweeps}</span></div><div class=why><span>Failed breaks</span><span>${r.failed}</span></div>`:'')
+ +(g.length?'<h3>Pitchforks</h3>'+g.map(([k,f])=>`<div class=why><span>${k} fork: ${f.kind}</span><span>median ${num(yF(f,0,D.t.length-1))}</span></div><div class=why><span class=dim>reactions: ${Object.entries(f.counts).map(c=>c[0]+' '+c[1]).join(', ')}</span></div>`).join(''):'')
+ +`<h3>Earlier ranges</h3>`+(D.ranges.filter(x=>x.brk).reverse().map(x=>`<div class=why><span>${x.id} to ${x.brk}</span><span>${num(x.lo)}–${num(x.hi)} <span class=${x.dir>0?'up':'dn'}>${x.dir>0?'▲':'▼'}</span></span></div>`).join('')||'<span class=dim>none in view</span>')}
+const yF=(f,k,x)=>f.y0+f.m*(x-f.x0)+k*f.half;
+function chart(){
+ const el=$('#ch'),W=el.clientWidth,Hh=el.clientHeight,n=D.t.length,GR=W<600?92:138,r=D.range,fo=D.forming;
+ let i0=span?n-span:Math.min(n-60,(r?r.a:fo?fo.q[0]:n-120)-30);i0=Math.max(0,i0);
+ const pad=Math.max(5,Math.round((n-i0)*.07)),i1=n+pad,X=i=>(i-i0+.5)/(i1-i0)*(W-GR),bw=Math.max(1,(W-GR)/(i1-i0)*.64);
+ const P1=Hh*.70,R0=P1+8,R1=R0+Hh*.105,S0=R1+8,S1=Hh-20;
+ let lo=1/0,hi=-1/0;for(let i=i0;i<n;i++){lo=Math.min(lo,D.l[i]);hi=Math.max(hi,D.h[i])}
+ D.plans.filter(p=>p.state!='dead').forEach(p=>{lo=Math.min(lo,p.sl);hi=Math.max(hi,p.sl)});
+ const m=(hi-lo)*.03;lo-=m;hi+=m;const Y=v=>P1-(v-lo)/(hi-lo)*(P1-6)+0,In=v=>v>lo&&v<hi,s=[],lab=[];
+ const line=(x1,y1,x2,y2,c,w=1,d='',o=1)=>s.push(`<line x1=${x1.toFixed(1)} y1=${y1.toFixed(1)} x2=${x2.toFixed(1)} y2=${y2.toFixed(1)} stroke="${c}" stroke-width=${w} opacity=${o} ${d?`stroke-dasharray="${d}"`:''} />`);
+ const rect=(x1,v1,x2,v2,c,o,st='')=>{const a=Y(Math.min(hi,Math.max(v1,v2))),b=Y(Math.max(lo,Math.min(v1,v2)));if(b>a&&x2>x1)s.push(`<rect x=${x1.toFixed(1)} y=${a.toFixed(1)} width=${(x2-x1).toFixed(1)} height=${(b-a).toFixed(1)} fill="${c}" fill-opacity=${o} ${st} />`)};
+ const hl=(v,x1,c,t,pr=1,w=1,d='')=>{if(In(v)){line(x1,Y(v),W-GR,Y(v),c,w,d,.9);lab.push({v,t,c,pr})}};
+ s.push(`<defs><clipPath id=cp><rect x=0 y=0 width=${W-GR} height=${P1} /></clipPath></defs>`);
+ const stp=(hi-lo)/6,mg=10**Math.floor(Math.log10(stp)),st=[1,2,5,10].map(k=>k*mg).find(k=>k>=stp);
+ for(let v=Math.ceil(lo/st)*st;v<hi;v+=st){line(0,Y(v),W-GR,Y(v),'#20242f');s.push(`<text x=4 y=${Y(v)-3} fill="#6d7380">${num(v)}</text>`)}
+ const te=Math.max(1,Math.ceil((n-i0)/((W-GR)/78)));for(let i=n-1;i>=i0;i-=te){line(X(i),0,X(i),S1,'#1b1f2a');if(X(i)>30)s.push(`<text x=${X(i)} y=${Hh-5} fill="#8b909c" text-anchor=middle>${new Date(D.t[i]).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}</text>`)}
+ s.push('<g clip-path="url(#cp)">');
+ if(lay.old)D.ranges.filter(x=>x.brk&&x.b>=i0).forEach(x=>{rect(X(Math.max(i0-1,x.a)),x.lo,X(x.b),x.hi,'#8b909c',.07,'stroke="#8b909c" stroke-opacity=.45 stroke-dasharray="3 3"')});
+ if(lay.fvg)D.levels.filter(l=>l.group=='fvg').forEach(l=>rect(X(Math.max(i0-1,l.i)),l.lo,W-GR,l.hi,l.side>0?'#26a69a':'#ef5350',.09));
+ if(lay.ob)D.levels.filter(l=>l.group=='order block').forEach(l=>rect(X(Math.max(i0-1,l.i)),l.lo,W-GR,l.hi,l.side>0?'#26a69a':'#ef5350',.1,`stroke="${l.side>0?'#26a69a':'#ef5350'}" stroke-opacity=.6`));
+ if(lay.nd){const a=[],b=[];for(let i=i0;i<n;i++){a.push(X(i).toFixed(1)+','+Y(D.nu[i]).toFixed(1));b.unshift(X(i).toFixed(1)+','+Y(D.nl[i]).toFixed(1))}s.push(`<polygon points="${a.concat(b).join(' ')}" fill="#b388ff" fill-opacity=.2 />`)}
+ if(r){rect(X(r.a),r.lo,W-GR,r.hi,'#4c9aff',.07,'stroke="#4c9aff" stroke-width=1.4')}
+ for(const [k,c] of [['range','#ffa726'],['macro','#d58cff']])if(lay[k=='range'?'fork':'mfork']&&D.forks[k]){const f=D.forks[k],x0=f.pts[1][0],xe=i1;
+  line(X(f.x0),Y(f.y0),X(xe),Y(yF(f,0,xe)),c,1.8);[1,-1].forEach(q=>line(X(x0),Y(yF(f,q,x0)),X(xe),Y(yF(f,q,xe)),c,1.2,'',.8));[.5,-.5].forEach(q=>line(X(x0),Y(yF(f,q,x0)),X(xe),Y(yF(f,q,xe)),c,1,'4 4',.6));
+  f.pts.forEach(p=>s.push(`<circle cx=${X(p[0])} cy=${Y(p[1])} r=4 fill="none" stroke="${c}" stroke-width=1.6 />`))}
+ for(let i=i0;i<n;i++){const u=D.c[i]>=D.o[i],c=u?'#26a69a':'#ef5350';line(X(i),Y(D.h[i]),X(i),Y(D.l[i]),c);const a=Y(Math.max(D.o[i],D.c[i])),b=Y(Math.min(D.o[i],D.c[i]));s.push(`<rect x=${(X(i)-bw/2).toFixed(1)} y=${a.toFixed(1)} width=${bw.toFixed(1)} height=${Math.max(1,b-a).toFixed(1)} fill="${c}" />`)}
+ if(fo)line(X(fo.q[0]),Y(fo.q[1]),X(fo.p[0]),Y(fo.p[1]),'#4c9aff',1.2,'5 4');
+ if(r&&D.s=='BTCUSDT')for(let k=30;k<=180;k+=30){const x=r.a+k;if(x<i1){line(X(x),0,X(x),P1,'#ffa726',1,'2 5',.7);s.push(`<text x=${X(x)-3} y=12 text-anchor=end fill="#ffa726">day ${k}</text>`)}}
+ if(r){hl(r.hi,X(r.a),'#4c9aff','range high',9,1.4);hl(r.lo,X(r.a),'#4c9aff','range low',9,1.4)}
+ if(lay.fib){if(r)[.31,.5,.618,.69].forEach(f=>hl(r.lo+f*(r.hi-r.lo),X(r.a),f==.5?'#d1d4dc':'#8fa3c4',''+f,8,1,f==.5?'':'6 3'));
+  else if(fo)[.31,.5,.618,.69,1].forEach(f=>hl(fo.p[1]+f*(fo.q[1]-fo.p[1]),X(fo.p[0]),'#8fa3c4','leg '+f,8,1,'6 3'));
+  D.levels.filter(l=>l.group=='macro fib').forEach(l=>hl(l.lo,0,'#7fd1ff',l.label,6,1.2,'8 3'))}
+ if(lay.lvl)D.levels.forEach(l=>{const c={ma:'#ffd54f',yvwap:'#f48fb1','weekly open':'#80cbc4','monthly open':'#80cbc4'}[l.group];if(c)hl(l.lo,l.group.includes('open')?X(n-26):0,c,l.label,5,l.group=='ma'?1.4:1,l.group.includes('open')?'2 3':'')});
+ s.push('</g>');
+ line(0,Y(D.price),W-GR,Y(D.price),'#fff',1,'1 3',.8);lab.push({v:D.price,t:'price',c:'#fff',pr:10});
+ const pane=(a,b,ser,lv,name)=>{s.push(`<rect x=0 y=${a} width=${W-GR} height=${b-a} fill="#161a25" />`);const Z=v=>b-v/100*(b-a);lv.forEach(v=>{line(0,Z(v),W-GR,Z(v),'#3a4050',1,'3 3');s.push(`<text x=${W-GR+5} y=${Z(v)+4} fill="#6d7380">${v}</text>`)});
+  ser.forEach(([d,c])=>s.push(`<polyline fill=none stroke="${c}" stroke-width=1.5 points="${d.slice(i0).map((v,j)=>v==null?'':X(j+i0).toFixed(1)+','+Z(v).toFixed(1)).join(' ')}" />`));s.push(`<text x=6 y=${a+12} fill="#aeb4c0">${name}</text>`)};
+ pane(R0,R1,[[D.rsi,'#b388ff']],[30,70],'RSI 14');pane(S0,S1,[[D.dss,'#4c9aff'],[D.eh,'#ffa726']],[20,80],'<tspan fill="#4c9aff">DSS Bressert</tspan>  <tspan fill="#ffa726">Ehlers stochastic</tspan>');
+ lab.sort((a,b)=>b.v-a.v);const G=12.5,mx=Math.floor((P1-6)/G);while(lab.length>mx)lab.splice(lab.indexOf(lab.reduce((a,b)=>b.pr<a.pr?b:a)),1);
+ let y=6;lab.forEach(l=>{l.y=Math.max(Y(l.v),y+G/2);y=l.y+G/2});let z=P1;for(let i=lab.length-1;i>=0;i--){lab[i].y=Math.min(lab[i].y,z-G/2);z=lab[i].y-G/2}
+ lab.forEach(l=>{line(W-GR,Y(l.v),W-GR+9,l.y,l.c,1,'',.7);s.push(`<text x=${W-GR+12} y=${l.y+3.6} fill="${l.pr==10?'#fff':'#d1d4dc'}" ${l.pr>8?'font-weight=600':''}><tspan>${num(l.v)}</tspan><tspan fill="#8b909c" dx=5>${E(l.t)}</tspan></text>`)});
+ s.push(`<line id=cx y1=0 y2=${S1} stroke="#aeb4c0" stroke-dasharray="2 3" visibility=hidden />`);
+ el.querySelector('svg')?.remove();el.insertAdjacentHTML('afterbegin',`<svg width=${W} height=${Hh} role=img aria-label="${E(D.s)} daily chart with range, fibs and pitchfork">${s.join('')}</svg>`);
+ const tip=$('#tip'),cx=el.querySelector('#cx');
+ el.onpointermove=e=>{const b=el.getBoundingClientRect(),px=e.clientX-b.left,i=Math.round(px/(W-GR)*(i1-i0)-.5+i0);if(i<i0||i>=n){tip.style.display='none';cx.setAttribute('visibility','hidden');return}
+  cx.setAttribute('x1',X(i));cx.setAttribute('x2',X(i));cx.setAttribute('visibility','visible');
+  tip.innerHTML=`<b>${D.t[i]}</b><br>O ${num(D.o[i])} H ${num(D.h[i])}<br>L ${num(D.l[i])} C ${num(D.c[i])}<br>RSI ${D.rsi[i]??'–'} · DSS ${D.dss[i]??'–'} · Ehlers ${D.eh[i]??'–'}`;tip.style.display='block';tip.style.left=Math.max(2,px>W/2?px-tip.offsetWidth-12:px+12)+'px';tip.style.top='22px'};
+ el.onpointerleave=()=>{tip.style.display='none';cx.setAttribute('visibility','hidden')}}
+(async()=>{try{IDX=I?I.index:await(await fetch('ranges/index.json')).json()}catch(e){$('#rows').textContent='No data yet: run build_ranges.py';return}
+ $('#built').textContent=`${IDX.rows.length} assets · built ${IDX.built} · plans use closed candles`;rows();
+ const h=decodeURIComponent(location.hash.slice(1));open_(IDX.rows.some(r=>r.s==h)?h:IDX.rows[0].s);
+ let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>D&&chart(),80)})})();
+</script></html>

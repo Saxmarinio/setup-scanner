@@ -76,10 +76,14 @@ def stock_underlyings(quote="USDT"):
             out.append(base[:-1])         # AAPLB -> AAPL
     return sorted(set(out))
 
+# One pooled session: a fresh TLS handshake per request was most of the cost.
+_S = requests.Session()
+_S.mount("https://", requests.adapters.HTTPAdapter(pool_maxsize=16))
+
 def _get(url, params=None, tries=4):
     for k in range(tries):
         try:
-            r = requests.get(url, params=params, timeout=25)
+            r = _S.get(url, params=params, timeout=25)
             if r.status_code == 200:
                 return r.json()
             if r.status_code in (418, 429, 403):       # rate limited / throttled

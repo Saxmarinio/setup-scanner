@@ -33,6 +33,11 @@ CARDS = [
               "shown to say.",
      "status": ("sentiment/status.json", "sentiment"),
      "accent": "#26c6a6"},
+    {"href": "ranges.html", "title": "Range System",
+     "blurb": "Macro direction, live ranges, fibs, pitchforks and confluence "
+              "on every asset, sorted by how close each one is to an entry.",
+     "status": ("ranges/index.json", "ranges"),
+     "accent": "#4c9aff"},
     {"href": "scans.html", "title": "Setup Scans",
      "blurb": "Noodle compression, roofed-RSI divergence and bottoming "
               "patterns across crypto, equities and commodities.",
@@ -80,6 +85,15 @@ def _status():
             idx = json.load(open(p, encoding="utf-8"))
             out["boards"] = "%d boards · built %s" % (
                 len(idx.get("boards", [])), idx.get("built", "?"))
+        except Exception:
+            pass
+    p = os.path.join(OUT, "ranges", "index.json")
+    if os.path.exists(p):
+        try:
+            ix = json.load(open(p, encoding="utf-8"))
+            k = [r["next"]["state"] for r in ix["rows"] if r.get("next")]
+            out["ranges"] = "%d at entry · %d near · built %s" % (
+                k.count("at"), k.count("near"), ix.get("built", "?"))
         except Exception:
             pass
     p = os.path.join(OUT, "sentiment", "status.json")

@@ -1,0 +1,40 @@
+# Range system. Weights are the user's ordering of importance written as
+# numbers - NOT fitted to anything. Change them here, nothing else needs touching.
+bounce_btc: 0.08            # first sign of a range: 8% off a pivot wick (BTC)
+bounce_atr_mult: 2.45       # everything else: the same move in volatility terms
+                            #   (8% = 2.45x BTC's median daily ATR, measured Dec 2026)
+engine:
+  merge_bars: 30            # a break can still fail (= same range resumes) for this long
+  merge_max_height: 1.0     # ...unless it ran more than one box away first
+  creep: 0.25               # wicks may widen the box by at most this share of it
+  max_retr: 0.80            # a bounce past this is a reversal, not a reaction
+  max_height: 5.0           # box taller than this many bounces is not a tradeable range
+macro_reversal: 0.5         # drop that defines a bear market (crypto)
+macro_reversal_tradfi: 0.2
+time_cycle: {BTCUSDT: 30}   # range length runs in multiples of this many days
+time_window: 3
+stop_atr: 0.5               # stop this far beyond the range extreme
+touch_atr: 0.25
+touch_decay: 0.8            # each repeat touch weakens the level
+zone_atr: 0.35              # how near a level must be to count as confluence
+at_atr: 0.35                # "at entry"
+near_atr: 1.5               # "close to entry"
+weights:
+  ma: 2.0                   # 200D / 50W - strong reaction zones
+  macro fib: 2.0
+  pitchfork: 1.5
+  yvwap: 1.5
+  monthly open: 1.25
+  noodle D: 1.25
+  weekly open: 0.75
+  noodle 4H: 0.75
+  fvg: 0.75
+  order block: 0.5          # no measurable hold edge over matched levels
+  magnet: 0.5
+  DSS D: 1.0
+  Ehlers stoch D: 1.0
+  RSI div D: 1.0
+  DSS 4H: 0.5
+  Ehlers stoch 4H: 0.5
+  bias: 2.0                 # +2 fully with the macro direction, -2 fully against
+  time risk: -1.5
