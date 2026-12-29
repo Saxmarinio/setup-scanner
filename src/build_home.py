@@ -35,7 +35,7 @@ CARDS = [
      "accent": "#26c6a6"},
     {"href": "ranges.html", "title": "Range System",
      "blurb": "Macro direction, live ranges, fibs, pitchforks and confluence "
-              "on every asset, sorted by how close each one is to an entry.",
+              "on BTC, ETH, HYPE, XRP and TradFi, sorted by how close each one is to an entry.",
      "status": ("ranges/index.json", "ranges"),
      "accent": "#4c9aff"},
     {"href": "scans.html", "title": "Setup Scans",

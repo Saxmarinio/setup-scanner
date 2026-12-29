@@ -1,5 +1,6 @@
 # Range system. Weights are the user's ordering of importance written as
 # numbers - NOT fitted to anything, and not yet shown to predict (backtest_scores.py). Change them here, nothing else needs touching.
+crypto: [BTCUSDT, ETHUSDT, HYPEUSDT, XRPUSDT]   # the only coins on the Range System page (user, 2026-12-29)
 bounce_btc: 0.08            # first sign of a range: 8% off a pivot wick (BTC)
 bounce_atr_mult: 2.45       # everything else: the same move in volatility terms
                             #   (8% = 2.45x BTC's median daily ATR, measured Dec 2026)

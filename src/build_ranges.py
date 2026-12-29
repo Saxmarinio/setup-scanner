@@ -16,7 +16,7 @@ import numpy as np, yaml
 
 sys.path.insert(0, os.path.dirname(__file__))
 from detectors import noodle, range_system as rs, ranges as rg
-from fetch import crypto, equity, futures
+from fetch import crypto, equity, futures, hyperliquid
 import live_ticket as lt
 
 OUT, BARS = "docs/ranges", 260
@@ -41,8 +41,7 @@ def universe(only):
     if only:
         return [dict(s=s, kind="crypto" if s.endswith("USDT") else "equity", name="",
                      tv=("BINANCE:" + s) if s.endswith("USDT") else s) for s in only]
-    from scan import scanner_universe
-    u = [dict(s=s, kind="crypto", tv="BINANCE:" + s, name="") for s in scanner_universe(cfg)]
+    u = [dict(s=s, kind="crypto", tv="BINANCE:" + s, name="") for s in yaml.safe_load(open("config/ranges.yaml", encoding="utf-8"))["crypto"]]
     for t in open(cfg["universe"]["equity"]["tickers_file"], encoding="utf-8"):
         if t.strip(): u.append(dict(s=t.strip(), kind="equity", tv=t.strip(), name=""))
     for t in open("config/commodities.txt", encoding="utf-8"):
@@ -54,6 +53,7 @@ def universe(only):
 
 
 def fetch(a):
+    if a["s"] == "HYPEUSDT": return hyperliquid.bars("HYPE", "HYPE32196-USD")
     if a["kind"] == "crypto":
         return tuple(crypto.klines(a["s"], tf, limit=k) for tf, k in (("1d", 1000), ("1w", 1000), ("4h", 300)))
     d, w = equity.klines(a["s"], "1d"), equity.klines(a["s"], "1w")
