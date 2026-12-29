@@ -1,8 +1,75 @@
 {
- "generated": "2026-12-29 02:59 UTC",
+ "generated": "2026-12-29 12:36 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
-  "divergence (4h)": [],
+  "divergence (4h)": [
+   {
+    "symbol": "AVAXUSDT",
+    "tf": "4h",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 0 bars ago",
+    "bars_since": 0,
+    "margin_excess": 0.0,
+    "invalidation": 5.507,
+    "tv_symbol": "BINANCE:AVAXUSDT",
+    "htf_favourable": false,
+    "score": 0.375,
+    "dss": {
+     "1d": [
+      0.613,
+      0.779
+     ],
+     "1w": [
+      0.174,
+      0.399
+     ],
+     "1M": [
+      0.096,
+      0.058
+     ]
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "none",
+     "4h": "none",
+     "12h": "none",
+     "1w": "none"
+    }
+   },
+   {
+    "symbol": "DOTUSDT",
+    "tf": "4h",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 0 bars ago",
+    "bars_since": 0,
+    "margin_excess": 0.0,
+    "invalidation": 0.509,
+    "tv_symbol": "BINANCE:DOTUSDT",
+    "htf_favourable": false,
+    "score": 0.375,
+    "dss": {
+     "1d": [
+      0.424,
+      0.678
+     ],
+     "1w": [
+      0.195,
+      0.432
+     ],
+     "1M": [
+      0.088,
+      0.098
+     ]
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "none",
+     "4h": "none",
+     "12h": "none",
+     "1w": "none"
+    }
+   }
+  ],
   "bottoming (1d)": []
  }
 }
