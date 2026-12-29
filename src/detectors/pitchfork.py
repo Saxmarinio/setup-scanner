@@ -3,7 +3,6 @@ from modified Schiff, and only move if price is visibly REACTING to another
 variant's median / quarter lines more (a reaction = touch, then a close back on
 the side it came from; slicing straight through does not count)."""
 import numpy as np
-from detectors.compression import fractal_pivots
 
 LINES = dict(upper=1.0, uq=0.5, median=0.0, lq=-0.5, lower=-1.0)
 
@@ -49,11 +48,19 @@ def choose(df, pts, atr_now, margin=2):
     return best
 
 
-def major(df, kind, before, width=40):
-    """Last major swing of `kind` before bar `before` -> (i, price): the extreme
-    of 40 bars either side if there is one, else 20, else 10."""
-    p = df["high" if kind == "H" else "low"].values.astype(float)
-    for w in (width, width // 2, width // 4):
-        idx = [i for i in fractal_pivots(p, w, w, "high" if kind == "H" else "low") if i < before]
-        if idx: return idx[-1], float(p[idx[-1]])
-    return None
+def last_three(pivots, n):
+    """The user's rule (2026-12-29): the third point is the most recent CONFIRMED
+    pivot, the other two are the pivots before it. Never the live candle."""
+    p = [q for q in pivots if q["i"] < n - 1]
+    return [(q["i"], q["p"]) for q in p[-3:]] if len(p) >= 3 else None
+
+
+def state(g, df, a, look=10):
+    """Where price is against the fork, and whether it has just closed out of it."""
+    n, c = len(df), df.close.values.astype(float)
+    up, dn = (lambda i: c[i] - at(g, "upper", i)), (lambda i: at(g, "lower", i) - c[i])
+    first = max(int(g["pts"][2][0]) + 1, n - look)
+    out = dict(now={k: at(g, k, n - 1) for k in LINES}, broke=0)
+    for s, f in ((1, up), (-1, dn)):
+        if f(n - 1) > 0 and any(f(i) <= 0 for i in range(first, n - 1)): out["broke"] = s
+    return out

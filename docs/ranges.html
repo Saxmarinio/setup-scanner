@@ -18,7 +18,9 @@ h1{font-size:16px;margin:0;font-weight:600}.dim{color:var(--dim)}.up{color:var(-
 .row:hover{background:#181c27}.row.on{background:#222839}
 .row b{font-size:13.5px}.r{text-align:right}.row small{color:var(--dim);font-size:11.5px}
 .tag{font-size:10.5px;padding:1px 6px;border-radius:3px;background:#262b38;color:#b6bcc8;margin-left:5px}
-.tag.at{background:#4a3510;color:#ffc46b}.tag.near{background:#1d3350;color:#8cc0ff}.tag.turn{background:#164038;color:#6fdccf}
+.tag.at{background:#4a3510;color:#ffc46b}.tag.near{background:#1d3350;color:#8cc0ff}.tag.L{background:#14532d;color:#86efac;font-weight:600}.tag.S{background:#5b1a1a;color:#ffb0ae;font-weight:600}.tag.N{background:#262b38;color:#8b909c}
+.vd{border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:9px 10px;margin-bottom:8px}.vd h4{margin:0 0 6px;font-size:16px}.bar{display:grid;grid-template-columns:44px 1fr 30px;gap:8px;align-items:center;margin:4px 0}.bar i{display:block;height:8px;border-radius:2px;background:#262b38;position:relative;overflow:hidden}.bar i b{position:absolute;inset:0 auto 0 0}.bar i:after{content:'';position:absolute;left:75%;top:0;bottom:0;width:1px;background:#fff}
+.tag.turn{background:#164038;color:#6fdccf}
 .tf{display:inline-flex;gap:2px;vertical-align:middle}.tf i{font-style:normal;font-size:10px;min-width:17px;padding:0 3px;text-align:center;border-radius:2px;line-height:15px;color:#fff}
 .tf .u{background:#1c7a70}.tf .d{background:#b03a37}.tf .n{background:#2f3442;color:#7c8290}
 #main{display:grid;grid-template:auto 1fr/1fr 318px;min-height:0;min-width:0}
@@ -44,10 +46,12 @@ text{font:10.5px -apple-system,Segoe UI,sans-serif}
 const $=s=>document.querySelector(s),I=window.INLINE,E=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=v=>v==null?'–':Math.abs(v)>=1000?v.toLocaleString('en-GB',{maximumFractionDigits:0}):String(+v.toPrecision(Math.abs(v)>=100?5:4));
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('rng_'+k));localStorage.setItem('rng_'+k,JSON.stringify(v))}catch(e){return null}};
-const LAY={fib:'Fibs',lvl:'MA / VWAP / opens',fork:'Range fork',mfork:'Macro fork',fvg:'FVG',ob:'Order blocks',nd:'Noodle',old:'Past ranges'};
-let IDX,D,cur,q='',flt=store('flt')||'all',lay=Object.assign({fib:1,lvl:1,fork:1,mfork:0,fvg:1,ob:0,nd:1,old:1},store('lay')),span=store('span')||0;
-const FL={all:['All',r=>1],at:['At entry',r=>r.next&&r.next.state=='at'],near:['Near',r=>r.next&&r.next.state=='near'],turn:['Turned',r=>r.next&&r.next.turned],
- L:['Long',r=>r.next&&r.next.side>0],S:['Short',r=>r.next&&r.next.side<0],wb:['With bias',r=>r.next&&r.next.with_bias],form:['Forming',r=>r.status=='FORMING'],brk:['Breaking',r=>r.conf!=null],tf:['TradFi',r=>r.kind!='crypto']};
+const MIN=7.5,LAY={fib:'Range fibs',mfib:'Macro fibs',cyc:'Cycle fibs',lvl:'MA / VWAP / opens',fork:'Range fork',mfork:'Macro fork',fvg:'FVG',ob:'Order blocks',nd:'Noodle',old:'Past ranges'};
+let IDX,D,cur,q='',flt=store('flt')||'all',lay=Object.assign({fib:1,mfib:1,cyc:0,lvl:1,fork:1,mfork:0,fvg:0,ob:1,nd:1,old:1},store('lay2')),span=90;
+const FL={all:['All',r=>1],go:['Trade',r=>r.side],L:['Long',r=>r.side>0],S:['Short',r=>r.side<0],no:['No trade',r=>!r.side],near:['Near a level',r=>r.next&&(r.next.state=='at'||r.next.state=='near')],
+ rng:['In a range',r=>r.age!=null],form:['Forming',r=>r.status=='FORMING'],brk:['Breaking',r=>r.conf!=null],tf:['TradFi',r=>r.kind!='crypto']};
+if(!FL[flt])flt='all';
+const FS={0.31:['#22c55e',''],0.5:['#ff4343',''],0.618:['#ffffff','6 4'],0.69:['#7d8596','2 4']};
 const tfs=b=>'<span class=tf>'+['Y','M','W','D','4H'].map(t=>`<i class=${b.tf[t]>0?'u':b.tf[t]<0?'d':'n'} title="${t}: last closed candle ${b.tf[t]>0?'green':b.tf[t]<0?'red':'n/a'}">${t}</i>`).join('')+'</span>';
 const nm=s=>s.replace(/USDT$/,''),ST={at:'at entry',near:'near',wait:'waiting',passed:'passed',dead:'invalid'};
 function rows(){
@@ -56,10 +60,10 @@ function rows(){
  $('#f').querySelectorAll('button').forEach(b=>b.onclick=()=>{flt=b.dataset.k;store('flt',flt);rows()});draw()}
 function draw(){
  const L=IDX.rows.filter(FL[flt][1]).filter(r=>(r.s+' '+r.name).toLowerCase().includes(q.toLowerCase()));
- $('#rows').innerHTML=L.map(r=>{const n=r.next;return `<button class="row ${r.s==cur?'on':''}" data-s="${E(r.s)}"><span><b>${E(r.name||nm(r.s))}</b><span class=tag>${r.status.toLowerCase()}${r.age!=null?' '+r.age+'d':''}</span>${r.conf!=null?`<span class=tag>break ${r.conf}</span>`:''}${r.risk?'<span class="tag at">time line</span>':''}</span>
- <span class=r>${n?`<span class="tag ${n.state}">${ST[n.state]}</span>${n.turned?'<span class="tag turn">turned</span>':''}`:''}</span>
- <small>${n?`<span class=${n.side>0?'up':'dn'}>${n.side>0?'▲ long':'▼ short'}</span> ${E(n.name)} · ${Math.abs(n.dist).toFixed(1)} ATR`:'no plan: trending'}</small>
- <span class=r>${tfs(r.bias)} ${n?`<b title="confluence score">${n.score.toFixed(1)}</b>`:''}</span></button>`}).join('')||'<p class=dim style="padding:12px">Nothing matches this filter.</p>';
+ $('#rows').innerHTML=L.map(r=>{const n=r.next;return `<button class="row ${r.s==cur?'on':''}" data-s="${E(r.s)}"><span><b>${E(r.name||nm(r.s))}</b><span class=tag>${r.status.toLowerCase()}${r.age!=null?` ${r.age}d${r.avg?' / avg '+r.avg:''}`:''}</span>${r.conf!=null?`<span class=tag>break ${r.conf}</span>`:''}${r.risk?'<span class="tag at">time line</span>':''}</span>
+ <span class=r><span class="tag ${r.side>0?'L':r.side<0?'S':'N'}">${r.side>0?'LONG':r.side<0?'SHORT':'no trade'}</span> <b title="score out of 10">${r.score.toFixed(1)}</b></span>
+ <small>${r.side?'':r.lean?`leans <span class=${r.lean>0?'up':'dn'}>${r.lean>0?'long':'short'}</span> · `:'no lean · '}${n?`${E(n.name)} ${n.state=='at'?'now':Math.abs(n.dist).toFixed(1)+' ATR away'}`:'no range'}</small>
+ <span class=r>${tfs(r.bias)}</span></button>`}).join('')||'<p class=dim style="padding:12px">Nothing matches this filter.</p>';
  $('#rows').querySelectorAll('.row').forEach(b=>b.onclick=()=>open_(b.dataset.s))}
 async function open_(s){cur=s;try{history.replaceState(0,'','#'+s)}catch(e){}
  draw();
@@ -67,22 +71,26 @@ async function open_(s){cur=s;try{history.replaceState(0,'','#'+s)}catch(e){}
  if(s!=cur)return;top_();side();chart()}
 function top_(){const r=D.range,b=D.bias;
  $('#top').innerHTML=`<h2>${E(D.name||nm(D.s))}</h2><b>${num(D.price)}</b>${tfs(b)}<span>Bias <b class=${b.side>0?'up':b.side<0?'dn':''}>${b.word}</b> <span class=dim>${b.agree} of ${b.of} in a row agree</span></span>
- <span>${r?`${D.status[0]+D.status.slice(1).toLowerCase()} range <b>${num(r.lo)} – ${num(r.hi)}</b> <span class=dim>(${((r.hi/r.lo-1)*100).toFixed(1)}%), day ${D.age}</span>`:D.forming?`Forming: ${D.forming.t=='L'?'bounced off':'dropped from'} <b>${num(D.forming.p[1])}</b>`:D.brk?'':'Trending, no range'}</span>
+ <span>${r?`${D.status[0]+D.status.slice(1).toLowerCase()} range <b>${num(r.lo)} – ${num(r.hi)}</b> <span class=dim>(${((r.hi/r.lo-1)*100).toFixed(1)}%)</span> <b>day ${D.age}</b> <span class=dim>${D.spans?`this asset averages ${D.spans.mean}d (${D.spans.n} past ranges, usually ${D.spans.lo}–${D.spans.hi}d)`:'no finished ranges to compare'}</span>`:D.forming?`Forming: ${D.forming.t=='L'?'bounced off':'dropped from'} <b>${num(D.forming.p[1])}</b>`:D.brk?'':'Trending, no range'}</span>
  ${D.brk?`<span>Broke <b class=${D.brk.dir>0?'up':'dn'}>${D.brk.dir>0?'above '+num(D.brk.hi):'below '+num(D.brk.lo)}</b> on ${D.brk.since}, confidence <b>${D.brk.conf}</b>, ${D.brk.retests?'retest used':'no retest yet'}</span>`:''}${D.risk?`<span class=amb>${E(D.risk)}</span>`:''}<a target=_blank rel=noopener href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(D.tv)}&interval=D">TradingView</a>
- <div id=lay>${[[0,'Fit'],[90,'90d'],[260,'All']].map(x=>`<button class="b ${span==x[0]?'on':''}" data-n=${x[0]}>${x[1]}</button>`).join('')}<span style="width:6px"></span>${Object.entries(LAY).map(([k,v])=>`<button class="b ${lay[k]?'on':''}" data-l=${k} aria-pressed=${!!lay[k]}>${v}</button>`).join('')}</div>`;
- $('#lay').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.l){lay[b.dataset.l]=lay[b.dataset.l]?0:1;store('lay',lay)}else{span=+b.dataset.n;store('span',span)}top_();chart()})}
+ <div id=lay>${[[90,'90d'],[0,'Fit range'],[999,'All']].map(x=>`<button class="b ${span==x[0]?'on':''}" data-n=${x[0]}>${x[1]}</button>`).join('')}<span style="width:6px"></span>${Object.entries(LAY).map(([k,v])=>`<button class="b ${lay[k]?'on':''}" data-l=${k} aria-pressed=${!!lay[k]}>${v}</button>`).join('')}</div>`;
+ $('#lay').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.l){lay[b.dataset.l]=lay[b.dataset.l]?0:1;store('lay2',lay)}else{span=+b.dataset.n}top_();chart()})}
 function side(){const r=D.range,g=Object.entries(D.forks);
- $('#side').innerHTML='<h3>Trade plans</h3>'+(D.plans.length?D.plans.map(p=>`<div class="p ${p.side>0?'l':'s'} ${p.state=='dead'||p.state=='passed'?'off':''}"><div class=hd><b>${p.side>0?'Long':'Short'} · ${E(p.name)}</b><b title="confluence score">${p.score.toFixed(1)}</b></div>
- <span class="tag ${p.state}" style="margin:0">${ST[p.state]}</span>${p.turned?'<span class="tag turn">turned</span>':p.state=='at'?'<span class=tag>wait for the turn</span>':''}${p.system=='break'?'<span class=tag>break confidence '+D.brk.conf+'</span>':''}
+ const v=D.verdict,bar=(t,x,c)=>`<div class=bar><span>${t}</span><i><b style="width:${x*10}%;background:${c}"></b></i><b class=r>${x.toFixed(1)}</b></div>`,
+ why=(t,w,o)=>`<details ${o?'open':''}><summary>Why ${t}</summary>${w.map(w=>`<div class=why><span>${E(w[0])}</span><span class=${w[1]<0?'dn':''}>${w[1]>0?'+':''}${w[1].toFixed(1)}</span></div>`).join('')||'<span class=dim>nothing for or against</span>'}</details>`;
+ $('#side').innerHTML=`<h3>Right now, at ${num(D.price)}</h3><div class=vd><h4 class=${v.side>0?'up':v.side<0?'dn':''}>${v.side>0?'LONG':v.side<0?'SHORT':'NO TRADE'}${v.side?'':`<span class=dim style="font-size:12px;font-weight:400"> ${v.lean?'leans '+(v.lean>0?'long':'short'):'no lean'}, needs ${MIN}</span>`}</h4>${bar('Long',v.long,'#26a69a')}${bar('Short',v.short,'#ef5350')}${why('long',v.why_long,v.lean>=0)}${why('short',v.why_short,v.lean<=0)}</div><p class=dim style="font-size:11.5px;margin:0 0 4px">Scores are unproven: on 9,780 past crypto days, 7.5+ was right 51% of the time after 10 days. Use them to find charts, not as a signal.</p><h3>If price gets there</h3>`+(D.plans.length?D.plans.map(p=>`<div class="p ${p.side>0?'l':'s'} ${p.state=='dead'||p.state=='passed'?'off':''}"><div class=hd><b>${p.side>0?'Long':'Short'} · ${E(p.name)}</b><b title="score at this level, out of 10">${p.score.toFixed(1)}</b></div>
+ <span class="tag ${p.state}" style="margin:0">${ST[p.state]}</span><span class="tag ${p.score<MIN?'N':p.side>0?'L':'S'}">${p.score<MIN?'no trade':p.state=='wait'?'trade if reached':'trade'}</span>${p.turned?'<span class="tag turn">turned</span>':p.state=='at'?'<span class=tag>wait for the turn</span>':''}${p.system=='break'?'<span class=tag>break confidence '+D.brk.conf+'</span>':''}
  <table><tr><td>Entry<td>${num(p.entry)}<td class=dim>${((p.entry/D.price-1)*100).toFixed(1)}%<tr><td>Stop<td>${num(p.sl)}<td class=dim>${((p.sl/p.entry-1)*100).toFixed(1)}%${p.tps.map(t=>`<tr><td>${E(t.label)}<td>${num(t.p)}<td class=${t.rr<1?'amb':'up'}>${t.rr.toFixed(1)}R`).join('')}</table>
- <details ${p.state=='at'||p.state=='near'?'open':''}><summary>Confluence</summary>${p.why.map(w=>`<div class=why><span>${E(w[0])}</span><span class=${w[1]<0?'dn':''}>${w[1]>0?'+':''}${w[1]}</span></div>`).join('')}</details></div>`).join(''):'<p class=dim>No range and none forming. Nothing to do until price turns '+(D.bounce*100).toFixed(1)+'% off a swing wick.</p>')
- +(r?`<h3>This range</h3><div class=why><span>First extreme</span><span>${r.id}</span></div><div class=why><span>Established</span><span>${r.est}</span></div><div class=why><span>Confirmed</span><span>${r.conf||'not yet'}</span></div><div class=why><span>Reversal volume</span><span>${r.vol?r.vol.toFixed(1)+'x normal':'–'}</span></div><div class=why><span>Wicks beyond the edge</span><span>${r.sweeps}</span></div><div class=why><span>Failed breaks</span><span>${r.failed}</span></div>`:'')
+ <details><summary>Why</summary>${p.why.map(w=>`<div class=why><span>${E(w[0])}</span><span class=${w[1]<0?'dn':''}>${w[1]>0?'+':''}${w[1]}</span></div>`).join('')}</details></div>`).join(''):'<p class=dim>No range and none forming. Nothing to do until price turns '+(D.bounce*100).toFixed(1)+'% off a swing wick.</p>')
+ +(r?`<h3>This range</h3><div class=why><span>Days in range</span><span>${D.age}</span></div>${D.spans?`<div class=why><span>Average for this asset</span><span>${D.spans.mean} (${D.spans.n} finished)</span></div><div class=why><span>Past ranges that outlasted day ${D.age}</span><span>${D.spans.longer} of ${D.spans.n}</span></div>`:''}<div class=why><span>First extreme</span><span>${r.id}</span></div><div class=why><span>Established</span><span>${r.est}</span></div><div class=why><span>Confirmed</span><span>${r.conf||'not yet'}</span></div><div class=why><span>Reversal volume</span><span>${r.vol?r.vol.toFixed(1)+'x normal':'–'}</span></div><div class=why><span>Wicks beyond the edge</span><span>${r.sweeps}</span></div><div class=why><span>Failed breaks</span><span>${r.failed}</span></div>`:'')
  +(g.length?'<h3>Pitchforks</h3>'+g.map(([k,f])=>`<div class=why><span>${k} fork: ${f.kind}</span><span>median ${num(yF(f,0,D.t.length-1))}</span></div><div class=why><span class=dim>reactions: ${Object.entries(f.counts).map(c=>c[0]+' '+c[1]).join(', ')}</span></div>`).join(''):'')
+ +(D.swing?`<h3>Macro fib</h3><div class=why><span>${D.swing.a[2]} to ${D.swing.b[2]}</span><span>${num(D.swing.a[1])} to ${num(D.swing.b[1])}</span></div>`:'')+(D.contract?`<p class=dim style="font-size:11.5px">Candles from ${E(D.contract)} and, before it was the active contract, the front month. Steps marked “roll” are one contract handing over to the next.</p>`:'')
  +`<h3>Earlier ranges</h3>`+(D.ranges.filter(x=>x.brk).reverse().map(x=>`<div class=why><span>${x.id} to ${x.brk}</span><span>${num(x.lo)}–${num(x.hi)} <span class=${x.dir>0?'up':'dn'}>${x.dir>0?'▲':'▼'}</span></span></div>`).join('')||'<span class=dim>none in view</span>')}
 const yF=(f,k,x)=>f.y0+f.m*(x-f.x0)+k*f.half;
 function chart(){
  const el=$('#ch'),W=el.clientWidth,Hh=el.clientHeight,n=D.t.length,GR=W<600?92:138,r=D.range,fo=D.forming;
- let i0=span?n-span:Math.min(n-60,(r?r.a:fo?fo.q[0]:n-120)-30);i0=Math.max(0,i0);
+ const from=new Date(+new Date(D.t[n-1])-span*864e5).toISOString().slice(0,10);
+ let i0=span?D.t.findIndex(t=>t>=from):Math.min(n-60,(r?r.a:fo?fo.q[0]:n-120)-30);i0=Math.max(0,i0);
  const pad=Math.max(5,Math.round((n-i0)*.07)),i1=n+pad,X=i=>(i-i0+.5)/(i1-i0)*(W-GR),bw=Math.max(1,(W-GR)/(i1-i0)*.64);
  const P1=Hh*.70,R0=P1+8,R1=R0+Hh*.105,S0=R1+8,S1=Hh-20;
  let lo=1/0,hi=-1/0;for(let i=i0;i<n;i++){lo=Math.min(lo,D.l[i]);hi=Math.max(hi,D.h[i])}
@@ -107,16 +115,19 @@ function chart(){
  for(let i=i0;i<n;i++){const u=D.c[i]>=D.o[i],c=u?'#26a69a':'#ef5350';line(X(i),Y(D.h[i]),X(i),Y(D.l[i]),c);const a=Y(Math.max(D.o[i],D.c[i])),b=Y(Math.min(D.o[i],D.c[i]));s.push(`<rect x=${(X(i)-bw/2).toFixed(1)} y=${a.toFixed(1)} width=${bw.toFixed(1)} height=${Math.max(1,b-a).toFixed(1)} fill="${c}" />`)}
  if(fo)line(X(fo.q[0]),Y(fo.q[1]),X(fo.p[0]),Y(fo.p[1]),'#4c9aff',1.2,'5 4');
  if(r&&D.s=='BTCUSDT')for(let k=30;k<=180;k+=30){const x=r.a+k;if(x<i1){line(X(x),0,X(x),P1,'#ffa726',1,'2 5',.7);s.push(`<text x=${X(x)-3} y=12 text-anchor=end fill="#ffa726">day ${k}</text>`)}}
+ if(r){const x0=X(Math.max(i0,r.a))+6,rt=x0>W-GR-190,x=rt?W-GR-4:x0;s.push(`<text x=${x} text-anchor=${rt?'end':'start'} y=${Math.max(14,Y(r.hi)-6)} fill="#9cc7ff" style="font-size:12px;font-weight:600;paint-order:stroke;stroke:#131722;stroke-width:4px">Day ${D.age} in range${D.spans?` · average ${D.spans.mean}`:''}</text>`)}
+ (D.rolls||[]).filter(i=>i>=i0).forEach(i=>s.push(`<text x=${X(i)} y=${P1-4} fill="#7d8596" text-anchor=middle style="font-size:9px">roll</text>`));
  if(r){hl(r.hi,X(r.a),'#4c9aff','range high',9,1.4);hl(r.lo,X(r.a),'#4c9aff','range low',9,1.4)}
- if(lay.fib){if(r)[.31,.5,.618,.69].forEach(f=>hl(r.lo+f*(r.hi-r.lo),X(r.a),f==.5?'#d1d4dc':'#8fa3c4',''+f,8,1,f==.5?'':'6 3'));
-  else if(fo)[.31,.5,.618,.69,1].forEach(f=>hl(fo.p[1]+f*(fo.q[1]-fo.p[1]),X(fo.p[0]),'#8fa3c4','leg '+f,8,1,'6 3'));
-  D.levels.filter(l=>l.group=='macro fib').forEach(l=>hl(l.lo,0,'#7fd1ff',l.label,6,1.2,'8 3'))}
- if(lay.lvl)D.levels.forEach(l=>{const c={ma:'#ffd54f',yvwap:'#f48fb1','weekly open':'#80cbc4','monthly open':'#80cbc4'}[l.group];if(c)hl(l.lo,l.group.includes('open')?X(n-26):0,c,l.label,5,l.group=='ma'?1.4:1,l.group.includes('open')?'2 3':'')});
+ const fib=(a0,b0,x,t,w,pr)=>[.31,.5,.618,.69].forEach(f=>hl(b0+f*(a0-b0),x,FS[f][0],t+f,pr,f==.69?1:w,FS[f][1]));
+ if(lay.mfib&&D.swing){const {a,b}=D.swing;line(X(a[0]),Y(a[1]),X(b[0]),Y(b[1]),'#8b909c',1.2,'2 4');fib(a[1],b[1],X(Math.max(i0-1,Math.min(a[0],b[0]))),'macro ',2.4,7);hl(a[1],X(a[0]),'#aeb4c0','macro 1',7,1);hl(b[1],X(b[0]),'#aeb4c0','macro 0',7,1)}
+ if(lay.fib){if(r)fib(r.hi,r.lo,X(Math.max(i0-1,r.a)),'',1.2,8);else if(fo&&!(lay.mfib&&D.swing&&D.swing.a[1]==fo.q[1]&&D.swing.b[1]==fo.p[1]))fib(fo.q[1],fo.p[1],X(Math.max(i0-1,fo.p[0])),'leg ',1.2,8)}
+ if(lay.cyc)D.levels.filter(l=>l.label.startsWith('cycle')).forEach(l=>hl(l.lo,0,'#7fd1ff',l.label,6,1.2,'8 3'));
+ if(lay.lvl)D.levels.forEach(l=>{const c={ma:'#ffd54f',yvwap:'#f48fb1','weekly open':'#80cbc4','monthly open':'#80cbc4','weekly open tagged':'#5b8f89','monthly open tagged':'#5b8f89'}[l.group];if(c)hl(l.lo,l.group.includes('open')?X(n-(l.group[0]=='m'?22:6)):0,c,l.label,5,l.group=='ma'?1.4:1,l.group.includes('open')?'2 3':'')});
  s.push('</g>');
  line(0,Y(D.price),W-GR,Y(D.price),'#fff',1,'1 3',.8);lab.push({v:D.price,t:'price',c:'#fff',pr:10});
  const pane=(a,b,ser,lv,name)=>{s.push(`<rect x=0 y=${a} width=${W-GR} height=${b-a} fill="#161a25" />`);const Z=v=>b-v/100*(b-a);lv.forEach(v=>{line(0,Z(v),W-GR,Z(v),'#3a4050',1,'3 3');s.push(`<text x=${W-GR+5} y=${Z(v)+4} fill="#6d7380">${v}</text>`)});
-  ser.forEach(([d,c])=>s.push(`<polyline fill=none stroke="${c}" stroke-width=1.5 points="${d.slice(i0).map((v,j)=>v==null?'':X(j+i0).toFixed(1)+','+Z(v).toFixed(1)).join(' ')}" />`));s.push(`<text x=6 y=${a+12} fill="#aeb4c0">${name}</text>`)};
- pane(R0,R1,[[D.rsi,'#b388ff']],[30,70],'RSI 14');pane(S0,S1,[[D.dss,'#4c9aff'],[D.eh,'#ffa726']],[20,80],'<tspan fill="#4c9aff">DSS Bressert</tspan>  <tspan fill="#ffa726">Ehlers stochastic</tspan>');
+  ser.forEach(([d,c])=>s.push(`<polyline fill=none stroke="${c}" stroke-width=1.5 points="${d.slice(i0).map((v,j)=>v==null?'':X(j+i0).toFixed(1)+','+Z(v).toFixed(1)).join(' ')}" />`));s.push(`<text x=6 y=${a+12} fill="#aeb4c0">${name}</text>`);const vs=ser.map(([d,c])=>({v:d[n-1],c})).filter(q=>q.v!=null).sort((p,q)=>q.v-p.v);let py=-99;vs.forEach(q=>{s.push(`<circle cx=${X(n-1)} cy=${Z(q.v)} r=2.6 fill="${q.c}" />`);const yy=Math.max(a+10,Z(q.v)+4,py+12);py=yy;s.push(`<text x=${X(n-1)+7} y=${yy} fill="${q.c}" style="font-size:12px;font-weight:700">${q.v.toFixed(1)}</text>`)})};
+ pane(R0,R1,[[D.rsi,'#b388ff']],[30,70],`RSI 14: <tspan font-weight=700 fill="#d9c8ff">${D.rsi[n-1]??'–'}</tspan>`);pane(S0,S1,[[D.dss,'#4c9aff'],[D.eh,'#ffa726']],[20,80],'<tspan fill="#4c9aff">DSS Bressert</tspan><tspan fill="#ffa726" dx=10>Ehlers stochastic</tspan>');
  lab.sort((a,b)=>b.v-a.v);const G=12.5,mx=Math.floor((P1-6)/G);while(lab.length>mx)lab.splice(lab.indexOf(lab.reduce((a,b)=>b.pr<a.pr?b:a)),1);
  let y=6;lab.forEach(l=>{l.y=Math.max(Y(l.v),y+G/2);y=l.y+G/2});let z=P1;for(let i=lab.length-1;i>=0;i--){lab[i].y=Math.min(lab[i].y,z-G/2);z=lab[i].y-G/2}
  lab.forEach(l=>{line(W-GR,Y(l.v),W-GR+9,l.y,l.c,1,'',.7);s.push(`<text x=${W-GR+12} y=${l.y+3.6} fill="${l.pr==10?'#fff':'#d1d4dc'}" ${l.pr>8?'font-weight=600':''}><tspan>${num(l.v)}</tspan><tspan fill="#8b909c" dx=5>${E(l.t)}</tspan></text>`)});
@@ -125,10 +136,10 @@ function chart(){
  const tip=$('#tip'),cx=el.querySelector('#cx');
  el.onpointermove=e=>{const b=el.getBoundingClientRect(),px=e.clientX-b.left,i=Math.round(px/(W-GR)*(i1-i0)-.5+i0);if(i<i0||i>=n){tip.style.display='none';cx.setAttribute('visibility','hidden');return}
   cx.setAttribute('x1',X(i));cx.setAttribute('x2',X(i));cx.setAttribute('visibility','visible');
-  tip.innerHTML=`<b>${D.t[i]}</b><br>O ${num(D.o[i])} H ${num(D.h[i])}<br>L ${num(D.l[i])} C ${num(D.c[i])}<br>RSI ${D.rsi[i]??'–'} · DSS ${D.dss[i]??'–'} · Ehlers ${D.eh[i]??'–'}`;tip.style.display='block';tip.style.left=Math.max(2,px>W/2?px-tip.offsetWidth-12:px+12)+'px';tip.style.top='22px'};
+  tip.innerHTML=`<b>${D.t[i]}</b><br>${(D.rolls||[]).includes(i)?'<span class=amb>contract roll</span><br>':''}O ${num(D.o[i])} H ${num(D.h[i])}<br>L ${num(D.l[i])} C ${num(D.c[i])}<br>RSI ${D.rsi[i]??'–'} · DSS ${D.dss[i]??'–'} · Ehlers ${D.eh[i]??'–'}`;tip.style.display='block';tip.style.left=Math.max(2,px>W/2?px-tip.offsetWidth-12:px+12)+'px';tip.style.top='22px'};
  el.onpointerleave=()=>{tip.style.display='none';cx.setAttribute('visibility','hidden')}}
 (async()=>{try{IDX=I?I.index:await(await fetch('ranges/index.json')).json()}catch(e){$('#rows').textContent='No data yet: run build_ranges.py';return}
- $('#built').textContent=`${IDX.rows.length} assets · built ${IDX.built} · plans use closed candles`;rows();
+ $('#built').textContent=`${IDX.rows.length} assets · built ${IDX.built} · scores use closed daily candles`;rows();
  const h=decodeURIComponent(location.hash.slice(1));open_(IDX.rows.some(r=>r.s==h)?h:IDX.rows[0].s);
  let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>D&&chart(),80)})})();
 </script></html>

@@ -1,5 +1,5 @@
 # Range system. Weights are the user's ordering of importance written as
-# numbers - NOT fitted to anything. Change them here, nothing else needs touching.
+# numbers - NOT fitted to anything, and not yet shown to predict (backtest_scores.py). Change them here, nothing else needs touching.
 bounce_btc: 0.08            # first sign of a range: 8% off a pivot wick (BTC)
 bounce_atr_mult: 2.45       # everything else: the same move in volatility terms
                             #   (8% = 2.45x BTC's median daily ATR, measured Dec 2026)
@@ -11,6 +11,8 @@ engine:
   max_height: 5.0           # box taller than this many bounces is not a tradeable range
 macro_reversal: 0.5         # drop that defines a bear market (crypto)
 macro_reversal_tradfi: 0.2
+macro_mult: 3.0             # a macro swing = this many ordinary bounces (BTC: 24%)
+macro_flip: 0.8             # the move since has undone this much of it: that is now the macro leg
 time_cycle: {BTCUSDT: 30}   # range length runs in multiples of this many days
 time_window: 3
 stop_atr: 0.5               # stop this far beyond the range extreme
@@ -19,6 +21,11 @@ touch_decay: 0.8            # each repeat touch weakens the level
 zone_atr: 0.35              # how near a level must be to count as confluence
 at_atr: 0.35                # "at entry"
 near_atr: 1.5               # "close to entry"
+trade_min: 7.5              # below this on both sides = NO TRADE (user, 2026-12-29)
+obstacle_atr: 1.0           # a level this close ahead of price is in the way
+obstacle_share: 0.5         # ...and costs this share of its weight
+obstacle_cap: 2.5           # ...up to this much in total
+against_bias: 0.5           # disagreeing with the higher timeframes is caution, not a veto
 weights:
   ma: 2.0                   # 200D / 50W - strong reaction zones
   macro fib: 2.0
@@ -29,12 +36,12 @@ weights:
   weekly open: 0.75
   noodle 4H: 0.75
   fvg: 0.75
-  order block: 0.5          # no measurable hold edge over matched levels
-  magnet: 0.5
+  order block: 1.0          # no measurable hold edge over matched levels, kept because you use them
+  fork break: 2.0           # daily close out through a pitchfork's outer line
   DSS D: 1.0
   Ehlers stoch D: 1.0
   RSI div D: 1.0
   DSS 4H: 0.5
   Ehlers stoch 4H: 0.5
-  bias: 2.0                 # +2 fully with the macro direction, -2 fully against
+  bias: 2.0                 # +2 fully with the macro direction, -1 fully against
   time risk: -1.5

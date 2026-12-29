@@ -12,6 +12,7 @@ from detectors import noodle as nd_, oscillators as osc, pitchfork as pf, ranges
 
 FIBS = (0.31, 0.5, 0.618, 0.69)
 TF = ("Y", "M", "W", "D", "4H")
+MAGNETS = ("fvg", "weekly open", "monthly open")       # price is drawn to these, they do not block it
 
 
 # ---------- 1. macro direction ----------
@@ -55,7 +56,43 @@ def macro_leg(w1, rev):
     return (float(l[lo_i]), float(h[top]), lo_i, top) if h[top] > l[lo_i] else None
 
 
-def level_book(d1, w1, h4, a, cfg, today):
+def zigzag(d, thr):
+    """Alternating swing pivots on wicks, each confirmed by a `thr` reversal."""
+    h, l = d.high.values.astype(float), d.low.values.astype(float)
+    piv, up, e, ei = [], None, None, 0
+    hi, hi_i, lo, lo_i = h[0], 0, l[0], 0
+    for i in range(1, len(h)):
+        if up is None:
+            if h[i] > hi: hi, hi_i = h[i], i
+            if l[i] < lo: lo, lo_i = l[i], i
+            if hi_i < i and l[i] <= hi * (1 - thr): piv.append(dict(t="H", i=hi_i, p=hi, known=i)); up, e, ei = False, l[i], i
+            elif lo_i < i and h[i] >= lo * (1 + thr): piv.append(dict(t="L", i=lo_i, p=lo, known=i)); up, e, ei = True, h[i], i
+        elif up:
+            if h[i] > e: e, ei = h[i], i
+            elif l[i] <= e * (1 - thr): piv.append(dict(t="H", i=ei, p=e, known=i)); up, e, ei = False, l[i], i
+        else:
+            if l[i] < e: e, ei = l[i], i
+            elif h[i] >= e * (1 + thr): piv.append(dict(t="L", i=ei, p=e, known=i)); up, e, ei = True, h[i], i
+    return piv, (None if up is None else dict(t="H" if up else "L", i=ei, p=e))
+
+
+def macro_swing(d, bounce, cfg):
+    """The last big swing, for the macro fibs and the macro fork.
+
+    "Big" = `macro_mult` ordinary bounces. If an asset has not made three of
+    those, step down until it has, so every asset gets a macro read. The fib leg
+    is the last finished swing, unless the move since has already undone
+    `macro_flip` of it, in which case the new move IS the macro leg."""
+    for k in (cfg["macro_mult"], 2.5, 2.0, 1.5, 1.0):
+        piv, run_ = zigzag(d, min(.6, k * bounce))
+        if len(piv) >= 3: break
+    if len(piv) < 2: return piv, None
+    A, B = piv[-2], piv[-1]
+    if abs(run_["p"] - B["p"]) >= cfg["macro_flip"] * abs(B["p"] - A["p"]): A, B = B, run_
+    return piv, dict(a=A, b=B, mult=k)
+
+
+def level_book(d1, w1, h4, a, cfg, today, pivots=(), swing=None):
     """Every level that can add confluence. group = counted once per plan."""
     L = []
     def add(group, label, lo, hi=None, side=0, i=None):
@@ -68,21 +105,30 @@ def level_book(d1, w1, h4, a, cfg, today):
     leg = macro_leg(w1, cfg["macro_reversal"]) if len(w1) > 20 else None
     if leg:
         for f in (0.31, 0.5, 0.618):
-            add("macro fib", f"macro {f:g}", leg[1] - f * (leg[1] - leg[0]))
+            add("macro fib", f"cycle {f:g}", leg[1] - f * (leg[1] - leg[0]), side=1)
+    if swing:
+        # a retracement has a side: pulling back from a high it is support,
+        # bouncing off a low it is resistance
+        s = 1 if swing["b"]["t"] == "H" else -1
+        for f in FIBS: add("macro fib", f"macro {f:g}", swing["b"]["p"] + f * (swing["a"]["p"] - swing["b"]["p"]), side=s)
     y = d1[d1.datetime.dt.year == today.year]
     if len(y) and y.volume.sum() > 0:
         add("yvwap", f"{today.year} VWAP", ((y.high + y.low + y.close) / 3 * y.volume).sum() / y.volume.sum())
-    for rule, nm, grp, keep in (("W-SUN", "W open", "weekly open", 26), ("M", "M open", "monthly open", 24)):
-        p = _periods(d1, rule, today)[0]
-        for k, o in p.open.tail(keep).items():
-            after = d1[d1.datetime.dt.date > d1.datetime[d1.datetime >= k.start_time].iloc[0].date()]
-            if not ((after.low <= o) & (after.high >= o)).any():        # tagged = out of play
-                add(grp, f"{nm} {k.start_time:%d %b}" if rule != "M" else f"{nm} {k.start_time:%b %y}", o)
+    # only the CURRENT week's and month's open (user, 2026-12-29). Always shown;
+    # once price has come back to it, it stops counting towards the score.
+    for rule, nm, grp in (("W-SUN", "W open", "weekly open"), ("M", "M open", "monthly open")):
+        k = pd.Period(today, freq=rule)
+        src = next((q for q in (d1, h4) if q is not None and (q.datetime >= k.start_time).any()), None)
+        if src is None: k = _periods(d1, rule, today)[0].index[-1]; src = d1
+        x = src[src.datetime >= k.start_time]
+        o, rest = float(x.open.iloc[0]), x[x.datetime.dt.date > x.datetime.iloc[0].date()]
+        done = ((rest.low <= o) & (rest.high >= o)).any()
+        add(grp + " tagged" if done else grp, nm + (" (tagged)" if done else ""), o)
     for df, nm, grp in ((d1, "D noodle", "noodle D"), (h4, "4H noodle", "noodle 4H")):
         if df is not None and len(df) > 60:
             n = nd_.money_noodle(df)
             add(grp, nm, n["lower"].iloc[-1], n["upper"].iloc[-1])
-    for z in zn.order_blocks(d1):
+    for z in zn.order_blocks(d1, swings=pivots):
         add("order block", f"{'bull' if z['side'] > 0 else 'bear'} OB ({z['rule']})", z["lo"], z["hi"], z["side"], z["i"])
     for z in zn.fvgs(d1):
         add("fvg", f"{'bull' if z['side'] > 0 else 'bear'} FVG", z["lo"], z["hi"], z["side"], z["i"])
@@ -96,20 +142,19 @@ def touches(df, p, start, tol):
 
 
 # ---------- 3. plans ----------
-def _plan(system, name, side, entry, sl, tps, base, touched=0):
+def _plan(system, name, side, entry, sl, tps):
     risk = side * (entry - sl)
-    return dict(system=system, name=name, side=side, entry=entry, sl=sl, base=base, touches=touched,
+    return dict(system=system, name=name, side=side, entry=entry, sl=sl,
                 tps=[dict(label=t, p=p, rr=round(side * (p - entry) / risk, 2))
                      for t, p in tps if side * (p - entry) > 0]) if risk > 0 else None
 
 
 def range_plans(r, d1, a, median, cfg):
     lo, hi, H = r["lo"], r["hi"], r["hi"] - r["lo"]
-    pad, tol = cfg["stop_atr"] * a, cfg["touch_atr"] * a
+    pad = cfg["stop_atr"] * a
     mid = ("range 0.5", lo + .5 * H)
     out = []
-    for nm, f, side, base in (("range low", 0, 1, 3.0), ("0.31", .31, 1, 2.0),
-                              ("0.69", .69, -1, 2.0), ("range high", 1, -1, 3.0)):
+    for nm, f, side in (("range low", 0, 1), ("0.31", .31, 1), ("0.69", .69, -1), ("range high", 1, -1)):
         e = lo + f * H
         sl = lo - pad if side > 0 else hi + pad
         first = mid
@@ -117,7 +162,7 @@ def range_plans(r, d1, a, median, cfg):
         far = ("0.69", lo + .69 * H) if side > 0 else ("0.31", lo + .31 * H)
         edge = ("range high", hi) if side > 0 else ("range low", lo)
         tps = sorted([first, far, edge], key=lambda t: side * t[1])
-        out.append(_plan("range", nm, side, e, sl, tps, base, touches(d1, e, r["second_i"] + 1, tol)))
+        out.append(_plan("range", nm, side, e, sl, tps))
     return out
 
 
@@ -128,12 +173,12 @@ def forming_plans(f, d1, a, cfg):
     seg = d1.iloc[f["P"]["i"]:]
     reached = abs((seg.high.max() if side < 0 else seg.low.min()) - P) / abs(Q - P)
     pad, out = cfg["stop_atr"] * a, []
-    for fib, base in zip(FIBS, (2.5, 2.5, 1.5, 1.5)):
+    for fib in FIBS:
         if reached > fib + .06: continue              # already gone through
         e = P + fib * (Q - P)
         stop = P + (.69 if fib <= .5 else 1.0) * (Q - P) - side * pad
         out.append(_plan("forming", f"leg {fib:g}", side, e, stop,
-                         [("half way back", P + fib / 2 * (Q - P)), ("leg extreme", P)], base))
+                         [("half way back", P + fib / 2 * (Q - P)), ("leg extreme", P)]))
     return out, reached
 
 
@@ -145,38 +190,121 @@ def break_plans(r, a, cfg):
     s, H = r["brk_dir"], r["hi"] - r["lo"]
     e = r["hi"] if s > 0 else r["lo"]
     return [_plan("break", "retest of broken " + ("high" if s > 0 else "low"), s, e, e - s * .31 * H,
-                  [("half box", e + s * .5 * H), ("full box", e + s * H)], round(3 * r["conf"] / 100, 2))]
+                  [("half box", e + s * .5 * H), ("full box", e + s * H)])]
 
 
-def score(p, levels, signals, bias, price, a, H, time_risk, cfg):
-    W, why = cfg["weights"], []
-    tol, s = max(cfg["zone_atr"] * a, .03 * H), p["side"]
-    pts = p["base"] * cfg["touch_decay"] ** max(p["touches"] - 1, 0)
-    why.append([f"{p['name']}" + (f", touched {p['touches']}x" if p["touches"] > 1 else ""), round(pts, 1)])
-    seen = {}
-    for x in levels:
-        if x["side"] in (0, s) and x["lo"] - tol <= p["entry"] <= x["hi"] + tol and x["group"] in W:
-            seen.setdefault(x["group"], []).append(x["label"])
-    for g, labels in seen.items(): why.append([" + ".join(dict.fromkeys(labels)), W[g]])
-    if p["tps"]:
-        a_, b_ = sorted((p["entry"], p["tps"][-1]["p"]))
-        mag = [x["label"] for x in levels if x["group"] in ("fvg", "weekly open", "monthly open")
-               and a_ + tol < (x["lo"] + x["hi"]) / 2 < b_]
-        if mag: why.append([f"{len(mag)} magnet{'s' * (len(mag) > 1)} on the way to target", W["magnet"]])
-    for nm, v in signals.items():
-        if v == s: why.append([nm + (" turning up" if v > 0 else " turning down") if "div" not in nm else nm, W[nm]])
-    if bias["side"]:
-        k = W["bias"] * abs(bias["score"]) * (1 if bias["side"] == s else -1)
-        why.append([f"{'with' if k > 0 else 'AGAINST'} macro bias", round(k, 1)])
-    if time_risk and p["system"] == "range": why.append([time_risk, W["time risk"]])
+def _at(x, L, a, tol, mean5):
+    """+1 price is holding on top of level L, -1 capped underneath, 0 not there."""
+    lo, hi = L["lo"], L["hi"]
+    if x < lo - tol or x > hi + tol: return 0
+    if L["side"]: return L["side"]                     # order blocks, FVGs and retracements know their side
+    if hi - lo > .2 * a: return 1 if x >= hi else -1 if x <= lo else 0      # noodle: inside = neither
+    m = (lo + hi) / 2
+    ref = x if abs(x - m) > .1 * a else mean5          # sat right on it: which side did it come from
+    return 1 if ref >= m else -1
+
+
+def location(x, side, r, f, touched, cfg):
+    """How good is this PLACE for this side? +3 at your edge of the range, +2 at
+    0.31, nothing in the middle, negative on the far side."""
+    if r:
+        u = (x - r["lo"]) / (r["hi"] - r["lo"])
+        u = u if side > 0 else 1 - u
+        pts = float(np.interp(u, [0, .31, .5, .69, 1], [3, 2, 0, -1, -2]))
+        if pts > 0: pts *= cfg["touch_decay"] ** max(touched - 1, 0)
+        where = ("at the range " + ("low" if side > 0 else "high") if u < .08 else "at 0.31" if side > 0 and abs(u - .31) < .05
+                 else "at 0.69" if abs(u - .31) < .05 else "good side of the range" if u < .42 else "mid-range" if u < .58 else "wrong side of the range")
+        return pts, where + (f", touched {touched}x" if pts > 0 and touched > 1 else "")
+    if f:
+        P, Q = f["P"]["p"], f["Q"]["p"]
+        q = (x - P) / (Q - P)
+        fade = -1 if f["P"]["t"] == "L" else 1
+        if side == fade:
+            near = [(abs(q - k), k) for k in FIBS]
+            d, k = min(near)
+            if d <= .05: return (2.5 if k <= .5 else 1.5), f"at {k:g} of the last leg"
+        elif q <= .15: return 1.5, "next to the new swing " + ("low" if side > 0 else "high")
+    return 0., None
+
+
+def side_score(x, side, ctx, momentum=True):
+    """0-10 for acting at price x on this side, with the reasons."""
+    cfg, W, a = ctx["cfg"], ctx["cfg"]["weights"], ctx["a"]
+    tol, why = cfg["zone_atr"] * a, []
+    r, f, b = ctx["range"], ctx["forming"], ctx["broken"]
+    touched = 0
+    if r:
+        u = (x - r["lo"]) / (r["hi"] - r["lo"]); u = u if side > 0 else 1 - u
+        lv = 0 if u < .16 else .31
+        touched = touches(ctx["d1"], r["lo"] + (lv if side > 0 else 1 - lv) * (r["hi"] - r["lo"]), r["second_i"] + 1, cfg["touch_atr"] * a)
+    pts, where = location(x, side, r, f, touched, cfg)
+    if where: why.append([where[0].upper() + where[1:], round(pts, 1)])
+    # levels price is standing on count for you; ones in the way count against
+    good, bad = {}, {}
+    for L in ctx["levels"]:
+        if L["group"] not in W: continue
+        s = _at(x, L, a, tol, ctx["mean5"])
+        if s == side: good.setdefault(L["group"], []).append(L["label"])
+        elif s == -side and L["group"] not in MAGNETS: bad.setdefault(L["group"], []).append(L["label"])
+        elif not s and L["group"] not in MAGNETS:
+            gap = side * ((L["lo"] if side > 0 else L["hi"]) - x)
+            if 0 < gap <= cfg["obstacle_atr"] * a and L["side"] != side: bad.setdefault(L["group"], []).append(L["label"])
+    for g, n in good.items(): why.append([("Holding " if side > 0 else "Capped by ") + " + ".join(dict.fromkeys(n)), W[g]])
+    if bad:
+        names = [q for n in bad.values() for q in dict.fromkeys(n)]
+        cost = max(-cfg["obstacle_cap"], -cfg["obstacle_share"] * sum(W[g] for g in bad))
+        why.append([("Blocked above by " if side > 0 else "Blocked below by ") + ", ".join(names[:3]) + (f" +{len(names) - 3}" if len(names) > 3 else ""), round(cost, 1)])
+    for k, g in ctx["forks"].items():
+        if g["state"]["broke"]:
+            ok = g["state"]["broke"] == side
+            why.append([f"Broke {'up' if g['state']['broke'] > 0 else 'down'} out of the {k} fork", W["fork break"] if ok else -W["fork break"] / 2])
+    if b and not r:
+        ok = b["brk_dir"] == side
+        v = round((3 if ok else -1.5) * b["conf"] / 100, 1)
+        if v: why.append([f"Range broke {'up' if b['brk_dir'] > 0 else 'down'}, confidence {b['conf']}", v])
+    if momentum:
+        for nm, v in ctx["signals"].items():
+            if v == side: why.append([nm + (" turning up" if v > 0 else " turning down") if "div" not in nm else nm, W[nm]])
+        for nm, v in ctx["osc"].items():               # stretched but not turned yet: half marks
+            if v is not None and ctx["signals"].get(nm) != side and (v < 20 if side > 0 else v > 80):
+                why.append([f"{nm} {'oversold' if side > 0 else 'overbought'} at {v:.0f}, not turned yet", W[nm] / 2])
+    if ctx["bias"]["side"]:
+        k = W["bias"] * abs(ctx["bias"]["score"]) * (1 if ctx["bias"]["side"] == side else -cfg["against_bias"])
+        why.append([f"{'With' if k > 0 else 'Against'} the higher timeframes", round(k, 1)])
+    if ctx["risk"] and r: why.append([ctx["risk"], W["time risk"]])
+    return round(min(10., max(0., sum(v for _, v in why))), 1), why
+
+
+def verdict(ctx, price):
+    """Long, short or - unless one side reaches `trade_min` - no trade."""
+    L, S = (side_score(price, s, ctx) for s in (1, -1))
+    best = max(L[0], S[0])
+    lean = 0 if abs(L[0] - S[0]) < 1 else 1 if L[0] > S[0] else -1
+    side = 0 if best < ctx["cfg"]["trade_min"] or not lean else lean
+    return dict(side=side, lean=lean, score=best, long=L[0], short=S[0], why_long=L[1], why_short=S[1])
+
+
+def place(p, ctx, price):
+    """A resting plan: how far away it is, and what it scores when price gets there."""
+    cfg, a, s = ctx["cfg"], ctx["a"], p["side"]
     d = s * (price - p["entry"]) / a                   # ATRs still to travel
-    p["dist"] = round(d, 2)
     dead = s * (price - p["sl"]) <= 0
+    p["dist"] = round(d, 2)
     p["state"] = ("dead" if dead else "at" if abs(d) <= cfg["at_atr"] else "passed" if d < 0
                   else "near" if d <= cfg["near_atr"] else "wait")
-    p["with_bias"] = bias["side"] == s
-    p["why"], p["score"] = why, round(sum(x[1] for x in why), 1)
+    p["with_bias"] = ctx["bias"]["side"] == s
+    # an oscillator reading today says nothing about one days from now
+    p["score"], p["why"] = side_score(p["entry"], s, dict(ctx, mean5=p["entry"] + s * a), momentum=p["state"] in ("at", "near"))
     return p
+
+
+def span_stats(R, d1, age):
+    """How long this asset's finished ranges lasted, in days, first extreme to break."""
+    t = d1.datetime
+    x = [(t.iloc[r["end_i"]] - t.iloc[r["start_i"]]).days for r in R["ranges"] if r["end_i"] is not None and r["brk_i"] is not None]
+    if not x: return None
+    return dict(n=len(x), mean=round(float(np.mean(x))), lo=round(float(np.percentile(x, 25))), hi=round(float(np.percentile(x, 75))),
+                longer=None if age is None else sum(v > age for v in x))
 
 
 # ---------- everything for one asset ----------
@@ -187,29 +315,25 @@ def assess(sym, d1, w1, h4, bounce, cfg, today=None):
     a, n = float(R["atr"][-1]), len(d1)
     price = float(h4.close.iloc[-1]) if h4 is not None and len(h4) else float(d1.close.iloc[-1])
     bias = macro_bias(d1, h4, today)
-    levels, leg = level_book(d1, w1, h4, a, cfg, today)
+    mpiv, swing = macro_swing(d1, float(np.median(bounce[-250:])), cfg)
+    levels, leg = level_book(d1, w1, h4, a, cfg, today, [q for q in R["pivots"] if q["i"] < n - 1], swing)
     r, f, b = R["active"], R["forming"], R["broken"]
     status = r["status"] if r else "FORMING" if f else "BROKEN" if b else "TREND"
     if status == "FORMING":                            # a bounce that ran past max_retr is a new trend
         prog = abs(price - f["P"]["p"]) / abs(f["Q"]["p"] - f["P"]["p"])
         if prog > 1: status = "TREND"
 
-    # pitchforks: the range's own, and the macro one ending at its first extreme
+    # pitchforks: same rule at two sizes, last three confirmed pivots
     forks, median = {}, None
-    if r:
-        e = sorted([(r["lo_i"], r["lo"], "L"), (r["hi_i"], r["hi"], "H")])
-        q = pf.major(d1, e[1][2], e[0][0])
-        if q: forks["range"] = pf.choose(d1, (q, e[0][:2], e[1][:2]), a)
-        m1 = pf.major(d1, "H" if e[0][2] == "L" else "L", e[0][0])
-        m0 = pf.major(d1, e[0][2], m1[0]) if m1 else None
-        if m0: forks["macro"] = pf.choose(d1, (m0, m1, e[0][:2]), a)
-        for k, g in list(forks.items()):
-            if not g: del forks[k]; continue
-            y = pf.at(g, "median", n - 1)
-            g["now"] = {ln: pf.at(g, ln, n - 1) for ln in pf.LINES}
-            for ln, y_ in g["now"].items():
-                levels.append(dict(group="pitchfork", label=f"{k} fork {ln}", lo=y_, hi=y_, side=0))
-            if median is None and r["lo"] < y < r["hi"]: median = y
+    for k, piv in (("range", R["pivots"]), ("macro", mpiv)):
+        pts = pf.last_three(piv, n)
+        g = pf.choose(d1, pts, a) if pts else None
+        if not g or (k == "macro" and forks.get("range", {}).get("pts") == g["pts"]): continue
+        g["state"] = pf.state(g, d1, a); forks[k] = g
+        for ln, y in g["state"]["now"].items():
+            levels.append(dict(group="pitchfork", label=f"{k} fork " + dict(uq="upper quarter", lq="lower quarter").get(ln, ln), lo=y, hi=y, side=0))
+        y = g["state"]["now"]["median"]
+        if r and median is None and r["lo"] < y < r["hi"]: median = y
 
     sig, series = {}, {}
     for nm, fn in (("RSI", osc.rsi), ("DSS", osc.dss), ("Ehlers stoch", osc.ehlers_stoch)):
@@ -230,8 +354,11 @@ def assess(sym, d1, w1, h4, bounce, cfg, today=None):
     elif status == "FORMING":
         p, reached = forming_plans(f, d1, a, cfg); plans += p
     if b and not r: plans += break_plans(b, a, cfg)
-    H = (r["hi"] - r["lo"]) if r else abs(f["P"]["p"] - f["Q"]["p"]) if f else 5 * a
-    plans = [score(p, levels, sig, bias, price, a, H, risk, cfg) for p in plans if p]
+    ctx = dict(cfg=cfg, a=a, d1=d1, range=r, forming=f if status == "FORMING" else None, broken=b, levels=levels,
+               forks=forks, signals=sig, bias=bias, risk=risk,
+               osc={k + " D": float(series[k][-1]) for k in ("DSS", "Ehlers stoch") if np.isfinite(series[k][-1])}, mean5=float(d1.close.tail(5).mean()))
+    call = verdict(ctx, price)
+    plans = [place(p, ctx, price) for p in plans if p]
     # the turn: level reached in the last 3 daily bars and the last bar closed
     # back in the trade's direction. Blind first-touch entries lose (see
     # backtest_ranges.py); waiting for this recovers most of that.
@@ -243,6 +370,6 @@ def assess(sym, d1, w1, h4, bounce, cfg, today=None):
                            and s * (c3[-1] - c3[-2]) > 0)
     order = {"at": 0, "near": 1, "wait": 2, "passed": 3, "dead": 4}
     plans.sort(key=lambda p: (order[p["state"]], abs(p["dist"])))
-    return dict(symbol=sym, price=price, atr=a, status=status, bias=bias, levels=levels, macro=leg,
+    return dict(symbol=sym, price=price, atr=a, status=status, bias=bias, levels=levels, macro=leg, swing=swing, verdict=call, spans=span_stats(R, d1, age),
                 forks=forks, plans=plans, signals=sig, series=series, age=age, risk=risk, reached=reached,
                 engine=R, d1=d1, bounce=float(bounce[-1]))

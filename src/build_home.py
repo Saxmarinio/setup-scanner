@@ -91,9 +91,9 @@ def _status():
     if os.path.exists(p):
         try:
             ix = json.load(open(p, encoding="utf-8"))
-            k = [r["next"]["state"] for r in ix["rows"] if r.get("next")]
-            out["ranges"] = "%d at entry · %d near · built %s" % (
-                k.count("at"), k.count("near"), ix.get("built", "?"))
+            k = [r["side"] for r in ix["rows"]]
+            out["ranges"] = "%d long · %d short · %d no trade · built %s" % (
+                k.count(1), k.count(-1), k.count(0), ix.get("built", "?"))
         except Exception:
             pass
     p = os.path.join(OUT, "sentiment", "status.json")

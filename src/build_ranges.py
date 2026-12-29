@@ -16,9 +16,10 @@ import numpy as np, yaml
 
 sys.path.insert(0, os.path.dirname(__file__))
 from detectors import noodle, range_system as rs, ranges as rg
-from fetch import crypto, equity
+from fetch import crypto, equity, futures
 
 OUT, BARS = "docs/ranges", 260
+LISTED = {}                                          # futures contracts, loaded once per build
 
 
 def sig(x, n=6):
@@ -55,10 +56,14 @@ def fetch(a):
     if a["kind"] == "crypto":
         return tuple(crypto.klines(a["s"], tf, limit=k) for tf, k in (("1d", 1000), ("1w", 1000), ("4h", 300)))
     d, w = equity.klines(a["s"], "1d"), equity.klines(a["s"], "1w")
+    if a["s"] in LISTED:                             # futures: rebuild from the contracts people trade
+        d = futures.stitch(d if len(d) > 60 else d.iloc[:0], LISTED[a["s"]])
+        name = d.attrs.get("contract"); w = futures.weekly(d, w); d.attrs["contract"] = name
     now = dt.datetime.now(dt.timezone.utc)
     if len(d) and now.hour < 21:                     # today's bar is still forming
         d = d[d.datetime.dt.date < now.date()]
-    return d, w.iloc[:-1], None
+    # Yahoo's newest weekly bar is this week's, still open
+    return d, w[w.datetime.dt.date < now.date() - dt.timedelta(days=now.weekday())], None
 
 
 def payload(a, A):
@@ -76,14 +81,17 @@ def payload(a, A):
     out = dict(
         s=a["s"], name=a["name"], tv=a["tv"], kind=a["kind"], price=A["price"], atr=A["atr"],
         status=A["status"], age=A["age"], risk=A["risk"], bias=A["bias"], plans=A["plans"],
-        bounce=A["bounce"], reached=A["reached"], signals=A["signals"], macro=A["macro"] and A["macro"][:2],
+        bounce=A["bounce"], reached=A["reached"], signals=A["signals"], cycle=A["macro"] and A["macro"][:2],
+        verdict=A["verdict"], spans=A["spans"], contract=d.attrs.get("contract"),
+        swing=A["swing"] and {k: [A["swing"][k]["i"] - k0, A["swing"][k]["p"], day(A["swing"][k]["i"])] for k in "ab"},
+        rolls=[i - k0 for i in range(k0, n) if d["roll"].iloc[i]] if "roll" in d else [],
         range=next((h for h in hist[::-1] if h["brk"] is None), None) if R["active"] else None, ranges=hist,
         brk=(lambda b: b and dict(dir=b["brk_dir"], conf=b["conf"], since=day(b["brk_i"]), retests=b["retests"],
                                  lo=b["lo"], hi=b["hi"]))(None if R["active"] else R["broken"]),
         forming=f and dict(q=[f["Q"]["i"] - k0, f["Q"]["p"]], p=[f["P"]["i"] - k0, f["P"]["p"]],
                            t=f["P"]["t"], known=day(f["P"]["known"]), vol=f["P"]["vol_x"]),
         forks={k: dict(kind=g["kind"], counts=g["counts"], x0=g["x0"] - k0, y0=g["y0"], m=g["m"],
-                       half=g["half"], pts=[[p[0] - k0, p[1]] for p in g["pts"]]) for k, g in A["forks"].items()},
+                       half=g["half"], broke=g["state"]["broke"], pts=[[p[0] - k0, p[1]] for p in g["pts"]]) for k, g in A["forks"].items()},
         levels=[dict(l, i=l["i"] - k0) if "i" in l else l for l in A["levels"]
                 if l["hi"] > d.low.iloc[k0:].min() * .7 and l["lo"] < d.high.iloc[k0:].max() * 1.3],
         t=[q.strftime("%Y-%m-%d") for q in x.datetime],
@@ -95,10 +103,11 @@ def payload(a, A):
 
 
 def summary(p):
+    v = p["verdict"]
     live = [q for q in p["plans"] if q["state"] in ("at", "near", "wait")]
     q, r = (live[0] if live else None), p["range"]
     return dict(s=p["s"], name=p["name"], kind=p["kind"], price=p["price"], status=p["status"], age=p["age"],
-                risk=bool(p["risk"]), bias=p["bias"], conf=p["brk"] and p["brk"]["conf"], asof=p["t"][-1],
+                risk=bool(p["risk"]), bias=p["bias"], side=v["side"], lean=v["lean"], score=v["score"], long=v["long"], short=v["short"], avg=p["spans"] and p["spans"]["mean"], conf=p["brk"] and p["brk"]["conf"], asof=p["t"][-1],
                 pos=r and round((p["price"] - r["lo"]) / (r["hi"] - r["lo"]), 3),
                 next=q and {k: q[k] for k in ("name", "side", "dist", "state", "score", "turned", "with_bias", "entry", "system")})
 
@@ -138,6 +147,7 @@ def main():
         except Exception as e:
             return x, None, f"{type(e).__name__}: {e}"
 
+    LISTED.update(futures.load([x["s"] for x in uni if x["s"].endswith("=F")], today))
     # yfinance keeps global state and is not thread-safe, so tradfi goes one at a time
     with ThreadPoolExecutor(8) as ex:
         done = list(ex.map(job, [x for x in uni if x["kind"] == "crypto"]))
@@ -148,8 +158,7 @@ def main():
         remember(ledger, p["s"], p["ranges"], today)
         json.dump(p, open(f"{OUT}/{p['s']}.json", "w", encoding="utf-8"), separators=(",", ":"))
     if not rows: raise SystemExit("nothing built: " + "; ".join(failed[:5]))
-    rank = {"at": 0, "near": 1, "wait": 2}
-    rows.sort(key=lambda r: (rank[r["next"]["state"]], -r["next"]["score"]) if r["next"] else (9, 0))
+    rows.sort(key=lambda r: (not r["side"], -r["score"]))
     idx = dict(built=time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), rows=rows, failed=failed)
     json.dump(ledger, open(lp, "w", encoding="utf-8"), indent=0, sort_keys=True)
     json.dump(idx, open(f"{OUT}/index.json", "w", encoding="utf-8"), separators=(",", ":"))
@@ -159,8 +168,8 @@ def main():
         blob = json.dumps(dict(index=idx, full=full), separators=(",", ":")).replace("</", "<\\/")
         open(a.standalone, "w", encoding="utf-8").write(
             html.replace("/*INLINE*/", "window.INLINE=" + blob + ";"))
-    n = lambda k: sum(1 for r in rows if r["next"] and r["next"]["state"] == k)
-    print(f"ranges: {len(rows)} assets, {n('at')} at entry, {n('near')} near, {len(failed)} skipped")
+    n = lambda k: sum(1 for r in rows if r["side"] == k)
+    print(f"ranges: {len(rows)} assets, {n(1)} long, {n(-1)} short, {n(0)} no trade, {len(failed)} skipped")
     for f in failed[:12]: print("  skipped", f)
 
 

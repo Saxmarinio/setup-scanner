@@ -1,6 +1,9 @@
 """Order blocks and fair value gaps - open ones only, as of the last bar.
 
-Two order-block readings, because they key off different events:
+Three order-block readings, because they key off different events:
+  swing      the last opposite-close candle at a CONFIRMED swing low / high, i.e.
+             where a full bounce started. The other two missed these (Brent's
+             82.60 low of 15 Dec 2026) when no pivot had been closed through yet.
   structure  last opposite-close candle before a close beyond the last 5/5
              price pivot (the MRM Stage 3 rule). Full candle.
   volume     the candle at a 5/5 VOLUME pivot, half its range, side set by
@@ -13,7 +16,7 @@ controls (same side, same distance from price, same stop): structure blocks held
 53.1% against 52.5%, volume blocks 52.0% against 52.0%. They say where to act.
 """
 import numpy as np
-from detectors.compression import fractal_pivots
+from detectors.compression import atr, fractal_pivots
 
 
 def _alive(c, side, lo, hi, born):
@@ -21,7 +24,7 @@ def _alive(c, side, lo, hi, born):
     return not ((x < lo).any() if side == 1 else (x > hi).any())
 
 
-def order_blocks(df, piv=5):
+def order_blocks(df, piv=5, swings=(), max_atr=1.5):
     o, h, l, c, v = (df[k].values.astype(float) for k in ("open", "high", "low", "close", "volume"))
     n, out = len(c), []
     ph = {i + piv: h[i] for i in fractal_pivots(h, piv, piv, "high")}
@@ -44,14 +47,26 @@ def order_blocks(df, piv=5):
         if t in vp and side:
             mid = (h[k] + l[k]) / 2
             out.append((side, l[k] if side == 1 else mid, mid if side == 1 else h[k], k, t, "volume"))
-    return [dict(side=s, lo=float(a), hi=float(b), i=i, rule=r)
-            for s, a, b, i, born, r in out if _alive(c, s, a, b, born)]
+    for q in swings:                                   # last down candle into a low, up candle into a high
+        s = 1 if q["t"] == "L" else -1
+        k = next((j for j in range(q["i"], max(q["i"] - 4, -1), -1) if s * (c[j] - o[j]) < 0), q["i"])
+        lo, hi = (min(l[k], q["p"]), h[k]) if s > 0 else (l[k], max(h[k], q["p"]))
+        out.append((s, lo, hi, k, q["known"], "swing"))
+    # a crash candle is not a 40%-tall block: keep the `max_atr` nearest its extreme
+    A = atr(h, l, c, 14)
+    out = [(s, a, min(b, a + max_atr * A[i]), i, t, r) if s > 0 else (s, max(a, b - max_atr * A[i]), b, i, t, r) for s, a, b, i, t, r in out]
+    rank, best = {"swing": 0, "structure": 1, "volume": 2}, {}
+    for s, a, b, i, born, r in sorted(out, key=lambda z: rank[z[5]]):
+        if _alive(c, s, a, b, born): best.setdefault((s, i), dict(side=s, lo=float(a), hi=float(b), i=i, rule=r))
+    return list(best.values())
 
 
 def fvgs(df, min_pct=0.3):
     h, l, c = (df[k].values.astype(float) for k in ("high", "low", "close"))
     out = []
+    roll = df["roll"].values if "roll" in df else np.zeros(len(c), bool)
     for t in range(2, len(c)):
+        if roll[t - 1] or roll[t]: continue            # contract handover, not a gap in trading
         if l[t] > h[t - 2] * (1 + min_pct / 100): z = (1, h[t - 2], l[t])
         elif h[t] < l[t - 2] * (1 - min_pct / 100): z = (-1, h[t], l[t - 2])
         else: continue
