@@ -17,6 +17,7 @@ import numpy as np, yaml
 sys.path.insert(0, os.path.dirname(__file__))
 from detectors import noodle, range_system as rs, ranges as rg
 from fetch import crypto, equity, futures
+import live_ticket as lt
 
 OUT, BARS = "docs/ranges", 260
 LISTED = {}                                          # futures contracts, loaded once per build
@@ -108,7 +109,7 @@ def summary(p):
     q, r = (live[0] if live else None), p["range"]
     return dict(s=p["s"], name=p["name"], kind=p["kind"], price=p["price"], status=p["status"], age=p["age"],
                 risk=bool(p["risk"]), bias=p["bias"], side=v["side"], lean=v["lean"], score=v["score"], long=v["long"], short=v["short"], avg=p["spans"] and p["spans"]["mean"], conf=p["brk"] and p["brk"]["conf"], asof=p["t"][-1],
-                pos=r and round((p["price"] - r["lo"]) / (r["hi"] - r["lo"]), 3),
+                pos=r and round(float(np.log(p["price"] / r["lo"]) / np.log(r["hi"] / r["lo"])), 3), ticket=[t["side"] for t in p.get("ticket", {}).get("open", [])][:1],
                 next=q and {k: q[k] for k in ("name", "side", "dist", "state", "score", "turned", "with_bias", "entry", "system")})
 
 
@@ -143,7 +144,13 @@ def main():
             c = dict(cfg, macro_reversal=cfg["macro_reversal" if x["kind"] == "crypto" else "macro_reversal_tradfi"])
             b = rg.bounce_series(d, mult=cfg["bounce_atr_mult"],
                                  fixed=cfg["bounce_btc"] if x["s"] == "BTCUSDT" else None)
-            return x, payload(x, rs.assess(x["s"], d, w, h, b, c, today)), None
+            q = own = None
+            if x["s"] in lt.COINS:                       # a problem here must not cost the coin its page
+                try: q = lt.history(x["s"]); L_ = lt.ranges(lt.COINS[x["s"]], q); own = lt.engine_ranges(d.reset_index(drop=True), lt.COINS[x["s"]], *L_)
+                except Exception as e: q = own = None; print("  no ticket for", x["s"], type(e).__name__, e)
+            p = payload(x, rs.assess(x["s"], d, w, h, b, c, today, own))
+            if own: p["ticket"] = clean(lt.build(x["s"], q, today, *L_))
+            return x, p, None
         except Exception as e:
             return x, None, f"{type(e).__name__}: {e}"
 
@@ -154,6 +161,7 @@ def main():
     done += [job(x) for x in uni if x["kind"] != "crypto"]
     for x, p, err in done:
         if err: failed.append(f"{x['s']} ({err})"); continue
+        if "ticket" in p: p["ticket"] = lt.remember(p["s"], p["ticket"], today)
         rows.append(summary(p)); full[p["s"]] = p
         remember(ledger, p["s"], p["ranges"], today)
         json.dump(p, open(f"{OUT}/{p['s']}.json", "w", encoding="utf-8"), separators=(",", ":"))

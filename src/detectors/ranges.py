@@ -101,6 +101,8 @@ def run(df, bounce, merge_bars=30,
     act = brk = forming = None
     box_lo, box_hi = np.full(n, np.nan), np.full(n, np.nan)
     status = np.full(n, "none", dtype=object)
+    known, legs = [()] * n, [None] * n                 # last pivots / live leg AS KNOWN each bar: `pivots`
+                                                       # is edited later, so backtests must read these
 
     def log(i, kind, r=None):
         r = r or {}
@@ -259,7 +261,9 @@ def run(df, bounce, merge_bars=30,
             status[i] = "FORMING"
         elif brk:
             status[i] = "BROKEN"
+        known[i] = tuple((q["i"], q["p"], q["t"]) for q in piv[-6:])
+        if forming and not act: legs[i] = (forming["P"]["p"], forming["Q"]["p"], forming["P"]["t"], forming["P"]["i"])
 
-    return dict(ranges=ranges, active=act, forming=forming, broken=brk, pivots=piv,
+    return dict(known=known, legs=legs, ranges=ranges, active=act, forming=forming, broken=brk, pivots=piv,
                 events=events, box_lo=box_lo, box_hi=box_hi, status=status, atr=a,
                 swing=dict(dir=direction, p=ext, i=ext_i))

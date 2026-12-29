@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Setups shown only up to the entry, results hidden, for the user to mark.  plot_blind.py btc_edge.pkl h4.pkl x_old.pkl outdir"""
+import pickle, sys, numpy as np, pandas as pd, matplotlib; matplotlib.use("Agg")
+import matplotlib.pyplot as plt, matplotlib.dates as md
+import target_odds as to
+from detectors import living_range as lr
+UP, DN, INK, MUT, YEL = "#26a69a", "#ef5350", "#e6e6e6", "#8a8f98", "#ffd54a"; T = pd.read_pickle(sys.argv[1]); q = pd.concat([pickle.load(open(p, "rb"))["BTCUSDT"] for p in sys.argv[2:4]]).drop_duplicates("datetime").sort_values("datetime"); d = to.frame(q); Z, _ = lr.run(*(d[k].values for k in ("open", "high", "low", "close")), np.full(len(d), .08)); X = md.date2num(d.datetime)
+S = T[T.date >= "2022-01-01"].sample(20, random_state=11).sort_values("date").reset_index(drop=True); S.to_pickle(sys.argv[4] + "/blind_key.pkl"); fig = plt.figure(figsize=(17, 27), facecolor="#0e1013"); G = fig.add_gridspec(5, 4, left=.035, right=.985, top=.955, bottom=.015, hspace=.22, wspace=.16)
+fig.text(.035, .985, "Would you take it?  20 BTC range-edge setups, picked at random, results hidden", color=INK, fontsize=18, weight="bold", va="center"); fig.text(.035, .97, "Yellow arrow = entry at the daily close. Red line = stop. Range as the code saw it that day. Reply with the numbers you would NOT take, or where the range is wrong.", color=MUT, fontsize=12, va="center")
+for n, r in enumerate(S.itertuples()):
+    ax = fig.add_subplot(G[n // 4, n % 4]); ax.set_facecolor("#14161a"); ax.tick_params(colors=MUT, labelsize=8); [v.set_color("#2a2e35") for v in ax.spines.values()]; i = int(np.searchsorted(d.datetime.values, np.datetime64(r.date))); st = max(0, i - int(r.age) - 1); a = max(0, min(i - 45, st - 12), i - 150); c = np.where(d.close >= d.open, UP, DN)[a:i + 1]; ax.vlines(X[a:i + 1], d.low[a:i + 1], d.high[a:i + 1], color=c, lw=.9); ax.bar(X[a:i + 1], np.maximum(abs(d.close - d.open), d.close * 1e-3)[a:i + 1], .7, bottom=np.minimum(d.open, d.close)[a:i + 1], color=c); e = X[i] + 6
+    for f, col in ((0, INK), (.31, "#4caf50"), (.5, "#ff5252"), (.69, "#4caf50"), (1, INK)): y = lr.fib(r.lo, r.hi, f); ax.plot([X[max(st, a)], e], [y, y], color=col, lw=.9, alpha=.75); ax.text(e, y, f" {f:g}", color=MUT, fontsize=8, va="center")
+    K = r.e * (1 - r.side * r.S * r.atrp); ax.plot([X[i] - 2, e], [K, K], color=DN, lw=2); ax.plot(X[i] + 1.6, r.e, "<", ms=10, color=YEL, zorder=6); ax.set_xlim(X[a] - 1, e + 5); ax.set_yscale("log"); ax.yaxis.set_major_locator(plt.MaxNLocator(5)); ax.yaxis.set_minor_locator(plt.NullLocator()); ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}")); ax.xaxis.set_major_locator(md.AutoDateLocator(maxticks=4)); ax.xaxis.set_major_formatter(md.DateFormatter("%d %b"))
+    ax.set_title(f"{n + 1}. {'LONG' if r.side > 0 else 'SHORT'}  {r.date:%d %b %Y}  day {r.age + 1}", color=INK, fontsize=11, loc="left", weight="bold")
+fig.savefig(sys.argv[4] + "/blind_btc.png", dpi=80, facecolor=fig.get_facecolor())

@@ -4,6 +4,7 @@ import numpy as np, pandas as pd, yaml
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(ROOT, "src"))
 from detectors import ranges as rg, pitchfork as pf, range_system as rs, zones as zn
+from detectors import living_range as lr
 from fetch import futures
 
 CFG = yaml.safe_load(open(os.path.join(ROOT, "config", "ranges.yaml"), encoding="utf-8"))
@@ -30,6 +31,18 @@ def test_no_lookahead():
         for k in ("box_lo", "box_hi"):
             np.testing.assert_array_equal(part[k], full[k][:n])
         assert list(part["status"]) == list(full["status"][:n])
+
+
+def test_living_range():
+    """BTC's current range is the user's (40,833 to 51,100) and every past day is unchanged by what came later."""
+    b = np.full(len(BTC), .16); go_ = lambda n: lr.run(*(BTC[k].values[:n] for k in ("open", "high", "low", "close")), b[:n])[0]
+    full = go_(len(BTC)); assert round(full[-1]["lo"]) == 40833 and round(full[-1]["hi"], -2) == 51100
+    for n in range(120, len(BTC), 11): assert [z and (z["lo"], z["hi"], z["phase"]) for z in go_(n)] == [z and (z["lo"], z["hi"], z["phase"]) for z in full[:n]]
+
+
+def test_fibs_are_log_scale():
+    p = {q["name"]: q["entry"] for q in rs.range_plans(dict(lo=40833., hi=51100.), None, 1000., None, CFG)}
+    assert round(p["0.31"]) == 43773 and round(p["0.69"]) == 47668 and p["range high"] == 51100
 
 
 def test_fork_geometry():

@@ -1,0 +1,672 @@
+{
+"BTC-2026-11-06-long": {
+"bd_stop": [
+0.111,
+0.85
+],
+"date": "2026-11-06",
+"earlier_stops": 0,
+"entry": 75844.0,
+"grade": "stronger",
+"hi": 87395.7,
+"key": "BTC-2026-11-06-long",
+"live": false,
+"lo": 75208.4,
+"logged": "2026-12-29",
+"progress": {
+"R": -1.04,
+"asof": "2026-12-28",
+"hits": [
+null,
+null,
+null,
+null
+],
+"state": "stopped",
+"stopped": "2026-11-08"
+},
+"side": 1,
+"stop": 74139.1,
+"tps": [
+{
+"chance": 0.52,
+"month": null,
+"name": "TP1 at 0.31",
+"p": 78792.7,
+"rr": 1.7,
+"sell": 0.1,
+"week": null
+},
+{
+"chance": 0.37,
+"month": null,
+"name": "TP2 at 0.5",
+"p": 81073.4,
+"rr": 3.1,
+"sell": 0.2,
+"week": null
+},
+{
+"chance": 0.19,
+"month": 0.15,
+"name": "TP3 range high",
+"p": 87395.7,
+"rr": 6.8,
+"sell": 0.3,
+"week": 0.0
+},
+{
+"chance": 0.13,
+"month": 0.05,
+"name": "Runner",
+"p": 94211.0,
+"rr": 10.8,
+"sell": 0.4,
+"week": 0.0
+}
+]
+},
+"BTC-2026-11-09-long": {
+"bd_stop": [
+0.481,
+0.45
+],
+"date": "2026-11-09",
+"earlier_stops": 1,
+"entry": 75368.4,
+"grade": "stronger",
+"hi": 87395.7,
+"key": "BTC-2026-11-09-long",
+"live": false,
+"lo": 73510.0,
+"logged": "2026-12-29",
+"progress": {
+"R": -1.03,
+"asof": "2026-12-28",
+"hits": [
+null,
+null,
+null,
+null
+],
+"state": "stopped",
+"stopped": "2026-11-10"
+},
+"side": 1,
+"stop": 73012.5,
+"tps": [
+{
+"chance": 0.63,
+"month": null,
+"name": "TP1 at 0.31",
+"p": 77560.6,
+"rr": 0.9,
+"sell": 0.1,
+"week": 0.456
+},
+{
+"chance": 0.43,
+"month": null,
+"name": "TP2 at 0.5",
+"p": 80152.7,
+"rr": 2.0,
+"sell": 0.2,
+"week": 0.101
+},
+{
+"chance": 0.21,
+"month": 0.15,
+"name": "TP3 range high",
+"p": 87395.7,
+"rr": 5.1,
+"sell": 0.3,
+"week": 0.013
+},
+{
+"chance": 0.15,
+"month": 0.0,
+"name": "Runner",
+"p": 95293.1,
+"rr": 8.5,
+"sell": 0.4,
+"week": 0.013
+}
+]
+},
+"ETH-2026-10-30-long": {
+"bd_stop": [
+0.286,
+0.0
+],
+"date": "2026-10-30",
+"earlier_stops": 0,
+"entry": 2245.54,
+"grade": "normal",
+"hi": 2807.34,
+"key": "ETH-2026-10-30-long",
+"live": false,
+"lo": 2233.0,
+"logged": "2026-12-29",
+"progress": {
+"R": -0.37,
+"asof": "2026-12-28",
+"hits": [
+"2026-11-04",
+null,
+null,
+null
+],
+"state": "stopped",
+"stopped": "2026-11-08"
+},
+"side": 1,
+"stop": 2152.34,
+"tps": [
+{
+"chance": 0.5,
+"month": null,
+"name": "TP1 at 0.31",
+"p": 2397.2,
+"rr": 1.6,
+"sell": 0.25,
+"week": 0.257
+},
+{
+"chance": 0.36,
+"month": null,
+"name": "TP2 at 0.5",
+"p": 2503.76,
+"rr": 2.8,
+"sell": 0.25,
+"week": 0.0
+},
+{
+"chance": 0.18,
+"month": 0.3,
+"name": "TP3 range high",
+"p": 2807.34,
+"rr": 6.0,
+"sell": 0.25,
+"week": 0.0
+},
+{
+"chance": 0.13,
+"month": 0.05,
+"name": "Runner",
+"p": 3147.73,
+"rr": 9.7,
+"sell": 0.25,
+"week": 0.0
+}
+]
+},
+"ETH-2026-11-12-long": {
+"bd_stop": [
+0.344,
+0.3
+],
+"date": "2026-11-12",
+"earlier_stops": 0,
+"entry": 2019.74,
+"grade": "riskier",
+"hi": 2807.34,
+"key": "ETH-2026-11-12-long",
+"live": false,
+"lo": 2006.0,
+"logged": "2026-12-29",
+"progress": {
+"R": -1.04,
+"asof": "2026-12-28",
+"hits": [
+null,
+null,
+null,
+null
+],
+"state": "stopped",
+"stopped": "2026-11-13"
+},
+"side": 1,
+"stop": 1963.98,
+"tps": [
+{
+"chance": 0.27,
+"month": null,
+"name": "TP1 at 0.31",
+"p": 2226.28,
+"rr": 3.7,
+"sell": 0.5,
+"week": 0.062
+},
+{
+"chance": 0.17,
+"month": null,
+"name": "TP2 at 0.5",
+"p": 2373.08,
+"rr": 6.3,
+"sell": 0.25,
+"week": 0.0
+},
+{
+"chance": 0.08,
+"month": 0.1,
+"name": "TP3 range high",
+"p": 2807.34,
+"rr": 14.1,
+"sell": 0.25,
+"week": 0.0
+},
+{
+"chance": 0.05,
+"month": 0.0,
+"name": "Runner",
+"p": 3321.06,
+"rr": 23.3,
+"sell": 0.0,
+"week": 0.0
+}
+]
+},
+"ETH-2026-11-15-long": {
+"bd_stop": [
+0.0,
+0.3
+],
+"date": "2026-11-15",
+"earlier_stops": 1,
+"entry": 1835.35,
+"grade": "normal",
+"hi": 2807.34,
+"key": "ETH-2026-11-15-long",
+"live": false,
+"lo": 1729.16,
+"logged": "2026-12-29",
+"progress": {
+"R": -1.01,
+"asof": "2026-12-28",
+"hits": [
+null,
+null,
+null,
+null
+],
+"state": "stopped",
+"stopped": "2026-11-20"
+},
+"side": 1,
+"stop": 1693.97,
+"tps": [
+{
+"chance": 0.43,
+"month": null,
+"name": "TP1 at 0.31",
+"p": 2009.45,
+"rr": 1.2,
+"sell": 0.25,
+"week": null
+},
+{
+"chance": 0.26,
+"month": null,
+"name": "TP2 at 0.5",
+"p": 2203.26,
+"rr": 2.6,
+"sell": 0.25,
+"week": 0.158
+},
+{
+"chance": 0.11,
+"month": 0.05,
+"name": "TP3 range high",
+"p": 2807.34,
+"rr": 6.9,
+"sell": 0.25,
+"week": 0.0
+},
+{
+"chance": 0.07,
+"month": 0.0,
+"name": "Runner",
+"p": 3577.05,
+"rr": 12.3,
+"sell": 0.25,
+"week": 0.0
+}
+]
+},
+"ETH-2026-12-09-short": {
+"bd_stop": [
+0.452,
+0.45
+],
+"date": "2026-12-09",
+"earlier_stops": 0,
+"entry": 1510.15,
+"grade": "stronger",
+"hi": 1518.35,
+"key": "ETH-2026-12-09-short",
+"live": false,
+"lo": 1243.2,
+"logged": "2026-12-29",
+"progress": {
+"R": 0.02,
+"asof": "2026-12-28",
+"hits": [
+"2026-12-11",
+"2026-12-14",
+null,
+null
+],
+"state": "stopped",
+"stopped": "2026-12-19"
+},
+"side": -1,
+"stop": 1557.16,
+"tps": [
+{
+"chance": 0.54,
+"month": null,
+"name": "TP1 at 0.69",
+"p": 1427.1,
+"rr": 1.8,
+"sell": 0.1,
+"week": null
+},
+{
+"chance": 0.4,
+"month": null,
+"name": "TP2 at 0.5",
+"p": 1373.9,
+"rr": 2.9,
+"sell": 0.2,
+"week": 0.355
+},
+{
+"chance": 0.23,
+"month": null,
+"name": "TP3 range low",
+"p": 1243.2,
+"rr": 5.7,
+"sell": 0.3,
+"week": 0.016
+},
+{
+"chance": 0.18,
+"month": 0.1,
+"name": "Runner",
+"p": 1124.93,
+"rr": 8.2,
+"sell": 0.4,
+"week": 0.0
+}
+]
+},
+"ETH-2026-12-18-short": {
+"bd_stop": [
+0.245,
+0.2
+],
+"date": "2026-12-18",
+"earlier_stops": 0,
+"entry": 1515.79,
+"grade": "normal",
+"hi": 1518.35,
+"key": "ETH-2026-12-18-short",
+"live": false,
+"lo": 1243.2,
+"logged": "2026-12-29",
+"progress": {
+"R": -1.04,
+"asof": "2026-12-28",
+"hits": [
+null,
+null,
+null,
+null
+],
+"state": "stopped",
+"stopped": "2026-12-19"
+},
+"side": -1,
+"stop": 1555.17,
+"tps": [
+{
+"chance": 0.45,
+"month": null,
+"name": "TP1 at 0.69",
+"p": 1427.1,
+"rr": 2.3,
+"sell": 0.25,
+"week": null
+},
+{
+"chance": 0.32,
+"month": null,
+"name": "TP2 at 0.5",
+"p": 1373.9,
+"rr": 3.6,
+"sell": 0.25,
+"week": null
+},
+{
+"chance": 0.18,
+"month": null,
+"name": "TP3 range low",
+"p": 1243.2,
+"rr": 6.9,
+"sell": 0.25,
+"week": 0.019
+},
+{
+"chance": 0.14,
+"month": 0.05,
+"name": "Runner",
+"p": 1124.93,
+"rr": 9.9,
+"sell": 0.25,
+"week": 0.0
+}
+]
+},
+"ETH-2026-12-22-short": {
+"bd_stop": [
+0.662,
+0.25
+],
+"date": "2026-12-22",
+"earlier_stops": 1,
+"entry": 1546.79,
+"grade": "stronger",
+"hi": 1589.97,
+"key": "ETH-2026-12-22-short",
+"live": false,
+"lo": 1243.2,
+"logged": "2026-12-29",
+"progress": {
+"R": -1.03,
+"asof": "2026-12-28",
+"hits": [
+null,
+null,
+null,
+null
+],
+"state": "stopped",
+"stopped": "2026-12-24"
+},
+"side": -1,
+"stop": 1600.42,
+"tps": [
+{
+"chance": 0.52,
+"month": null,
+"name": "TP1 at 0.69",
+"p": 1473.21,
+"rr": 1.4,
+"sell": 0.1,
+"week": null
+},
+{
+"chance": 0.35,
+"month": null,
+"name": "TP2 at 0.5",
+"p": 1405.93,
+"rr": 2.6,
+"sell": 0.2,
+"week": 0.235
+},
+{
+"chance": 0.18,
+"month": null,
+"name": "TP3 range low",
+"p": 1243.2,
+"rr": 5.7,
+"sell": 0.3,
+"week": 0.044
+},
+{
+"chance": 0.14,
+"month": 0.0,
+"name": "Runner",
+"p": 1099.3,
+"rr": 8.3,
+"sell": 0.4,
+"week": 0.015
+}
+]
+},
+"ETH-2026-12-25-short": {
+"bd_stop": [
+0.31,
+0.3
+],
+"date": "2026-12-25",
+"earlier_stops": 2,
+"entry": 1589.23,
+"grade": "normal",
+"hi": 1589.97,
+"key": "ETH-2026-12-25-short",
+"live": false,
+"lo": 1243.2,
+"logged": "2026-12-29",
+"progress": {
+"R": 0.25,
+"asof": "2026-12-28",
+"hits": [
+null,
+null,
+null,
+null
+],
+"state": "open",
+"stopped": null
+},
+"side": -1,
+"stop": 1641.99,
+"tps": [
+{
+"chance": 0.41,
+"month": null,
+"name": "TP1 at 0.69",
+"p": 1473.21,
+"rr": 2.2,
+"sell": 0.25,
+"week": null
+},
+{
+"chance": 0.29,
+"month": null,
+"name": "TP2 at 0.5",
+"p": 1405.93,
+"rr": 3.5,
+"sell": 0.25,
+"week": 0.119
+},
+{
+"chance": 0.16,
+"month": null,
+"name": "TP3 range low",
+"p": 1243.2,
+"rr": 6.6,
+"sell": 0.25,
+"week": 0.0
+},
+{
+"chance": 0.13,
+"month": 0.0,
+"name": "Runner",
+"p": 1099.3,
+"rr": 9.3,
+"sell": 0.25,
+"week": 0.0
+}
+]
+},
+"ETH-2026-12-28-short": {
+"bd_stop": [
+0.6,
+0.2
+],
+"date": "2026-12-28",
+"earlier_stops": 2,
+"entry": 1574.69,
+"grade": "riskier",
+"hi": 1589.97,
+"key": "ETH-2026-12-28-short",
+"live": true,
+"lo": 1243.2,
+"logged": "2026-12-29",
+"progress": {
+"R": -0.06,
+"asof": "2026-12-28",
+"hits": [
+null,
+null,
+null,
+null
+],
+"state": "open",
+"stopped": null
+},
+"side": -1,
+"stop": 1599.73,
+"tps": [
+{
+"chance": 0.31,
+"month": null,
+"name": "TP1 at 0.69",
+"p": 1473.21,
+"rr": 4.1,
+"sell": 0.5,
+"week": 0.493
+},
+{
+"chance": 0.2,
+"month": null,
+"name": "TP2 at 0.5",
+"p": 1405.93,
+"rr": 6.7,
+"sell": 0.25,
+"week": 0.307
+},
+{
+"chance": 0.1,
+"month": null,
+"name": "TP3 range low",
+"p": 1243.2,
+"rr": 13.2,
+"sell": 0.25,
+"week": 0.067
+},
+{
+"chance": 0.08,
+"month": 0.0,
+"name": "Runner",
+"p": 1099.3,
+"rr": 19.0,
+"sell": 0.0,
+"week": 0.027
+}
+]
+}
+}

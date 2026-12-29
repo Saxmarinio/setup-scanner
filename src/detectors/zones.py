@@ -24,7 +24,8 @@ def _alive(c, side, lo, hi, born):
     return not ((x < lo).any() if side == 1 else (x > hi).any())
 
 
-def order_blocks(df, piv=5, swings=(), max_atr=1.5):
+def all_blocks(df, piv=5, swings=(), max_atr=1.5):
+    """Every block there ever was: (side, lo, hi, candle, born, rule)."""
     o, h, l, c, v = (df[k].values.astype(float) for k in ("open", "high", "low", "close", "volume"))
     n, out = len(c), []
     ph = {i + piv: h[i] for i in fractal_pivots(h, piv, piv, "high")}
@@ -55,6 +56,12 @@ def order_blocks(df, piv=5, swings=(), max_atr=1.5):
     # a crash candle is not a 40%-tall block: keep the `max_atr` nearest its extreme
     A = atr(h, l, c, 14)
     out = [(s, a, min(b, a + max_atr * A[i]), i, t, r) if s > 0 else (s, max(a, b - max_atr * A[i]), b, i, t, r) for s, a, b, i, t, r in out]
+    return out
+
+
+def order_blocks(df, piv=5, swings=(), max_atr=1.5):
+    """The ones still open as of the last bar."""
+    c, out = df.close.values.astype(float), all_blocks(df, piv, swings, max_atr)
     rank, best = {"swing": 0, "structure": 1, "volume": 2}, {}
     for s, a, b, i, born, r in sorted(out, key=lambda z: rank[z[5]]):
         if _alive(c, s, a, b, born): best.setdefault((s, i), dict(side=s, lo=float(a), hi=float(b), i=i, rule=r))
