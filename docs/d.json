@@ -1,12 +1,12 @@
 {
- "generated": "2026-12-28 07:36 UTC",
+ "generated": "2026-12-29 07:43 UTC",
  "rows": [
   {
    "symbol": "KSTRBUSDT",
    "dss": {
     "1d": [
-     0.012,
-     0.057
+     0.015,
+     0.048
     ],
     "1w": null,
     "1M": null
@@ -16,8 +16,8 @@
    "symbol": "DJTBUSDT",
    "dss": {
     "1d": [
-     0.074,
-     0.134
+     0.057,
+     0.117
     ],
     "1w": null,
     "1M": null
@@ -27,8 +27,8 @@
    "symbol": "SQQQBUSDT",
    "dss": {
     "1d": [
-     0.081,
-     0.238
+     0.063,
+     0.199
     ],
     "1w": null,
     "1M": null
@@ -38,8 +38,8 @@
    "symbol": "TMFBUSDT",
    "dss": {
     "1d": [
-     0.089,
-     0.245
+     0.069,
+     0.206
     ],
     "1w": null,
     "1M": null
@@ -49,52 +49,52 @@
    "symbol": "UVXYBUSDT",
    "dss": {
     "1d": [
-     0.094,
-     0.255
+     0.073,
+     0.215
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "TSMBUSDT",
-   "dss": {
-    "1d": [
-     0.901,
-     0.758
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "WDCBUSDT",
+   "symbol": "INTWBUSDT",
    "dss": {
     "1d": [
      0.902,
-     0.808
+     0.77
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "PLTRBUSDT",
+   "symbol": "TSLABUSDT",
    "dss": {
     "1d": [
-     0.905,
-     0.746
+     0.902,
+     0.753
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "JPMBUSDT",
+   "symbol": "BRKBBUSDT",
    "dss": {
     "1d": [
      0.906,
-     0.731
+     0.742
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "INTCBUSDT",
+   "dss": {
+    "1d": [
+     0.909,
+     0.777
     ],
     "1w": null,
     "1M": null
@@ -104,136 +104,48 @@
    "symbol": "HIMSBUSDT",
    "dss": {
     "1d": [
-     0.907,
-     0.742
+     0.913,
+     0.78
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "GOOGLBUSDT",
-   "dss": {
-    "1d": [
-     0.908,
-     0.742
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "SPYBUSDT",
-   "dss": {
-    "1d": [
-     0.909,
-     0.74
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "BEBUSDT",
+   "symbol": "TSMBUSDT",
    "dss": {
     "1d": [
      0.913,
-     0.757
+     0.793
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "SECZBUSDT",
+   "symbol": "AAPLBUSDT",
    "dss": {
     "1d": [
-     0.914,
-     0.741
+     0.915,
+     0.739
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "DELLBUSDT",
+   "symbol": "FWDIBUSDT",
    "dss": {
     "1d": [
-     0.918,
-     0.772
+     0.92,
+     0.769
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "MSTRBUSDT",
-   "dss": {
-    "1d": [
-     0.918,
-     0.762
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "NOKBUSDT",
-   "dss": {
-    "1d": [
-     0.922,
-     0.776
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "FLNCBUSDT",
-   "dss": {
-    "1d": [
-     0.923,
-     0.778
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "HOODBUSDT",
-   "dss": {
-    "1d": [
-     0.923,
-     0.776
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "QQQBUSDT",
-   "dss": {
-    "1d": [
-     0.924,
-     0.774
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "HPEBUSDT",
-   "dss": {
-    "1d": [
-     0.926,
-     0.791
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "RDDTBUSDT",
+   "symbol": "PLTRBUSDT",
    "dss": {
     "1d": [
      0.926,
@@ -244,10 +156,65 @@
    }
   },
   {
-   "symbol": "TQQQBUSDT",
+   "symbol": "FLNCBUSDT",
    "dss": {
     "1d": [
      0.927,
+     0.811
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "JPMBUSDT",
+   "dss": {
+    "1d": [
+     0.927,
+     0.774
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "RDDTBUSDT",
+   "dss": {
+    "1d": [
+     0.928,
+     0.817
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "GOOGLBUSDT",
+   "dss": {
+    "1d": [
+     0.929,
+     0.784
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "HOODBUSDT",
+   "dss": {
+    "1d": [
+     0.929,
+     0.81
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "SPYBUSDT",
+   "dss": {
+    "1d": [
+     0.929,
      0.782
     ],
     "1w": null,
@@ -255,11 +222,77 @@
    }
   },
   {
-   "symbol": "AGPUBUSDT",
+   "symbol": "SECZBUSDT",
    "dss": {
     "1d": [
-     0.929,
-     0.775
+     0.931,
+     0.783
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "BEBUSDT",
+   "dss": {
+    "1d": [
+     0.932,
+     0.796
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "DELLBUSDT",
+   "dss": {
+    "1d": [
+     0.932,
+     0.807
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "USDEBUSDT",
+   "dss": {
+    "1d": [
+     0.932,
+     0.966
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "HPEBUSDT",
+   "dss": {
+    "1d": [
+     0.937,
+     0.824
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "MSTRBUSDT",
+   "dss": {
+    "1d": [
+     0.937,
+     0.801
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "NOKBUSDT",
+   "dss": {
+    "1d": [
+     0.939,
+     0.812
     ],
     "1w": null,
     "1M": null
@@ -269,41 +302,19 @@
    "symbol": "CRCLBUSDT",
    "dss": {
     "1d": [
-     0.929,
-     0.821
+     0.941,
+     0.848
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "GEVBUSDT",
+   "symbol": "QQQBUSDT",
    "dss": {
     "1d": [
-     0.93,
-     0.785
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "VSTBUSDT",
-   "dss": {
-    "1d": [
-     0.93,
-     0.797
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "NVDABUSDT",
-   "dss": {
-    "1d": [
-     0.933,
-     0.785
+     0.941,
+     0.811
     ],
     "1w": null,
     "1M": null
@@ -313,30 +324,52 @@
    "symbol": "SMCIBUSDT",
    "dss": {
     "1d": [
-     0.933,
-     0.8
+     0.942,
+     0.831
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "STXBUSDT",
+   "symbol": "TQQQBUSDT",
    "dss": {
     "1d": [
-     0.933,
-     0.797
+     0.943,
+     0.818
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "AMZNBUSDT",
+   "symbol": "VSTBUSDT",
    "dss": {
     "1d": [
-     0.934,
-     0.8
+     0.943,
+     0.829
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "AGPUBUSDT",
+   "dss": {
+    "1d": [
+     0.945,
+     0.813
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "GEVBUSDT",
+   "dss": {
+    "1d": [
+     0.945,
+     0.821
     ],
     "1w": null,
     "1M": null
@@ -346,52 +379,8 @@
    "symbol": "CRWVBUSDT",
    "dss": {
     "1d": [
-     0.934,
-     0.796
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "GSBUSDT",
-   "dss": {
-    "1d": [
-     0.934,
-     0.798
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "MSFTBUSDT",
-   "dss": {
-    "1d": [
-     0.934,
-     0.79
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "BOTBUSDT",
-   "dss": {
-    "1d": [
-     0.935,
-     0.792
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "QCOMBUSDT",
-   "dss": {
-    "1d": [
-     0.935,
-     0.79
+     0.948,
+     0.83
     ],
     "1w": null,
     "1M": null
@@ -401,8 +390,85 @@
    "symbol": "NFLXBUSDT",
    "dss": {
     "1d": [
-     0.938,
-     0.834
+     0.948,
+     0.859
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "NVDABUSDT",
+   "dss": {
+    "1d": [
+     0.948,
+     0.821
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "STXBUSDT",
+   "dss": {
+    "1d": [
+     0.948,
+     0.83
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "AMZNBUSDT",
+   "dss": {
+    "1d": [
+     0.949,
+     0.833
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "BOTBUSDT",
+   "dss": {
+    "1d": [
+     0.949,
+     0.827
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "GSBUSDT",
+   "dss": {
+    "1d": [
+     0.949,
+     0.831
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "MSFTBUSDT",
+   "dss": {
+    "1d": [
+     0.949,
+     0.825
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "QCOMBUSDT",
+   "dss": {
+    "1d": [
+     0.95,
+     0.826
     ],
     "1w": null,
     "1M": null
@@ -412,8 +478,8 @@
    "symbol": "BMNRBUSDT",
    "dss": {
     "1d": [
-     0.943,
-     0.819
+     0.954,
+     0.849
     ],
     "1w": null,
     "1M": null
@@ -423,8 +489,8 @@
    "symbol": "MDBBUSDT",
    "dss": {
     "1d": [
-     0.947,
-     0.82
+     0.955,
+     0.85
     ],
     "1w": null,
     "1M": null
@@ -434,8 +500,8 @@
    "symbol": "SHAZBUSDT",
    "dss": {
     "1d": [
-     0.954,
-     0.889
+     0.962,
+     0.906
     ],
     "1w": null,
     "1M": null
@@ -445,30 +511,8 @@
    "symbol": "BNCBUSDT",
    "dss": {
     "1d": [
-     0.957,
-     0.869
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "ADBEBUSDT",
-   "dss": {
-    "1d": [
-     0.969,
+     0.967,
      0.89
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "CYPHBUSDT",
-   "dss": {
-    "1d": [
-     0.979,
-     0.95
     ],
     "1w": null,
     "1M": null
@@ -478,7 +522,29 @@
    "symbol": "APPBUSDT",
    "dss": {
     "1d": [
-     0.985,
+     0.97,
+     0.961
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "ADBEBUSDT",
+   "dss": {
+    "1d": [
+     0.976,
+     0.909
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "CYPHBUSDT",
+   "dss": {
+    "1d": [
+     0.984,
      0.958
     ],
     "1w": null,
@@ -489,19 +555,8 @@
    "symbol": "AVGOBUSDT",
    "dss": {
     "1d": [
-     0.988,
-     0.966
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "USDEBUSDT",
-   "dss": {
-    "1d": [
-     0.989,
-     0.976
+     0.991,
+     0.972
     ],
     "1w": null,
     "1M": null
@@ -511,8 +566,8 @@
    "symbol": "SOXSBUSDT",
    "dss": {
     "1d": [
-     0.111,
-     0.235
+     0.104,
+     0.206
     ],
     "1w": null,
     "1M": null
@@ -522,8 +577,8 @@
    "symbol": "SNXXBUSDT",
    "dss": {
     "1d": [
-     0.158,
-     0.411
+     0.123,
+     0.347
     ],
     "1w": null,
     "1M": null
@@ -533,8 +588,8 @@
    "symbol": "MUBUSDT",
    "dss": {
     "1d": [
-     0.232,
-     0.504
+     0.181,
+     0.433
     ],
     "1w": null,
     "1M": null
@@ -544,8 +599,8 @@
    "symbol": "COHRBUSDT",
    "dss": {
     "1d": [
-     0.236,
-     0.442
+     0.184,
+     0.385
     ],
     "1w": null,
     "1M": null
@@ -555,19 +610,8 @@
    "symbol": "MUUBUSDT",
    "dss": {
     "1d": [
-     0.25,
-     0.501
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "SKDDBUSDT",
-   "dss": {
-    "1d": [
-     0.307,
-     0.376
+     0.194,
+     0.433
     ],
     "1w": null,
     "1M": null
@@ -577,19 +621,8 @@
    "symbol": "RKLBBUSDT",
    "dss": {
     "1d": [
-     0.334,
-     0.475
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "AMCBUSDT",
-   "dss": {
-    "1d": [
-     0.361,
-     0.339
+     0.259,
+     0.427
     ],
     "1w": null,
     "1M": null
@@ -599,8 +632,8 @@
    "symbol": "SPCXBUSDT",
    "dss": {
     "1d": [
-     0.394,
-     0.693
+     0.307,
+     0.607
     ],
     "1w": null,
     "1M": null
@@ -610,8 +643,52 @@
    "symbol": "LITEBUSDT",
    "dss": {
     "1d": [
-     0.423,
-     0.615
+     0.329,
+     0.552
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "SKDDBUSDT",
+   "dss": {
+    "1d": [
+     0.369,
+     0.374
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "MVLLBUSDT",
+   "dss": {
+    "1d": [
+     0.398,
+     0.574
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "AMCBUSDT",
+   "dss": {
+    "1d": [
+     0.43,
+     0.359
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "MRVLBUSDT",
+   "dss": {
+    "1d": [
+     0.436,
+     0.595
     ],
     "1w": null,
     "1M": null
@@ -621,8 +698,19 @@
    "symbol": "AMATBUSDT",
    "dss": {
     "1d": [
+     0.451,
+     0.542
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "SKUUBUSDT",
+   "dss": {
+    "1d": [
      0.498,
-     0.568
+     0.567
     ],
     "1w": null,
     "1M": null
@@ -749,121 +837,11 @@
    }
   },
   {
-   "symbol": "MVLLBUSDT",
-   "dss": {
-    "1d": [
-     0.512,
-     0.625
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "BABABUSDT",
-   "dss": {
-    "1d": [
-     0.533,
-     0.328
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "EWYBUSDT",
-   "dss": {
-    "1d": [
-     0.537,
-     0.289
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "MRVLBUSDT",
-   "dss": {
-    "1d": [
-     0.549,
-     0.641
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "BSPBUSDT",
-   "dss": {
-    "1d": [
-     0.565,
-     0.583
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "MRNABUSDT",
-   "dss": {
-    "1d": [
-     0.566,
-     0.318
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
    "symbol": "DRAMBUSDT",
    "dss": {
     "1d": [
-     0.576,
-     0.553
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "PDDBUSDT",
-   "dss": {
-    "1d": [
-     0.577,
-     0.416
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "SKUUBUSDT",
-   "dss": {
-    "1d": [
-     0.582,
-     0.587
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "CRMBUSDT",
-   "dss": {
-    "1d": [
-     0.587,
-     0.307
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "AXTIBUSDT",
-   "dss": {
-    "1d": [
-     0.612,
-     0.62
+     0.502,
+     0.542
     ],
     "1w": null,
     "1M": null
@@ -873,8 +851,8 @@
    "symbol": "ALABBUSDT",
    "dss": {
     "1d": [
-     0.62,
-     0.655
+     0.529,
+     0.627
     ],
     "1w": null,
     "1M": null
@@ -884,8 +862,41 @@
    "symbol": "SKHYBUSDT",
    "dss": {
     "1d": [
-     0.624,
-     0.606
+     0.547,
+     0.593
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "AXTIBUSDT",
+   "dss": {
+    "1d": [
+     0.548,
+     0.604
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "BSPBUSDT",
+   "dss": {
+    "1d": [
+     0.566,
+     0.579
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "BABABUSDT",
+   "dss": {
+    "1d": [
+     0.57,
+     0.382
     ],
     "1w": null,
     "1M": null
@@ -895,30 +906,8 @@
    "symbol": "AAOIBUSDT",
    "dss": {
     "1d": [
-     0.628,
-     0.584
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "ASMLBUSDT",
-   "dss": {
-    "1d": [
-     0.652,
-     0.744
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "WENBUSDT",
-   "dss": {
-    "1d": [
-     0.674,
-     0.452
+     0.587,
+     0.585
     ],
     "1w": null,
     "1M": null
@@ -928,30 +917,63 @@
    "symbol": "QNTBUSDT",
    "dss": {
     "1d": [
-     0.678,
-     0.66
+     0.605,
+     0.648
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "LLYBUSDT",
+   "symbol": "MRNABUSDT",
    "dss": {
     "1d": [
-     0.686,
-     0.413
+     0.607,
+     0.382
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "ZMBUSDT",
+   "symbol": "ASMLBUSDT",
    "dss": {
     "1d": [
-     0.698,
-     0.442
+     0.615,
+     0.716
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "EWYBUSDT",
+   "dss": {
+    "1d": [
+     0.64,
+     0.367
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "PDDBUSDT",
+   "dss": {
+    "1d": [
+     0.671,
+     0.472
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "CRMBUSDT",
+   "dss": {
+    "1d": [
+     0.679,
+     0.39
     ],
     "1w": null,
     "1M": null
@@ -961,7 +983,7 @@
    "symbol": "NBISBUSDT",
    "dss": {
     "1d": [
-     0.716,
+     0.684,
      0.684
     ],
     "1w": null,
@@ -969,22 +991,11 @@
    }
   },
   {
-   "symbol": "IBMBUSDT",
+   "symbol": "WENBUSDT",
    "dss": {
     "1d": [
-     0.722,
-     0.482
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "SNDKBUSDT",
-   "dss": {
-    "1d": [
-     0.756,
-     0.654
+     0.724,
+     0.512
     ],
     "1w": null,
     "1M": null
@@ -994,52 +1005,19 @@
    "symbol": "ASTSBUSDT",
    "dss": {
     "1d": [
-     0.758,
-     0.679
+     0.733,
+     0.691
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "SOXLBUSDT",
+   "symbol": "ZMBUSDT",
    "dss": {
     "1d": [
-     0.789,
-     0.726
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "USARBUSDT",
-   "dss": {
-    "1d": [
-     0.793,
-     0.544
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "GMEBUSDT",
-   "dss": {
-    "1d": [
-     0.799,
-     0.548
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "PENGBUSDT",
-   "dss": {
-    "1d": [
-     0.8,
-     0.71
+     0.739,
+     0.508
     ],
     "1w": null,
     "1M": null
@@ -1049,19 +1027,63 @@
    "symbol": "CBRSBUSDT",
    "dss": {
     "1d": [
-     0.809,
-     0.764
+     0.744,
+     0.759
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "KORUBUSDT",
+   "symbol": "SNDKBUSDT",
    "dss": {
     "1d": [
-     0.812,
-     0.587
+     0.752,
+     0.676
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "LLYBUSDT",
+   "dss": {
+    "1d": [
+     0.755,
+     0.489
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "SOXLBUSDT",
+   "dss": {
+    "1d": [
+     0.776,
+     0.737
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "IBMBUSDT",
+   "dss": {
+    "1d": [
+     0.783,
+     0.549
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "PENGBUSDT",
+   "dss": {
+    "1d": [
+     0.783,
+     0.727
     ],
     "1w": null,
     "1M": null
@@ -1071,19 +1093,8 @@
    "symbol": "CRDOBUSDT",
    "dss": {
     "1d": [
-     0.814,
-     0.735
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "SMHBUSDT",
-   "dss": {
-    "1d": [
-     0.825,
-     0.736
+     0.791,
+     0.748
     ],
     "1w": null,
     "1M": null
@@ -1093,129 +1104,19 @@
    "symbol": "GLWBUSDT",
    "dss": {
     "1d": [
-     0.826,
-     0.724
+     0.818,
+     0.745
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "COINBUSDT",
+   "symbol": "SMHBUSDT",
    "dss": {
     "1d": [
-     0.827,
-     0.67
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "GPROBUSDT",
-   "dss": {
-    "1d": [
-     0.846,
-     0.623
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "CRWDBUSDT",
-   "dss": {
-    "1d": [
-     0.865,
-     0.67
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "PYPLBUSDT",
-   "dss": {
-    "1d": [
-     0.865,
-     0.651
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "IRENBUSDT",
-   "dss": {
-    "1d": [
-     0.87,
-     0.721
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "AMDBUSDT",
-   "dss": {
-    "1d": [
-     0.872,
-     0.786
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "INTWBUSDT",
-   "dss": {
-    "1d": [
-     0.875,
-     0.732
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "BBBUSDT",
-   "dss": {
-    "1d": [
-     0.876,
-     0.706
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "BRKBBUSDT",
-   "dss": {
-    "1d": [
-     0.879,
-     0.695
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "ARMBUSDT",
-   "dss": {
-    "1d": [
-     0.88,
-     0.79
-    ],
-    "1w": null,
-    "1M": null
-   }
-  },
-  {
-   "symbol": "INTCBUSDT",
-   "dss": {
-    "1d": [
-     0.883,
-     0.74
+     0.823,
+     0.756
     ],
     "1w": null,
     "1M": null
@@ -1225,30 +1126,41 @@
    "symbol": "ORCLBUSDT",
    "dss": {
     "1d": [
-     0.888,
-     0.856
+     0.825,
+     0.849
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "AAPLBUSDT",
+   "symbol": "GMEBUSDT",
    "dss": {
     "1d": [
-     0.891,
-     0.689
+     0.835,
+     0.611
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "FWDIBUSDT",
+   "symbol": "USARBUSDT",
    "dss": {
     "1d": [
-     0.897,
-     0.725
+     0.839,
+     0.61
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "KORUBUSDT",
+   "dss": {
+    "1d": [
+     0.853,
+     0.646
     ],
     "1w": null,
     "1M": null
@@ -1258,19 +1170,107 @@
    "symbol": "METABUSDT",
    "dss": {
     "1d": [
-     0.897,
-     0.888
+     0.857,
+     0.881
     ],
     "1w": null,
     "1M": null
    }
   },
   {
-   "symbol": "TSLABUSDT",
+   "symbol": "AMDBUSDT",
    "dss": {
     "1d": [
-     0.897,
-     0.711
+     0.865,
+     0.804
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "COINBUSDT",
+   "dss": {
+    "1d": [
+     0.866,
+     0.713
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "ARMBUSDT",
+   "dss": {
+    "1d": [
+     0.872,
+     0.808
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "WDCBUSDT",
+   "dss": {
+    "1d": [
+     0.879,
+     0.824
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "GPROBUSDT",
+   "dss": {
+    "1d": [
+     0.88,
+     0.68
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "BBBUSDT",
+   "dss": {
+    "1d": [
+     0.894,
+     0.748
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "CRWDBUSDT",
+   "dss": {
+    "1d": [
+     0.895,
+     0.72
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "PYPLBUSDT",
+   "dss": {
+    "1d": [
+     0.895,
+     0.705
+    ],
+    "1w": null,
+    "1M": null
+   }
+  },
+  {
+   "symbol": "IRENBUSDT",
+   "dss": {
+    "1d": [
+     0.899,
+     0.761
     ],
     "1w": null,
     "1M": null
