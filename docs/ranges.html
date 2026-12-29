@@ -16,7 +16,7 @@ h1{font-size:16px;margin:0;font-weight:600}.dim{color:var(--dim)}.up{color:var(-
 #rows{overflow:auto;flex:1}
 .row{display:grid;grid-template-columns:1fr auto;gap:1px 8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #1e222d;padding:7px 11px;cursor:pointer}
 .row:hover{background:#181c27}.row.on{background:#222839}
-.row b{font-size:13.5px}.r{text-align:right}.row small{color:var(--dim);font-size:11.5px}
+.row b{font-size:13.5px;margin-right:5px}.row .tag{display:inline-block;white-space:nowrap;margin:0 5px 1px 0}.row .r b{margin:0}.row .r .tag{margin-right:0}.r{text-align:right}.row small{color:var(--dim);font-size:11.5px}
 .tag{font-size:10.5px;padding:1px 6px;border-radius:3px;background:#262b38;color:#b6bcc8;margin-left:5px}
 .tag.at{background:#4a3510;color:#ffc46b}.tag.near{background:#1d3350;color:#8cc0ff}.tag.L{background:#14532d;color:#86efac;font-weight:600}.tag.S{background:#5b1a1a;color:#ffb0ae;font-weight:600}.tag.N{background:#262b38;color:#8b909c}
 .vd{border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:9px 10px;margin-bottom:8px}.vd h4{margin:0 0 6px;font-size:16px}.bar{display:grid;grid-template-columns:44px 1fr 30px;gap:8px;align-items:center;margin:4px 0}.bar i{display:block;height:8px;border-radius:2px;background:#262b38;position:relative;overflow:hidden}.bar i b{position:absolute;inset:0 auto 0 0}.bar i:after{content:'';position:absolute;left:75%;top:0;bottom:0;width:1px;background:#fff}
@@ -54,14 +54,14 @@ const FL={all:['All',r=>1],go:['Trade',r=>r.side],L:['Long',r=>r.side>0],S:['Sho
 if(!FL[flt])flt='all';
 const FS={0.31:['#22c55e',''],0.5:['#ff4343',''],0.618:['#ffffff','6 4'],0.69:['#7d8596','2 4']};
 const tfs=b=>'<span class=tf>'+['Y','M','W','D','4H'].map(t=>`<i class=${b.tf[t]>0?'u':b.tf[t]<0?'d':'n'} title="${t}: last closed candle ${b.tf[t]>0?'green':b.tf[t]<0?'red':'n/a'}">${t}</i>`).join('')+'</span>';
-const nm=s=>s.replace(/USDT$/,''),ST={at:'at entry',near:'near',wait:'waiting',passed:'passed',dead:'invalid'};
+const nm=s=>s.replace(/USDT$|=F$/,''),lb=r=>r.name&&r.name!=nm(r.s)?`${r.name} (${nm(r.s)})`:nm(r.s),ST={at:'at entry',near:'near',wait:'waiting',passed:'passed',dead:'invalid'};
 function rows(){
  $('#f').innerHTML=`<input placeholder="Search" value="${E(q)}" aria-label="Search assets">`+Object.entries(FL).map(([k,v])=>`<button class="b ${flt==k?'on':''}" data-k=${k}>${v[0]} ${IDX.rows.filter(v[1]).length}</button>`).join('');
  $('#f input').oninput=e=>{q=e.target.value;draw()};
  $('#f').querySelectorAll('button').forEach(b=>b.onclick=()=>{flt=b.dataset.k;store('flt',flt);rows()});draw()}
 function draw(){
- const L=IDX.rows.filter(FL[flt][1]).filter(r=>(r.s+' '+r.name).toLowerCase().includes(q.toLowerCase()));
- $('#rows').innerHTML=L.map(r=>{const n=r.next;return `<button class="row ${r.s==cur?'on':''}" data-s="${E(r.s)}"><span><b>${E(r.name||nm(r.s))}</b><span class=tag>${r.status.toLowerCase()}${r.age!=null?` ${r.age}d${r.avg?' / avg '+r.avg:''}`:''}</span>${r.conf!=null?`<span class=tag>break ${r.conf}</span>`:''}${r.risk?'<span class="tag at">time line</span>':''}${r.ticket&&r.ticket.length?`<span class="tag ${r.ticket[0]>0?'L':'S'}">ticket: ${r.ticket[0]>0?'long':'short'}</span>`:''}</span>
+ const L=IDX.rows.filter(FL[flt][1]).filter(r=>(r.s+' '+lb(r)).toLowerCase().includes(q.toLowerCase()));
+ $('#rows').innerHTML=L.map(r=>{const n=r.next;return `<button class="row ${r.s==cur?'on':''}" data-s="${E(r.s)}"><span><b>${E(lb(r))}</b><span class=tag>${r.status.toLowerCase()}${r.age!=null?` ${r.age}d${r.avg?' / avg '+r.avg:''}`:''}</span>${r.conf!=null?`<span class=tag>break ${r.conf}</span>`:''}${r.risk?'<span class="tag at">time line</span>':''}${r.ticket&&r.ticket.length?`<span class="tag ${r.ticket[0]>0?'L':'S'}">ticket: ${r.ticket[0]>0?'long':'short'}</span>`:''}</span>
  <span class=r><span class="tag ${r.side>0?'L':r.side<0?'S':'N'}">${r.side>0?'LONG':r.side<0?'SHORT':'no trade'}</span> <b title="score out of 10">${r.score.toFixed(1)}</b></span>
  <small>${r.side?'':r.lean?`leans <span class=${r.lean>0?'up':'dn'}>${r.lean>0?'long':'short'}</span> · `:'no lean · '}${n?`${E(n.name)} ${n.state=='at'?'now':Math.abs(n.dist).toFixed(1)+' ATR away'}`:'no range'}</small>
  <span class=r>${tfs(r.bias)}</span></button>`}).join('')||'<p class=dim style="padding:12px">Nothing matches this filter.</p>';
@@ -71,7 +71,7 @@ async function open_(s){cur=s;try{history.replaceState(0,'','#'+s)}catch(e){}
  try{D=I?I.full[s]:await(await fetch('ranges/'+encodeURIComponent(s)+'.json')).json()}catch(e){$('#side').textContent='Could not load '+s;return}
  if(s!=cur)return;top_();side();chart()}
 function top_(){const r=D.range,b=D.bias;
- $('#top').innerHTML=`<h2>${E(D.name||nm(D.s))}</h2><b>${num(D.price)}</b>${tfs(b)}<span>Bias <b class=${b.side>0?'up':b.side<0?'dn':''}>${b.word}</b> <span class=dim>${b.agree} of ${b.of} in a row agree</span></span>
+ $('#top').innerHTML=`<h2>${E(lb(D))}</h2><b>${num(D.price)}</b>${tfs(b)}<span>Bias <b class=${b.side>0?'up':b.side<0?'dn':''}>${b.word}</b> <span class=dim>${b.agree} of ${b.of} in a row agree</span></span>
  <span>${r?`${D.status[0]+D.status.slice(1).toLowerCase()} range <b>${num(r.lo)} – ${num(r.hi)}</b> <span class=dim>(${((r.hi/r.lo-1)*100).toFixed(1)}%)</span> <b>day ${D.age}</b> <span class=dim>${D.spans?`this asset averages ${D.spans.mean}d (${D.spans.n} past ranges, usually ${D.spans.lo}–${D.spans.hi}d)`:'no finished ranges to compare'}</span>`:D.forming?`Forming: ${D.forming.t=='L'?'bounced off':'dropped from'} <b>${num(D.forming.p[1])}</b>`:D.brk?'':'Trending, no range'}</span>
  ${D.brk?`<span>Broke <b class=${D.brk.dir>0?'up':'dn'}>${D.brk.dir>0?'above '+num(D.brk.hi):'below '+num(D.brk.lo)}</b> on ${D.brk.since}, confidence <b>${D.brk.conf}</b>, ${D.brk.retests?'retest used':'no retest yet'}</span>`:''}${D.risk?`<span class=amb>${E(D.risk)}</span>`:''}<a target=_blank rel=noopener href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(D.tv)}&interval=D">TradingView</a>
  <div id=lay>${[[90,'90d'],[0,'Fit range'],[999,'All']].map(x=>`<button class="b ${span==x[0]?'on':''}" data-n=${x[0]}>${x[1]}</button>`).join('')}<span style="width:6px"></span>${Object.entries(LAY).map(([k,v])=>`<button class="b ${lay[k]?'on':''}" data-l=${k} aria-pressed=${!!lay[k]}>${v}</button>`).join('')}</div>`;

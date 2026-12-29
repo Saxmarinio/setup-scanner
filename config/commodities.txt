@@ -1,21 +1,21 @@
 # Commodity futures (Yahoo continuous contract  |  TradingView symbol  |  name)
 # Tier E scans these on the daily: compression + divergence + DSS.
 # Edit freely - one per line, "YAHOO_TICKER  TV_SYMBOL  NAME".
-ZW=F  CBOT:ZW1!    wheat
-ZC=F  CBOT:ZC1!    corn
-ZS=F  CBOT:ZS1!    soybeans
-ZL=F  CBOT:ZL1!    soybean-oil
-KC=F  ICEUS:KC1!   coffee
-SB=F  ICEUS:SB1!   sugar
-CC=F  ICEUS:CC1!   cocoa
-CT=F  ICEUS:CT1!   cotton
-OJ=F  ICEUS:OJ1!   orange-juice
-CL=F  TVC:USOIL    wti-crude
-BZ=F  TVC:UKOIL    brent-crude
-NG=F  NYMEX:NG1!   natural-gas
-GC=F  COMEX:GC1!   gold
-SI=F  COMEX:SI1!   silver
-HG=F  COMEX:HG1!   copper
-PL=F  NYMEX:PL1!   platinum
-LE=F  CME:LE1!     live-cattle
-HE=F  CME:HE1!     lean-hogs
+ZW=F  CBOT:ZW1!    Wheat
+ZC=F  CBOT:ZC1!    Corn
+ZS=F  CBOT:ZS1!    Soybeans
+ZL=F  CBOT:ZL1!    Soybean Oil
+KC=F  ICEUS:KC1!   Coffee
+SB=F  ICEUS:SB1!   Sugar
+CC=F  ICEUS:CC1!   Cocoa
+CT=F  ICEUS:CT1!   Cotton
+OJ=F  ICEUS:OJ1!   Orange Juice
+CL=F  TVC:USOIL    WTI Crude
+BZ=F  TVC:UKOIL    Brent Crude
+NG=F  NYMEX:NG1!   Natural Gas
+GC=F  COMEX:GC1!   Gold
+SI=F  COMEX:SI1!   Silver
+HG=F  COMEX:HG1!   Copper
+PL=F  NYMEX:PL1!   Platinum
+LE=F  CME:LE1!     Live Cattle
+HE=F  CME:HE1!     Lean Hogs

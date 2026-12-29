@@ -49,6 +49,8 @@ def universe(only):
         if p and not p[0].startswith("#"):
             u.append(dict(s=p[0], kind="equity", tv=p[1] if len(p) > 1 else p[0],
                           name=p[2].strip() if len(p) > 2 else ""))
+    names = yaml.safe_load(open("config/ranges.yaml", encoding="utf-8"))["names"]
+    for x in u: x["name"] = x["name"] or names.get(x["s"], "")
     return u
 
 
