@@ -1,31 +1,93 @@
 {
- "generated": "2026-12-26 01:52 UTC",
+ "generated": "2026-12-29 04:03 UTC",
  "groups": {
   "compression (1d)": [],
   "divergence (1d)": [
    {
-    "symbol": "SOXS",
+    "symbol": "BABA",
     "tf": "1d",
     "state": "divergence",
-    "detail": "channel %B, fired 0 bars ago",
+    "detail": "roofed RSI, fired 0 bars ago",
     "bars_since": 0,
     "margin_excess": 0.0,
-    "invalidation": 32.060001,
-    "tv_symbol": "SOXS",
+    "invalidation": 82.160004,
+    "tv_symbol": "BABA",
     "htf_favourable": false,
     "score": 0.575,
     "dss": {
      "1d": [
-      0.183,
-      0.285
+      0.314,
+      0.433
      ],
      "1w": [
-      0.698,
-      0.815
+      0.05,
+      0.164
      ],
      "1M": [
-      0.136,
-      0.096
+      0.07,
+      0.229
+     ]
+    },
+    "trend": {
+     "1h": "none",
+     "1d": "none",
+     "1w": "none"
+    }
+   },
+   {
+    "symbol": "GPRO",
+    "tf": "1d",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 0 bars ago",
+    "bars_since": 0,
+    "margin_excess": 0.0,
+    "invalidation": 0.445,
+    "tv_symbol": "GPRO",
+    "htf_favourable": false,
+    "score": 0.575,
+    "dss": {
+     "1d": [
+      0.653,
+      0.503
+     ],
+     "1w": [
+      0.249,
+      0.373
+     ],
+     "1M": [
+      0.208,
+      0.416
+     ]
+    },
+    "trend": {
+     "1h": "none",
+     "1d": "none",
+     "1w": "none"
+    }
+   },
+   {
+    "symbol": "SOXS",
+    "tf": "1d",
+    "state": "divergence",
+    "detail": "channel %B, fired 1 bars ago",
+    "bars_since": 1,
+    "margin_excess": 0.0,
+    "invalidation": 32.060001,
+    "tv_symbol": "SOXS",
+    "htf_favourable": false,
+    "score": 0.495,
+    "dss": {
+     "1d": [
+      0.143,
+      0.253
+     ],
+     "1w": [
+      0.609,
+      0.769
+     ],
+     "1M": [
+      0.133,
+      0.095
      ]
     },
     "trend": {
@@ -38,21 +100,21 @@
     "symbol": "AGPU",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 1 bars ago",
-    "bars_since": 1,
+    "detail": "roofed RSI, fired 2 bars ago",
+    "bars_since": 2,
     "margin_excess": 0.0,
     "invalidation": 4.647,
     "tv_symbol": "AGPU",
     "htf_favourable": false,
-    "score": 0.475,
+    "score": 0.415,
     "dss": {
      "1d": [
-      0.621,
-      0.37
+      0.705,
+      0.444
      ],
      "1w": [
-      0.07,
-      0.233
+      0.055,
+      0.193
      ],
      "1M": [
       0.854,
@@ -60,7 +122,7 @@
      ]
     },
     "trend": {
-     "1h": "none",
+     "1h": "up",
      "1d": "none",
      "1w": "none"
     }
@@ -69,21 +131,21 @@
     "symbol": "ASTS",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 1 bars ago",
-    "bars_since": 1,
+    "detail": "roofed RSI, fired 2 bars ago",
+    "bars_since": 2,
     "margin_excess": 0.0,
     "invalidation": 21.742001,
     "tv_symbol": "ASTS",
     "htf_favourable": false,
-    "score": 0.475,
+    "score": 0.415,
     "dss": {
      "1d": [
-      0.747,
-      0.636
+      0.761,
+      0.664
      ],
      "1w": [
-      0.093,
-      0.049
+      0.137,
+      0.068
      ],
      "1M": [
       0.123,
@@ -100,26 +162,26 @@
     "symbol": "BMNR",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 1 bars ago",
-    "bars_since": 1,
+    "detail": "roofed RSI, fired 2 bars ago",
+    "bars_since": 2,
     "margin_excess": 0.0,
     "invalidation": 10.05,
     "tv_symbol": "BMNR",
     "htf_favourable": false,
-    "score": 0.475,
+    "score": 0.415,
     "dss": {
      "1d": [
-      0.837,
-      0.672
+      0.873,
+      0.717
      ],
      "1w": [
-      0.115,
-      0.308
+      0.094,
+      0.261
      ],
      "1M": null
     },
     "trend": {
-     "1h": "none",
+     "1h": "up",
      "1d": "none",
      "1w": "none"
     }
@@ -128,21 +190,21 @@
     "symbol": "EWJ",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 1 bars ago",
-    "bars_since": 1,
+    "detail": "roofed RSI, fired 2 bars ago",
+    "bars_since": 2,
     "margin_excess": 0.0,
     "invalidation": 84.470001,
     "tv_symbol": "EWJ",
     "htf_favourable": false,
-    "score": 0.475,
+    "score": 0.415,
     "dss": {
      "1d": [
-      0.529,
-      0.482
+      0.624,
+      0.514
      ],
      "1w": [
-      0.088,
-      0.237
+      0.077,
+      0.202
      ],
      "1M": [
       0.28,
@@ -159,87 +221,25 @@
     "symbol": "EWZ",
     "tf": "1d",
     "state": "divergence",
-    "detail": "roofed RSI, fired 1 bars ago",
-    "bars_since": 1,
+    "detail": "roofed RSI, fired 2 bars ago",
+    "bars_since": 2,
     "margin_excess": 0.0,
     "invalidation": 28.58,
     "tv_symbol": "EWZ",
     "htf_favourable": false,
-    "score": 0.475,
+    "score": 0.415,
     "dss": {
      "1d": [
-      0.398,
-      0.392
+      0.494,
+      0.415
      ],
      "1w": [
-      0.143,
-      0.356
+      0.111,
+      0.302
      ],
      "1M": [
       0.316,
       0.585
-     ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "GOOGL",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 1 bars ago",
-    "bars_since": 1,
-    "margin_excess": 0.0,
-    "invalidation": 259.0,
-    "tv_symbol": "GOOGL",
-    "htf_favourable": false,
-    "score": 0.475,
-    "dss": {
-     "1d": [
-      0.712,
-      0.59
-     ],
-     "1w": [
-      0.08,
-      0.085
-     ],
-     "1M": [
-      0.344,
-      0.599
-     ]
-    },
-    "trend": {
-     "1h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "HOOD",
-    "tf": "1d",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 1 bars ago",
-    "bars_since": 1,
-    "margin_excess": 0.0,
-    "invalidation": 62.900002,
-    "tv_symbol": "HOOD",
-    "htf_favourable": false,
-    "score": 0.475,
-    "dss": {
-     "1d": [
-      0.871,
-      0.788
-     ],
-     "1w": [
-      0.066,
-      0.183
-     ],
-     "1M": [
-      0.05,
-      0.164
      ]
     },
     "trend": {
