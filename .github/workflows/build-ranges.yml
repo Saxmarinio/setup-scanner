@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # newest commit, not the one from when this run was queued
       - uses: actions/setup-python@v5
         with: {python-version: "3.11", cache: pip}
       - run: pip install -r requirements.txt
@@ -36,7 +38,7 @@ jobs:
           fi
           git commit -m "ranges $(date -u +%F_%H:%M)"
           for i in 1 2 3; do
-            if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push; then
+            if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
               exit 0
             fi
             git rebase --abort 2>/dev/null || true
