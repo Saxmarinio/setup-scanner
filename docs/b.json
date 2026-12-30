@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30 06:33 UTC",
+ "generated": "2026-12-30 16:08 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
   "divergence (4h)": [
@@ -7,13 +7,13 @@
     "symbol": "CKBUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 1 bars ago",
-    "bars_since": 1,
+    "detail": "roofed RSI, fired 4 bars ago",
+    "bars_since": 4,
     "margin_excess": 0.0,
     "invalidation": 0.00115,
     "tv_symbol": "BINANCE:CKBUSDT",
     "htf_favourable": false,
-    "score": 0.575,
+    "score": 0.375,
     "dss": {
      "1d": [
       0.044,
@@ -29,103 +29,7 @@
      ]
     },
     "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "BEAMXUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 3 bars ago",
-    "bars_since": 3,
-    "margin_excess": 0.0,
-    "invalidation": 0.003232,
-    "tv_symbol": "BINANCE:BEAMXUSDT",
-    "htf_favourable": false,
-    "score": 0.308,
-    "dss": {
-     "1d": [
-      0.147,
-      0.369
-     ],
-     "1w": [
-      0.38,
-      0.659
-     ],
-     "1M": null
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "AVAXUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
-    "margin_excess": 0.0,
-    "invalidation": 5.507,
-    "tv_symbol": "BINANCE:AVAXUSDT",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.477,
-      0.712
-     ],
-     "1w": [
-      0.174,
-      0.399
-     ],
-     "1M": [
-      0.096,
-      0.058
-     ]
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": "none"
-    }
-   },
-   {
-    "symbol": "DOTUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 4 bars ago",
-    "bars_since": 4,
-    "margin_excess": 0.0,
-    "invalidation": 0.509,
-    "tv_symbol": "BINANCE:DOTUSDT",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.33,
-      0.6
-     ],
-     "1w": [
-      0.195,
-      0.432
-     ],
-     "1M": [
-      0.088,
-      0.098
-     ]
-    },
-    "trend": {
-     "15m": "none",
+     "15m": "up",
      "1h": "none",
      "4h": "none",
      "12h": "none",
