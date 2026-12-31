@@ -17,7 +17,7 @@ import numpy as np, yaml
 sys.path.insert(0, os.path.dirname(__file__))
 from detectors import noodle, range_system as rs, ranges as rg
 from fetch import crypto, equity, futures, hyperliquid
-import live_ticket as lt
+import candle_odds, live_ticket as lt
 
 OUT, BARS = "docs/ranges", 260
 LISTED = {}                                          # futures contracts, loaded once per build
@@ -151,7 +151,10 @@ def main():
                 try: q = lt.history(x["s"]); L_ = lt.ranges(lt.COINS[x["s"]], q); own = lt.engine_ranges(d.reset_index(drop=True), lt.COINS[x["s"]], *L_)
                 except Exception as e: q = own = None; print("  no ticket for", x["s"], type(e).__name__, e)
             p = payload(x, rs.assess(x["s"], d, w, h, b, c, today, own))
-            if own: p["ticket"] = clean(lt.build(x["s"], q, today, *L_))
+            if own:
+                p["ticket"] = clean(lt.build(x["s"], q, today, *L_))
+                try: p["candle_vol"] = candle_odds.refresh(x["s"], q, f"{OUT}/candles_{x['s']}.json", today)          # the page's live candle odds
+                except Exception as e: print("  no candle odds for", x["s"], type(e).__name__, e)
             return x, p, None
         except Exception as e:
             return x, None, f"{type(e).__name__}: {e}"
