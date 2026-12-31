@@ -15,7 +15,7 @@
 "logged": "2026-12-29",
 "progress": {
 "R": -1.04,
-"asof": "2026-12-29",
+"asof": "2026-12-30",
 "hits": [
 null,
 null,
@@ -82,7 +82,7 @@ null
 "logged": "2026-12-29",
 "progress": {
 "R": -1.03,
-"asof": "2026-12-29",
+"asof": "2026-12-30",
 "hits": [
 null,
 null,
@@ -216,7 +216,7 @@ null
 "logged": "2026-12-29",
 "progress": {
 "R": -1.04,
-"asof": "2026-12-29",
+"asof": "2026-12-30",
 "hits": [
 null,
 null,
@@ -283,7 +283,7 @@ null
 "logged": "2026-12-29",
 "progress": {
 "R": -1.01,
-"asof": "2026-12-29",
+"asof": "2026-12-30",
 "hits": [
 null,
 null,
@@ -350,7 +350,7 @@ null
 "logged": "2026-12-29",
 "progress": {
 "R": 0.02,
-"asof": "2026-12-29",
+"asof": "2026-12-30",
 "hits": [
 "2026-12-11",
 "2026-12-14",
@@ -417,7 +417,7 @@ null
 "logged": "2026-12-29",
 "progress": {
 "R": -1.04,
-"asof": "2026-12-29",
+"asof": "2026-12-30",
 "hits": [
 null,
 null,
@@ -484,7 +484,7 @@ null
 "logged": "2026-12-29",
 "progress": {
 "R": -1.03,
-"asof": "2026-12-29",
+"asof": "2026-12-30",
 "hits": [
 null,
 null,
@@ -550,8 +550,8 @@ null
 "lo": 1243.2,
 "logged": "2026-12-29",
 "progress": {
-"R": 0.95,
-"asof": "2026-12-29",
+"R": -0.16,
+"asof": "2026-12-30",
 "hits": [
 null,
 null,
@@ -617,16 +617,16 @@ null
 "lo": 1243.2,
 "logged": "2026-12-29",
 "progress": {
-"R": 1.41,
-"asof": "2026-12-29",
+"R": -1.06,
+"asof": "2026-12-30",
 "hits": [
 null,
 null,
 null,
 null
 ],
-"state": "open",
-"stopped": null
+"state": "stopped",
+"stopped": "2026-12-30"
 },
 "side": -1,
 "stop": 1599.73,
