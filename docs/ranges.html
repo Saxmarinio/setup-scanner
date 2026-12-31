@@ -47,8 +47,8 @@ text{font:10.5px -apple-system,Segoe UI,sans-serif}
 const $=s=>document.querySelector(s),I=window.INLINE,E=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=v=>v==null?'–':Math.abs(v)>=1000?v.toLocaleString('en-GB',{maximumFractionDigits:0}):String(+v.toPrecision(Math.abs(v)>=100?5:4));
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('rng_'+k));localStorage.setItem('rng_'+k,JSON.stringify(v))}catch(e){return null}};
-const MIN=7.5,LAY={fib:'Range fibs',mfib:'Macro fibs',cyc:'Cycle fibs',lvl:'MA / VWAP / opens',fork:'Range fork',mfork:'Macro fork',fvg:'FVG',ob:'Order blocks',nd:'Noodle',old:'Past ranges',tix:'Ticket'};
-let IDX,D,cur,q='',flt=store('flt')||'all',lay=Object.assign({fib:1,mfib:1,cyc:0,lvl:1,fork:1,mfork:0,fvg:0,ob:1,nd:1,old:1,tix:1},store('lay2')),span=90;
+const MIN=7.5,LAY={fib:'Range fibs',mfib:'Macro fibs',cyc:'Cycle fibs',lvl:'MA / VWAP / opens',fork:'Range fork',mfork:'Macro fork',fvg:'FVG',ob:'Order blocks',nd:'Noodle',old:'Past ranges',tix:'Ticket',liq:'Liq zones'};
+let IDX,D,cur,q='',flt=store('flt')||'all',lay=Object.assign({fib:1,mfib:1,cyc:0,lvl:1,fork:1,mfork:0,fvg:0,ob:1,nd:1,old:1,tix:1,liq:1},store('lay2')),span=90;
 const FL={all:['All',r=>1],go:['Trade',r=>r.side],L:['Long',r=>r.side>0],S:['Short',r=>r.side<0],no:['No trade',r=>!r.side],near:['Near a level',r=>r.next&&(r.next.state=='at'||r.next.state=='near')],
  tk:['Tickets',r=>r.s=='BTCUSDT'||r.s=='ETHUSDT'],rng:['In a range',r=>r.age!=null],form:['Forming',r=>r.status=='FORMING'],brk:['Breaking',r=>r.conf!=null],tf:['TradFi',r=>r.kind!='crypto']};
 if(!FL[flt])flt='all';
@@ -69,7 +69,14 @@ function draw(){
 async function open_(s){cur=s;try{history.replaceState(0,'','#'+s)}catch(e){}
  draw();
  try{D=I?I.full[s]:await(await fetch('ranges/'+encodeURIComponent(s)+'.json')).json()}catch(e){$('#side').textContent='Could not load '+s;return}
- if(s!=cur)return;top_();side();chart();cod()}
+ if(s!=cur)return;top_();side();chart();cod();liq(s)}
+// Liquidation zones: real open positions on Hyperliquid (src/build_liq.py)
+let LQ,LQt=0;const mn=v=>'$'+(v>=1e9?(v/1e9).toFixed(1)+'bn':v>=1e6?(v/1e6).toFixed(v<1e7?1:0)+'m':Math.round(v/1e3)+'k');
+async function liq(s){if(!D||D.kind!='crypto')return;try{if(!LQ||Date.now()-LQt>6e5){LQ=await(await fetch('ranges/liq.json',{cache:'no-cache'})).json();LQt=Date.now()}}catch(e){}if(s!=cur||!D||D.s!=s)return;liqs();chart()}
+function liqs(){const L=LQ&&LQ.coins[D.s],el=$('#lq');if(!L||!el)return;const old=(Date.now()-new Date(LQ.asof))/36e5,cov=Math.round((L.read_long+L.read_short)*50),row=z=>`<tr><td>${num(z.p)}<td class=dim>${((z.p/L.px-1)*100).toFixed(1)}%<td>${mn(z.usd)}<td class=dim>${z.n}</tr>`,none='<tr><td colspan=4 class=dim>none within 40%</tr>',srt=a=>[...a].sort((x,y)=>y.p-x.p);
+ el.innerHTML=`<h3>Liquidation zones</h3><div class=vd><table class=tk><tr><th>Zone<th>Away<th>At risk<th>Traders</tr><tr><td colspan=4 class=up>Shorts liquidated above</tr>${srt(L.above).map(row).join('')||none}<tr><td colspan=4 class=dn>Longs liquidated below</tr>${srt(L.below).map(row).join('')||none}</table>
+ <div class=why><span>Total within 40%</span><span>above ${mn(L.sum_above)}, below ${mn(L.sum_below)}</span></div><div class=why><span>Positions read</span><span>${cov}% of Hyperliquid</span></div><div class=why><span>Read at ${num(L.px)}</span><span class=${old>12?'amb':''}>${old<1?'under an hour':Math.round(old)+'h'} ago</span></div>
+ <details><summary>How to read this</summary><p class=nt>Max pain for leveraged traders: each zone is a 2% band where the most money would be force-closed if price got there. The largest on each side is marked max pain on the chart. These are real positions with their real liquidation prices, but from Hyperliquid only, so Binance, Bybit and OKX traders are not in it. Traders add margin or close early, so zones move. A zone can rest on one or two big traders: check the Traders column. Whether price is drawn to them is not tested yet; every reading is being saved so it can be.</p></details></div>`}
 // Live candle odds: past days / weeks / months that looked like this one at the same point (src/candle_odds.py, same sum)
 const CO={};
 function look(F,px,O,hi,lo,j){const v=F.vol,u=p=>Math.log(p/O)/v*100,n=F.n,c=u(px),h=u(hi),l=u(lo);let ix=[...Array(F.count).keys()];
@@ -107,7 +114,7 @@ function tix(){const T=D.ticket;if(!T)return '';const R=T.record;
 function side(){const r=D.range,g=Object.entries(D.forks);
  const v=D.verdict,bar=(t,x,c)=>`<div class=bar><span>${t}</span><i><b style="width:${x*10}%;background:${c}"></b></i><b class=r>${x.toFixed(1)}</b></div>`,
  why=(t,w,o)=>`<details ${o?'open':''}><summary>Why ${t}</summary>${w.map(w=>`<div class=why><span>${E(w[0])}</span><span class=${w[1]<0?'dn':''}>${w[1]>0?'+':''}${w[1].toFixed(1)}</span></div>`).join('')||'<span class=dim>nothing for or against</span>'}</details>`;
- $('#side').innerHTML=tix()+(D.ticket?'<div id=co></div>':'')+`<h3>${D.ticket?'Level score':'Right now'}, at ${num(D.price)}</h3><div class=vd><h4 class=${v.side>0?'up':v.side<0?'dn':''}>${v.side>0?'LONG':v.side<0?'SHORT':'NO TRADE'}${v.side?'':`<span class=dim style="font-size:12px;font-weight:400"> ${v.lean?'leans '+(v.lean>0?'long':'short'):'no lean'}, needs ${MIN}</span>`}</h4>${bar('Long',v.long,'#26a69a')}${bar('Short',v.short,'#ef5350')}${why('long',v.why_long,v.lean>=0)}${why('short',v.why_short,v.lean<=0)}</div><p class=dim style="font-size:11.5px;margin:0 0 4px">Scores are unproven: on 9,780 past crypto days, 7.5+ came up 159 times and was right 54% of the time after 10 days. Use them to find charts, not as a signal.</p><h3>If price gets there</h3>`+(D.plans.length?D.plans.map(p=>`<div class="p ${p.side>0?'l':'s'} ${p.state=='dead'||p.state=='passed'?'off':''}"><div class=hd><b>${p.side>0?'Long':'Short'} · ${E(p.name)}</b><b title="score at this level, out of 10">${p.score.toFixed(1)}</b></div>
+ $('#side').innerHTML=tix()+(D.ticket?'<div id=co></div>':'')+(D.kind=='crypto'?'<div id=lq></div>':'')+`<h3>${D.ticket?'Level score':'Right now'}, at ${num(D.price)}</h3><div class=vd><h4 class=${v.side>0?'up':v.side<0?'dn':''}>${v.side>0?'LONG':v.side<0?'SHORT':'NO TRADE'}${v.side?'':`<span class=dim style="font-size:12px;font-weight:400"> ${v.lean?'leans '+(v.lean>0?'long':'short'):'no lean'}, needs ${MIN}</span>`}</h4>${bar('Long',v.long,'#26a69a')}${bar('Short',v.short,'#ef5350')}${why('long',v.why_long,v.lean>=0)}${why('short',v.why_short,v.lean<=0)}</div><p class=dim style="font-size:11.5px;margin:0 0 4px">Scores are unproven: on 9,780 past crypto days, 7.5+ came up 159 times and was right 54% of the time after 10 days. Use them to find charts, not as a signal.</p><h3>If price gets there</h3>`+(D.plans.length?D.plans.map(p=>`<div class="p ${p.side>0?'l':'s'} ${p.state=='dead'||p.state=='passed'?'off':''}"><div class=hd><b>${p.side>0?'Long':'Short'} · ${E(p.name)}</b><b title="score at this level, out of 10">${p.score.toFixed(1)}</b></div>
  <span class="tag ${p.state}" style="margin:0">${ST[p.state]}</span><span class="tag ${p.score<MIN?'N':p.side>0?'L':'S'}">${p.score<MIN?'no trade':p.state=='wait'?'trade if reached':'trade'}</span>${p.turned?'<span class="tag turn">turned</span>':p.state=='at'?'<span class=tag>wait for the turn</span>':''}${p.system=='break'?'<span class=tag>break confidence '+D.brk.conf+'</span>':''}
  <table><tr><td>Entry<td>${num(p.entry)}<td class=dim>${((p.entry/D.price-1)*100).toFixed(1)}%<tr><td>Stop<td>${num(p.sl)}<td class=dim>${((p.sl/p.entry-1)*100).toFixed(1)}%${p.tps.map(t=>`<tr><td>${E(t.label)}<td>${num(t.p)}<td class=${t.rr<1?'amb':'up'}>${t.rr.toFixed(1)}R`).join('')}</table>
  <details><summary>Why</summary>${p.why.map(w=>`<div class=why><span>${E(w[0])}</span><span class=${w[1]<0?'dn':''}>${w[1]>0?'+':''}${w[1]}</span></div>`).join('')}</details></div>`).join(''):'<p class=dim>No range and none forming. Nothing to do until price turns '+(D.bounce*100).toFixed(1)+'% off a swing wick.</p>')
@@ -117,7 +124,7 @@ function side(){const r=D.range,g=Object.entries(D.forks);
  +`<h3>Earlier ranges</h3>`+(D.ranges.filter(x=>x.brk).reverse().map(x=>`<div class=why><span>${x.id} to ${x.brk}</span><span>${num(x.lo)}–${num(x.hi)} <span class=${x.dir>0?'up':'dn'}>${x.dir>0?'▲':'▼'}</span></span></div>`).join('')||'<span class=dim>none in view</span>')}
 const yF=(f,k,x)=>f.y0+f.m*(x-f.x0)+k*f.half;
 function chart(){
- const el=$('#ch'),W=el.clientWidth,Hh=el.clientHeight,n=D.t.length,GR=W<600?92:138,r=D.range,fo=D.forming;
+ const el=$('#ch'),W=el.clientWidth,Hh=el.clientHeight,n=D.t.length,GR=W<600?92:146,r=D.range,fo=D.forming;
  const from=new Date(+new Date(D.t[n-1])-span*864e5).toISOString().slice(0,10);
  let i0=span?D.t.findIndex(t=>t>=from):Math.min(n-60,(r?r.a:fo?fo.q[0]:n-120)-30);i0=Math.max(0,i0);
  const pad=Math.max(5,Math.round((n-i0)*.07)),i1=n+pad,X=i=>(i-i0+.5)/(i1-i0)*(W-GR),bw=Math.max(1,(W-GR)/(i1-i0)*.64);
@@ -153,6 +160,10 @@ function chart(){
  if(lay.fib){if(r)fib(r.hi,r.lo,X(Math.max(i0-1,r.a)),'',1.2,8);else if(fo&&!(lay.mfib&&D.swing&&D.swing.a[1]==fo.q[1]&&D.swing.b[1]==fo.p[1]))fib(fo.q[1],fo.p[1],X(Math.max(i0-1,fo.p[0])),'leg ',1.2,8)}
  if(lay.cyc)D.levels.filter(l=>l.label.startsWith('cycle')).forEach(l=>hl(l.lo,0,'#7fd1ff',l.label,6,1.2,'8 3'));
  if(lay.lvl)D.levels.forEach(l=>{const c={ma:'#ffd54f',yvwap:'#f48fb1','weekly open':'#80cbc4','monthly open':'#80cbc4','weekly open tagged':'#5b8f89','monthly open tagged':'#5b8f89'}[l.group];if(c)hl(l.lo,l.group.includes('open')?X(n-(l.group[0]=='m'?22:6)):0,c,l.label,5,l.group=='ma'?1.4:1,l.group.includes('open')?'2 3':'')});
+ const lq=lay.liq&&LQ&&D.kind=='crypto'&&LQ.coins[D.s];if(lq&&lq.bars.length){const MG='#ff3fd8',top=Math.max(...lq.bars.map(b=>b[2])),mw=(W-GR)*.26,zx=X(Math.max(i0,n-45));
+  lq.bars.forEach(b=>rect(W-GR-Math.max(1.5,b[2]/top*mw),b[0],W-GR,b[1],MG,.55));
+  [[lq.above,'shorts'],[lq.below,'longs']].forEach(([a,t])=>a.forEach((z,i)=>{if(i>1||!In(z.p))return;const h=(hi-lo)*.004,y=Y(z.p);rect(i?W-GR-mw:zx,Math.min(z.lo,z.p-h),W-GR,Math.max(z.hi,z.p+h),MG,i?.1:.2,`stroke="${MG}" stroke-opacity=${i?.45:.95} ${i?'stroke-dasharray="3 3"':''}`);
+   lab.push({v:z.p,t:(i?'liq ':'max pain ')+t,c:MG,pr:i?6.5:8.5});if(!i)s.push(`<text x=${zx+5} y=${y+4} fill="#ffc4f3" style="font-size:11px;font-weight:600;paint-order:stroke;stroke:#131722;stroke-width:4px">Max pain, ${t} ${mn(z.usd)}</text>`)}))}
  if(tk){const x=X(Math.max(i0,D.t.indexOf(tk.date)));hl(tk.entry,x,'#ffffff',(tk.side>0?'long':'short')+' entry',9.5,1.6);hl(tk.stop,x,'#ff5252','stop',9.5,2);tk.tps.forEach((t,i)=>t.sell&&hl(t.p,x,'#ffe082',(i<3?'TP'+(i+1):'runner')+' '+pc(t.sell),9.5,1.4,'5 3'))}
  s.push('</g>');
  line(0,Y(D.price),W-GR,Y(D.price),'#fff',1,'1 3',.8);lab.push({v:D.price,t:'price',c:'#fff',pr:10});

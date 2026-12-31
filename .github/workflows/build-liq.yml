@@ -1,0 +1,46 @@
+name: build-liq
+on:
+  schedule:
+    - cron: "20 2,6,10,14,18,22 * * *"    # liquidation levels go stale within hours
+  workflow_dispatch:
+concurrency:
+  group: build-liq                 # only writes its own two files, so it does not queue behind the scans
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  liq:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: actions/cache@v4
+        with:
+          path: data/hl_state.json
+          key: hl-${{ github.run_id }}
+          restore-keys: hl-
+      - run: pip install websockets
+      - run: python tests/test_liq.py
+      - run: python src/build_liq.py 600
+      - name: commit and push results
+        shell: bash
+        run: |
+          git config user.name  "scanner-bot"
+          git config user.email "scanner@users.noreply.github.com"
+          git add docs/ranges/liq.json docs/ranges/liq_log.jsonl
+          if git diff --cached --quiet; then
+            echo "no changes to commit"; exit 0
+          fi
+          git commit -m "liquidation zones $(date -u +%F_%H:%M)"
+          for i in 1 2 3; do
+            if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            echo "push attempt $i failed, retrying in 5s..."; sleep 5
+          done
+          echo "push failed after 3 attempts"; exit 1
