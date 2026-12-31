@@ -1,42 +1,8 @@
 {
- "generated": "2026-12-30 06:06 UTC",
+ "generated": "2026-12-31 06:06 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
-  "divergence (4h)": [
-   {
-    "symbol": "NEARUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "channel %B, fired 3 bars ago",
-    "bars_since": 3,
-    "margin_excess": 0.0,
-    "invalidation": 2.072,
-    "tv_symbol": "BINANCE:NEARUSDT",
-    "htf_favourable": false,
-    "score": 0.375,
-    "dss": {
-     "1d": [
-      0.835,
-      0.598
-     ],
-     "1w": [
-      0.228,
-      0.461
-     ],
-     "1M": [
-      0.829,
-      0.587
-     ]
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "1d": "none",
-     "1w": "none"
-    }
-   }
-  ],
+  "divergence (4h)": [],
   "bottoming (1d/1w)": []
  }
 }
