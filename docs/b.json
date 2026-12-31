@@ -1,19 +1,52 @@
 {
- "generated": "2026-12-31 06:25 UTC",
+ "generated": "2026-12-31 16:27 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
   "divergence (4h)": [
    {
+    "symbol": "AVAXUSDT",
+    "tf": "4h",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 1 bars ago",
+    "bars_since": 1,
+    "margin_excess": 0.0,
+    "invalidation": 5.464,
+    "tv_symbol": "BINANCE:AVAXUSDT",
+    "htf_favourable": false,
+    "score": 0.575,
+    "dss": {
+     "1d": [
+      0.371,
+      0.636
+     ],
+     "1w": [
+      0.174,
+      0.399
+     ],
+     "1M": [
+      0.096,
+      0.058
+     ]
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "none",
+     "4h": "none",
+     "12h": "none",
+     "1w": "none"
+    }
+   },
+   {
     "symbol": "ENAUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 0 bars ago",
-    "bars_since": 0,
+    "detail": "roofed RSI, fired 3 bars ago",
+    "bars_since": 3,
     "margin_excess": 0.0,
     "invalidation": 0.116,
     "tv_symbol": "BINANCE:ENAUSDT",
     "htf_favourable": false,
-    "score": 0.575,
+    "score": 0.308,
     "dss": {
      "1d": [
       0.551,
@@ -34,44 +67,11 @@
     }
    },
    {
-    "symbol": "ADAUSDT",
-    "tf": "4h",
-    "state": "divergence",
-    "detail": "roofed RSI, fired 1 bars ago",
-    "bars_since": 1,
-    "margin_excess": 0.0,
-    "invalidation": 0.121,
-    "tv_symbol": "BINANCE:ADAUSDT",
-    "htf_favourable": false,
-    "score": 0.175,
-    "dss": {
-     "1d": [
-      0.216,
-      0.403
-     ],
-     "1w": [
-      0.124,
-      0.336
-     ],
-     "1M": [
-      0.033,
-      0.092
-     ]
-    },
-    "trend": {
-     "15m": "none",
-     "1h": "none",
-     "4h": "none",
-     "12h": "none",
-     "1w": "none"
-    }
-   },
-   {
     "symbol": "ASTERUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 1 bars ago",
-    "bars_since": 1,
+    "detail": "roofed RSI, fired 4 bars ago",
+    "bars_since": 4,
     "margin_excess": 0.0,
     "invalidation": 0.3851,
     "tv_symbol": "BINANCE:ASTERUSDT",
@@ -100,8 +100,8 @@
     "symbol": "ETHFIUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 1 bars ago",
-    "bars_since": 1,
+    "detail": "roofed RSI, fired 4 bars ago",
+    "bars_since": 4,
     "margin_excess": 0.0,
     "invalidation": 0.314,
     "tv_symbol": "BINANCE:ETHFIUSDT",
@@ -119,7 +119,7 @@
      "1M": null
     },
     "trend": {
-     "15m": "up",
+     "15m": "none",
      "1h": "none",
      "4h": "none",
      "12h": "none",
