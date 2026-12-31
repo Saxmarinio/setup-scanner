@@ -57,6 +57,22 @@ def _body(x, w, cuts):
                 bd_stop=[ok(x["L"]["ws"]), ok(x["L"]["ms"])], tps=[dict(name=name(u), p=float(lt.target(r, u)[0]), rr=round(float(t), 1), chance=round(float(c), 2), week=ok(x["L"]["w"][u]), month=ok(x["L"]["m"][u]), sell=v) for u, t, c, v in zip(et.LV, x["ts"], p, et.SPLIT[g])])
 
 
+def touches(k, d, Z, i):
+    """BTC only, information only: how often each range edge had been touched when price last crossed the middle, by day i.
+    Never feeds the odds, the grade or the sell %. Counted at the crossing because that is what was tested: at the edge itself one side has always just been touched.
+    lean is -1 when the high was touched more (5 of 5 past BTC ranges broke down), else 0: a low touched more did no better than shuffled prices."""
+    if k != "BTC" or Z[i] is None: return None
+    a = Z[i]["start"]; j = i; c, h, l = d.close.values, d.high.values, d.low.values
+    while j > 0 and Z[j - 1] is not None and Z[j - 1]["start"] == a: j -= 1
+    up = lambda n: c[n] > lr.fib(Z[n]["lo"], Z[n]["hi"], .5)
+    for n in range(i, j, -1):
+        z = Z[n]
+        if up(n) == up(n - 1) or z["age"] < 15 or z["out"]: continue
+        W = np.log(z["hi"] / z["lo"]); v = slice(a, n + 1); lo, hi = lq.visits(h[v], l[v], z["lo"], 1, W), lq.visits(h[v], l[v], z["hi"], -1, W)
+        return dict(low=int(lo), high=int(hi), lean=-1 if hi > lo else 0, asof=f"{d.datetime[n]:%Y-%m-%d}")
+    return dict(low=None, high=None, lean=0, asof=None)
+
+
 def waiting(k, d, z, s, w, cuts):
     """The ticket IF price pokes half a percent past this edge and the day closes half a percent back inside."""
     E = z["lo"] if s > 0 else z["hi"]; e = E * (1 + s * .005); S = abs(e - E * (1 - s * .005) * (1 - s * et.STOP)); a = float((d.high - d.low).rolling(14).mean().iloc[-1]); H = np.log(z["hi"] / z["lo"]); i = len(d) - 1
@@ -65,7 +81,7 @@ def waiting(k, d, z, s, w, cuts):
     return _body(x, w, cuts)
 
 
-def signals(k, q, w, cuts, days=60):
+def signals(k, q, w, cuts, d, Z, days=60):
     """Every ticket whose signal came in the last `days`, oldest first, with its progress so far."""
     x = q.iloc[-1]; tail = pd.DataFrame([dict(datetime=x.datetime.floor("D") + DAY, open=x.close, high=x.close, low=x.close, close=x.close, volume=0.)])      # a flat stub for the day now forming, so a signal on the last closed day is seen today, not tomorrow
     X = et.harvest((k, pd.concat([q, tail], ignore_index=True))); last = q.datetime.iloc[-1]; out, seen = [], {}
@@ -77,7 +93,7 @@ def signals(k, q, w, cuts, days=60):
         b = _body(x, w, cuts); sold = [(v, h) for v, h in zip(et.SPLIT[b["grade"]], x["hit"]) if v]; over = last >= day + DAY * (1 + lq.HOLD); state = "stopped" if x["stopped"] < 9999 else "done" if all(h for _, h in sold) else "timed out" if over else "open"
         if x["stopped"] < 9999 and all(h for _, h in sold): state = "done"
         res = float(np.array(x["one"]) @ np.array(et.SPLIT[b["grade"]]))
-        out.append(dict(b, key=f"{k}-{day:%Y-%m-%d}-{'long' if b['side'] > 0 else 'short'}", date=f"{day:%Y-%m-%d}", earlier_stops=gone, progress=dict(state=state, hits=[when(n) for n in x["days"]], stopped=when(x["stopped"]) if state == "stopped" else None, R=round(res, 2), asof=f"{last:%Y-%m-%d}")))
+        out.append(dict(b, key=f"{k}-{day:%Y-%m-%d}-{'long' if b['side'] > 0 else 'short'}", date=f"{day:%Y-%m-%d}", earlier_stops=gone, touches=touches(k, d, Z, r["i"]), progress=dict(state=state, hits=[when(n) for n in x["days"]], stopped=when(x["stopped"]) if state == "stopped" else None, R=round(res, 2), asof=f"{last:%Y-%m-%d}")))
     return out
 
 
@@ -85,8 +101,8 @@ def build(sym, q, today, d=None, Z=None, done=None):
     """-> the block the page shows, plus the log rows for this coin."""
     warnings.filterwarnings("ignore"); k = COINS[sym]; w, cuts, rec = model()
     if d is None: d, Z, done = ranges(k, q)
-    S = signals(k, q, w, cuts); z = Z[-1]
-    return dict(signals=S, waiting=[] if not z else [waiting(k, d, z, s, w, cuts) for s in (-1, 1) if not any(v["side"] == s and v["progress"]["state"] == "open" for v in S)], record=rec, asof=f"{d.datetime.iloc[-1]:%Y-%m-%d}")
+    S = signals(k, q, w, cuts, d, Z); z = Z[-1]
+    return dict(signals=S, waiting=[] if not z else [dict(waiting(k, d, z, s, w, cuts), touches=touches(k, d, Z, len(d) - 1)) for s in (-1, 1) if not any(v["side"] == s and v["progress"]["state"] == "open" for v in S)], record=rec, asof=f"{d.datetime.iloc[-1]:%Y-%m-%d}")
 
 
 def remember(sym, block, today):
