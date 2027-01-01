@@ -1,0 +1,64 @@
+{}
+  A 2 touches   n=1105  full turn  53%  by distance  53%  gap +0.1% | rebuilt: n=1210 turn  55% gap +3.2% (5-95% +0.3% to +5.4%)  beaten by  93%
+  A 3 touches   n= 272  full turn  53%  by distance  49%  gap +4.0% | rebuilt: n= 328 turn  52% gap +4.0% (5-95% +0.9% to +8.0%)  beaten by  50%
+  A 4+ touches  n=  77  full turn  49%  by distance  43%  gap +6.0% | rebuilt: n=  93 turn  50% gap +4.4% (5-95% -4.8% to +11.4%)  beaten by  40%
+  B any         n= 442  full turn  35%  by distance  30%  gap +5.5% | rebuilt: n= 500 turn  36% gap +5.3% (5-95% +2.1% to +9.5%)  beaten by  53%
+  B 2 touches   n= 365  full turn  36%  by distance  30%  gap +5.5% | rebuilt: n= 394 turn  37% gap +5.3% (5-95% +2.2% to +9.8%)  beaten by  43%
+  B 3+ touches  n=  77  full turn  31%  by distance  26%  gap +5.5% | rebuilt: n= 107 turn  34% gap +5.3% (5-95% -0.8% to +12.0%)  beaten by  43%
+  A 3+, poked   n= 115  full turn  45%  by distance  46%  gap -0.3% | rebuilt: n= 148 turn  50% gap +4.3% (5-95% -0.9% to +9.4%)  beaten by  93%
+  A: 4+ minus 2 touches +5.9%; rebuilt +1.2%, beaten by 17%
+{'tol': 0.35}
+  A 2 touches   n= 856  full turn  53%  by distance  52%  gap +1.2% | rebuilt: n= 959 turn  54% gap +3.2% (5-95% +0.4% to +5.4%)  beaten by  90%
+  A 3 touches   n= 150  full turn  54%  by distance  47%  gap +6.6% | rebuilt: n= 191 turn  51% gap +3.4% (5-95% -1.9% to +8.8%)  beaten by  23%
+  A 4+ touches  n=  30  full turn  40%  by distance  44%  gap -3.5% | rebuilt: n=  35 turn  51% gap +6.4% (5-95% -5.8% to +18.3%)  beaten by  83%
+  B any         n= 391  full turn  34%  by distance  28%  gap +5.6% | rebuilt: n= 430 turn  35% gap +5.5% (5-95% +1.0% to +9.8%)  beaten by  50%
+  B 2 touches   n= 347  full turn  34%  by distance  28%  gap +5.4% | rebuilt: n= 363 turn  36% gap +5.7% (5-95% +0.7% to +10.3%)  beaten by  57%
+  B 3+ touches  n=  44  full turn  32%  by distance  25%  gap +6.9% | rebuilt: n=  67 turn  32% gap +4.7% (5-95% -2.5% to +10.7%)  beaten by  30%
+  A 3+, poked   n=  65  full turn  42%  by distance  46%  gap -4.1% | rebuilt: n=  82 turn  49% gap +3.6% (5-95% -4.2% to +10.6%)  beaten by  93%
+  A: 4+ minus 2 touches -4.7%; rebuilt +3.2%, beaten by 83%
+{'tol': 0.75}
+  A 2 touches   n=1434  full turn  55%  by distance  55%  gap +0.0% | rebuilt: n=1504 turn  57% gap +2.7% (5-95% +1.2% to +4.3%)  beaten by 100%
+  A 3 touches   n= 454  full turn  52%  by distance  50%  gap +1.8% | rebuilt: n= 559 turn  53% gap +3.0% (5-95% +0.6% to +5.1%)  beaten by  77%
+  A 4+ touches  n= 191  full turn  54%  by distance  45%  gap +9.0% | rebuilt: n= 251 turn  50% gap +3.5% (5-95% -1.8% to +7.9%)  beaten by   3%
+  B any         n= 494  full turn  36%  by distance  31%  gap +5.0% | rebuilt: n= 545 turn  38% gap +5.2% (5-95% +3.1% to +8.1%)  beaten by  47%
+  B 2 touches   n= 383  full turn  38%  by distance  32%  gap +5.5% | rebuilt: n= 383 turn  39% gap +5.0% (5-95% +1.3% to +8.9%)  beaten by  53%
+  B 3+ touches  n= 111  full turn  32%  by distance  28%  gap +3.3% | rebuilt: n= 161 turn  36% gap +5.4% (5-95% -0.0% to +12.1%)  beaten by  73%
+  A 3+, poked   n= 213  full turn  48%  by distance  45%  gap +2.7% | rebuilt: n= 282 turn  49% gap +3.7% (5-95% +0.3% to +7.3%)  beaten by  60%
+  A: 4+ minus 2 touches +8.9%; rebuilt +0.8%, beaten by 0%
+{'sw': 2.0}
+  A 2 touches   n=1721  full turn  52%  by distance  49%  gap +3.2% | rebuilt: n=1858 turn  53% gap +4.1% (5-95% +2.2% to +5.8%)  beaten by  77%
+  A 3 touches   n= 575  full turn  48%  by distance  45%  gap +3.1% | rebuilt: n= 632 turn  49% gap +4.2% (5-95% +1.1% to +6.9%)  beaten by  77%
+  A 4+ touches  n= 210  full turn  47%  by distance  41%  gap +5.9% | rebuilt: n= 245 turn  46% gap +4.5% (5-95% -1.1% to +8.7%)  beaten by  43%
+  B any         n= 763  full turn  38%  by distance  31%  gap +7.3% | rebuilt: n= 828 turn  38% gap +5.6% (5-95% +3.1% to +8.4%)  beaten by  13%
+  B 2 touches   n= 573  full turn  40%  by distance  32%  gap +8.1% | rebuilt: n= 604 turn  38% gap +5.6% (5-95% +2.9% to +8.2%)  beaten by   7%
+  B 3+ touches  n= 190  full turn  32%  by distance  27%  gap +4.9% | rebuilt: n= 224 turn  36% gap +5.9% (5-95% +1.8% to +10.2%)  beaten by  63%
+  A 3+, poked   n= 252  full turn  44%  by distance  42%  gap +2.5% | rebuilt: n= 303 turn  45% gap +3.6% (5-95% -0.3% to +5.9%)  beaten by  77%
+  A: 4+ minus 2 touches +2.7%; rebuilt +0.4%, beaten by 33%
+{'sw': 3.5}
+  A 2 touches   n= 474  full turn  57%  by distance  60%  gap -3.0% | rebuilt: n= 546 turn  60% gap +2.0% (5-95% -1.3% to +4.4%)  beaten by  97%
+  A 3 touches   n=  67  full turn  58%  by distance  55%  gap +3.4% | rebuilt: n=  95 turn  57% gap +2.3% (5-95% -6.1% to +8.0%)  beaten by  47%
+  A 4+ touches  n=   9  full turn  67%  by distance  49%  gap +17.8% | rebuilt: n=  16 turn  55% gap +3.9% (5-95% -17.6% to +24.6%)  beaten by  13%
+  B any         n= 141  full turn  29%  by distance  27%  gap +2.4% | rebuilt: n= 191 turn  33% gap +4.9% (5-95% +0.4% to +10.4%)  beaten by  70%
+  B 2 touches   n= 124  full turn  28%  by distance  28%  gap +0.6% | rebuilt: n= 164 turn  33% gap +4.6% (5-95% -0.1% to +11.2%)  beaten by  90%
+  B 3+ touches  n=  17  full turn  35%  by distance  20%  gap +15.7% | rebuilt: n=  28 turn  33% gap +6.5% (5-95% -1.8% to +17.3%)  beaten by  13%
+  A 3+, poked   n=  25  full turn  36%  by distance  49%  gap -13.1% | rebuilt: n=  42 turn  53% gap +0.4% (5-95% -12.0% to +9.9%)  beaten by  93%
+  A: 4+ minus 2 touches +20.8%; rebuilt +1.9%, beaten by 7%
+{'gap': 120}
+  A 2 touches   n=1250  full turn  49%  by distance  50%  gap -0.3% | rebuilt: n=1367 turn  52% gap +3.2% (5-95% +0.4% to +5.1%)  beaten by  97%
+  A 3 touches   n= 355  full turn  50%  by distance  44%  gap +6.1% | rebuilt: n= 407 turn  48% gap +4.0% (5-95% +1.1% to +7.4%)  beaten by  13%
+  A 4+ touches  n= 117  full turn  43%  by distance  38%  gap +4.3% | rebuilt: n= 133 turn  45% gap +5.0% (5-95% -1.3% to +12.1%)  beaten by  60%
+  B any         n= 556  full turn  32%  by distance  27%  gap +4.6% | rebuilt: n= 628 turn  33% gap +4.8% (5-95% +1.0% to +8.5%)  beaten by  53%
+  B 2 touches   n= 442  full turn  33%  by distance  28%  gap +4.9% | rebuilt: n= 477 turn  34% gap +5.0% (5-95% +1.5% to +8.5%)  beaten by  50%
+  B 3+ touches  n= 114  full turn  27%  by distance  24%  gap +3.5% | rebuilt: n= 151 turn  31% gap +4.3% (5-95% -1.4% to +11.1%)  beaten by  67%
+  A 3+, poked   n= 150  full turn  45%  by distance  41%  gap +3.9% | rebuilt: n= 186 turn  46% gap +4.4% (5-95% +1.1% to +9.1%)  beaten by  53%
+  A: 4+ minus 2 touches +4.6%; rebuilt +1.8%, beaten by 27%
+{'b': 20}
+  A 2 touches   n=1105  full turn  53%  by distance  53%  gap +0.1% | rebuilt: n=1185 turn  55% gap +3.0% (5-95% +0.4% to +6.0%)  beaten by  97%
+  A 3 touches   n= 272  full turn  53%  by distance  49%  gap +4.0% | rebuilt: n= 317 turn  52% gap +3.5% (5-95% -0.7% to +7.7%)  beaten by  40%
+  A 4+ touches  n=  77  full turn  49%  by distance  43%  gap +6.0% | rebuilt: n=  87 turn  47% gap +2.5% (5-95% -5.0% to +9.9%)  beaten by  23%
+  B any         n= 442  full turn  35%  by distance  30%  gap +5.5% | rebuilt: n= 494 turn  36% gap +5.6% (5-95% +1.6% to +9.3%)  beaten by  57%
+  B 2 touches   n= 365  full turn  36%  by distance  30%  gap +5.5% | rebuilt: n= 392 turn  37% gap +5.8% (5-95% +1.9% to +9.2%)  beaten by  60%
+  B 3+ touches  n=  77  full turn  31%  by distance  26%  gap +5.5% | rebuilt: n= 103 turn  33% gap +4.7% (5-95% -2.1% to +10.7%)  beaten by  43%
+  A 3+, poked   n= 115  full turn  45%  by distance  46%  gap -0.3% | rebuilt: n= 141 turn  49% gap +3.5% (5-95% -2.3% to +11.3%)  beaten by  77%
+  A: 4+ minus 2 touches +5.9%; rebuilt -0.5%, beaten by 10%
+98 s

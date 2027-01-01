@@ -1,0 +1,29 @@
+  A 2 touches   n= 702  full turn  56%  by distance  53%  gap +2.8% | rebuilt: n= 780 turn  55% gap +3.1% (5-95% +0.5% to +5.9%)  beaten by  54%
+  A 3 touches   n= 184  full turn  53%  by distance  49%  gap +4.7% | rebuilt: n= 210 turn  52% gap +3.1% (5-95% -1.9% to +8.3%)  beaten by  30%
+  A 4+ touches  n=  41  full turn  59%  by distance  43%  gap +15.1% | rebuilt: n=  61 turn  48% gap +3.2% (5-95% -7.2% to +13.4%)  beaten by   3%
+  B any         n= 263  full turn  36%  by distance  30%  gap +5.9% | rebuilt: n= 332 turn  37% gap +5.7% (5-95% +1.3% to +10.3%)  beaten by  46%
+  B 2 touches   n= 218  full turn  34%  by distance  30%  gap +3.6% | rebuilt: n= 261 turn  37% gap +5.6% (5-95% +1.5% to +10.2%)  beaten by  74%
+  B 3+ touches  n=  45  full turn  44%  by distance  28%  gap +16.9% | rebuilt: n=  71 turn  34% gap +5.8% (5-95% -3.1% to +14.7%)  beaten by   2%
+  A 3+, poked   n=  68  full turn  51%  by distance  46%  gap +5.7% | rebuilt: n=  96 turn  49% gap +3.6% (5-95% -5.4% to +12.7%)  beaten by  36%
+  A: 4+ minus 2 touches +12.2%; rebuilt +0.1%, beaten by 4%
+  resistance B any: 131, 34% vs 29%  B 2 touches: 108, 31% vs 29%  B 3+ touches: 23, 43% vs 27%
+  support    B any: 132, 38% vs 31%  B 2 touches: 110, 36% vs 32%  B 3+ touches: 22, 45% vs 28%
+  IWM        B any: 13, 23% vs 27%  B 2 touches: 10, 20% vs 26%  B 3+ touches: 3, 33% vs 31%
+  TLT        B any: 13, 31% vs 27%  B 2 touches: 9, 33% vs 29%  B 3+ touches: 4, 25% vs 22%
+  SLV        B any: 14, 43% vs 32%  B 2 touches: 10, 50% vs 33%  B 3+ touches: 4, 25% vs 27%
+  UNG        B any: 16, 38% vs 26%  B 2 touches: 12, 42% vs 27%  B 3+ touches: 4, 25% vs 22%
+  CPER       B any: 26, 46% vs 34%  B 2 touches: 23, 39% vs 35%  B 3+ touches: 3, 100% vs 25%
+  EEM        B any: 13, 23% vs 35%  B 2 touches: 12, 17% vs 34%  B 3+ touches: 1, 100% vs 48%
+  FXI        B any: 13, 46% vs 35%  B 2 touches: 12, 42% vs 35%  B 3+ touches: 1, 100% vs 33%
+  XLE        B any: 16, 38% vs 27%  B 2 touches: 11, 27% vs 25%  B 3+ touches: 5, 60% vs 29%
+  XLF        B any: 13, 38% vs 29%  B 2 touches: 11, 36% vs 29%  B 3+ touches: 2, 50% vs 30%
+  XLU        B any: 14, 36% vs 33%  B 2 touches: 12, 42% vs 34%  B 3+ touches: 2, 0% vs 25%
+  SMH        B any: 14, 21% vs 25%  B 2 touches: 12, 17% vs 26%  B 3+ touches: 2, 50% vs 22%
+  DBA        B any: 18, 39% vs 26%  B 2 touches: 14, 43% vs 27%  B 3+ touches: 4, 25% vs 21%
+  GDX        B any: 9, 22% vs 29%  B 2 touches: 6, 0% vs 32%  B 3+ touches: 3, 67% vs 22%
+  VNQ        B any: 14, 29% vs 26%  B 2 touches: 13, 23% vs 27%  B 3+ touches: 1, 100% vs 20%
+  HYG        B any: 17, 41% vs 32%  B 2 touches: 15, 47% vs 30%  B 3+ touches: 2, 0% vs 46%
+  UUP        B any: 13, 38% vs 27%  B 2 touches: 13, 38% vs 27%  B 3+ touches: 0, nan% vs nan%
+  FXE        B any: 14, 21% vs 32%  B 2 touches: 12, 17% vs 31%  B 3+ touches: 2, 50% vs 35%
+  FXY        B any: 13, 54% vs 34%  B 2 touches: 11, 55% vs 34%  B 3+ touches: 2, 50% vs 35%
+24 s

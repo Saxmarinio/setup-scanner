@@ -1,0 +1,17 @@
+  A 2 touches   n= 371  full turn  54%  by distance  55%  gap -0.9% | rebuilt: n= 414 turn  56% gap +4.0% (5-95% +0.7% to +7.6%)  beaten by  99%
+  A 3 touches   n=  88  full turn  55%  by distance  53%  gap +1.6% | rebuilt: n= 106 turn  52% gap +4.0% (5-95% -3.2% to +11.3%)  beaten by  75%
+  A 4+ touches  n=  16  full turn  31%  by distance  40%  gap -8.5% | rebuilt: n=  30 turn  49% gap +4.6% (5-95% -12.1% to +21.4%)  beaten by  92%
+  B any         n= 141  full turn  40%  by distance  30%  gap +9.6% | rebuilt: n= 155 turn  38% gap +5.5% (5-95% -0.4% to +11.4%)  beaten by  14%
+  B 2 touches   n= 113  full turn  41%  by distance  30%  gap +11.1% | rebuilt: n= 122 turn  39% gap +5.7% (5-95% -1.2% to +12.5%)  beaten by  11%
+  B 3+ touches  n=  28  full turn  36%  by distance  32%  gap +3.4% | rebuilt: n=  33 turn  35% gap +4.8% (5-95% -8.7% to +19.1%)  beaten by  57%
+  A 3+, poked   n=  31  full turn  39%  by distance  48%  gap -9.1% | rebuilt: n=  47 turn  49% gap +3.8% (5-95% -8.4% to +16.1%)  beaten by  97%
+  A: 4+ minus 2 touches -7.6%; rebuilt +0.6%, beaten by 81%
+  resistance B any: 61, 26% vs 27%  B 2 touches: 49, 22% vs 27%  B 3+ touches: 12, 42% vs 26%
+  support    B any: 80, 50% vs 33%  B 2 touches: 64, 55% vs 32%  B 3+ touches: 16, 31% vs 37%
+  BTC        B any: 19, 47% vs 34%  B 2 touches: 18, 50% vs 33%  B 3+ touches: 1, 0% vs 55%
+  ETH        B any: 9, 33% vs 31%  B 2 touches: 6, 33% vs 28%  B 3+ touches: 3, 33% vs 37%
+  S&P 500    B any: 41, 32% vs 30%  B 2 touches: 30, 30% vs 29%  B 3+ touches: 11, 36% vs 30%
+  NASDAQ     B any: 31, 48% vs 30%  B 2 touches: 27, 44% vs 29%  B 3+ touches: 4, 75% vs 38%
+  GOLD       B any: 15, 47% vs 25%  B 2 touches: 14, 50% vs 26%  B 3+ touches: 1, 0% vs 19%
+  OIL        B any: 26, 35% vs 30%  B 2 touches: 18, 39% vs 31%  B 3+ touches: 8, 25% vs 29%
+20 s

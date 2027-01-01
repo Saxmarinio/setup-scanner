@@ -1,0 +1,13 @@
+  A 2 touches   n= 542  full turn  55%  by distance  52%  gap +3.1% | rebuilt: n= 612 turn  56% gap +6.0% (5-95% +2.6% to +8.5%)  beaten by  91%
+  A 3 touches   n= 112  full turn  49%  by distance  48%  gap +1.4% | rebuilt: n= 157 turn  52% gap +6.2% (5-95% +0.7% to +12.6%)  beaten by  88%
+  A 4+ touches  n=  28  full turn  39%  by distance  42%  gap -2.6% | rebuilt: n=  46 turn  50% gap +7.5% (5-95% -4.3% to +19.0%)  beaten by  92%
+  B any         n= 163  full turn  31%  by distance  30%  gap +0.8% | rebuilt: n= 179 turn  41% gap +7.5% (5-95% +1.8% to +13.6%)  beaten by  97%
+  B 2 touches   n= 135  full turn  29%  by distance  31%  gap -1.9% | rebuilt: n= 140 turn  42% gap +7.6% (5-95% +1.1% to +14.7%)  beaten by 100%
+  B 3+ touches  n=  28  full turn  39%  by distance  26%  gap +13.7% | rebuilt: n=  39 turn  38% gap +7.2% (5-95% -4.0% to +19.5%)  beaten by  20%
+  A 3+, poked   n=  33  full turn  33%  by distance  47%  gap -13.5% | rebuilt: n=  69 turn  50% gap +6.3% (5-95% -1.2% to +15.8%)  beaten by 100%
+  A: 4+ minus 2 touches -5.7%; rebuilt +1.5%, beaten by 86%
+  resistance B any: 77, 29% vs 29%  B 2 touches: 60, 28% vs 30%  B 3+ touches: 17, 29% vs 27%
+  support    B any: 86, 33% vs 30%  B 2 touches: 75, 29% vs 31%  B 3+ touches: 11, 55% vs 23%
+  BTC        B any: 87, 30% vs 29%  B 2 touches: 73, 29% vs 30%  B 3+ touches: 14, 36% vs 24%
+  ETH        B any: 76, 32% vs 31%  B 2 touches: 62, 29% vs 31%  B 3+ touches: 14, 43% vs 27%
+17 s

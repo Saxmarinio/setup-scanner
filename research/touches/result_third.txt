@@ -1,0 +1,41 @@
+  A 2 touches   n=1105  full turn  53%  by distance  53%  gap +0.1% | rebuilt: n=1205 turn  56% gap +3.3% (5-95% +1.0% to +5.5%)  beaten by  98%
+  A 3 touches   n= 272  full turn  53%  by distance  49%  gap +4.0% | rebuilt: n= 326 turn  52% gap +3.6% (5-95% -1.1% to +7.8%)  beaten by  44%
+  A 4+ touches  n=  77  full turn  49%  by distance  43%  gap +6.0% | rebuilt: n=  94 turn  49% gap +3.5% (5-95% -5.7% to +11.5%)  beaten by  32%
+  B any         n= 442  full turn  35%  by distance  30%  gap +5.5% | rebuilt: n= 505 turn  36% gap +5.5% (5-95% +1.7% to +8.9%)  beaten by  54%
+  B 2 touches   n= 365  full turn  36%  by distance  30%  gap +5.5% | rebuilt: n= 397 turn  37% gap +5.5% (5-95% +1.3% to +9.6%)  beaten by  52%
+  B 3+ touches  n=  77  full turn  31%  by distance  26%  gap +5.5% | rebuilt: n= 108 turn  34% gap +5.3% (5-95% -2.2% to +12.7%)  beaten by  50%
+  A 3+, poked   n= 115  full turn  45%  by distance  46%  gap -0.3% | rebuilt: n= 150 turn  49% gap +3.3% (5-95% -3.5% to +9.9%)  beaten by  82%
+  A: 4+ minus 2 touches +5.9%; rebuilt +0.1%, beaten by 16%
+  resistance B any: 225, 33% vs 27%  B 2 touches: 184, 34% vs 27%  B 3+ touches: 41, 29% vs 24%
+  support    B any: 217, 37% vs 33%  B 2 touches: 181, 38% vs 34%  B 3+ touches: 36, 33% vs 27%
+  EWJ        B any: 21, 33% vs 29%  B 2 touches: 19, 37% vs 29%  B 3+ touches: 2, 0% vs 33%
+  EWZ        B any: 16, 44% vs 30%  B 2 touches: 15, 47% vs 30%  B 3+ touches: 1, 0% vs 23%
+  EWG        B any: 15, 40% vs 31%  B 2 touches: 13, 38% vs 31%  B 3+ touches: 2, 50% vs 31%
+  EWU        B any: 12, 33% vs 29%  B 2 touches: 10, 20% vs 29%  B 3+ touches: 2, 100% vs 29%
+  EWA        B any: 26, 19% vs 27%  B 2 touches: 21, 24% vs 25%  B 3+ touches: 5, 0% vs 36%
+  EWC        B any: 17, 35% vs 24%  B 2 touches: 16, 38% vs 24%  B 3+ touches: 1, 0% vs 29%
+  EWY        B any: 15, 33% vs 32%  B 2 touches: 11, 36% vs 35%  B 3+ touches: 4, 25% vs 23%
+  EWT        B any: 14, 21% vs 31%  B 2 touches: 12, 25% vs 34%  B 3+ touches: 2, 0% vs 17%
+  EWW        B any: 15, 53% vs 31%  B 2 touches: 13, 54% vs 29%  B 3+ touches: 2, 50% vs 41%
+  INDA       B any: 17, 47% vs 29%  B 2 touches: 13, 46% vs 29%  B 3+ touches: 4, 50% vs 30%
+  XLV        B any: 12, 33% vs 32%  B 2 touches: 9, 44% vs 30%  B 3+ touches: 3, 0% vs 35%
+  XLP        B any: 19, 26% vs 27%  B 2 touches: 11, 27% vs 30%  B 3+ touches: 8, 25% vs 23%
+  XLI        B any: 14, 29% vs 26%  B 2 touches: 11, 27% vs 29%  B 3+ touches: 3, 33% vs 16%
+  XLB        B any: 12, 67% vs 28%  B 2 touches: 11, 73% vs 29%  B 3+ touches: 1, 0% vs 21%
+  XLY        B any: 10, 60% vs 39%  B 2 touches: 9, 67% vs 41%  B 3+ touches: 1, 0% vs 15%
+  IBB        B any: 11, 45% vs 31%  B 2 touches: 8, 50% vs 35%  B 3+ touches: 3, 33% vs 21%
+  KRE        B any: 20, 30% vs 28%  B 2 touches: 17, 35% vs 29%  B 3+ touches: 3, 0% vs 20%
+  XHB        B any: 11, 18% vs 41%  B 2 touches: 8, 12% vs 38%  B 3+ touches: 3, 33% vs 50%
+  CORN       B any: 18, 28% vs 31%  B 2 touches: 14, 21% vs 33%  B 3+ touches: 4, 50% vs 24%
+  WEAT       B any: 9, 56% vs 32%  B 2 touches: 7, 43% vs 36%  B 3+ touches: 2, 100% vs 18%
+  SOYB       B any: 6, 67% vs 21%  B 2 touches: 5, 60% vs 24%  B 3+ touches: 1, 100% vs 8%
+  PALL       B any: 15, 20% vs 32%  B 2 touches: 13, 15% vs 35%  B 3+ touches: 2, 50% vs 14%
+  PPLT       B any: 11, 36% vs 31%  B 2 touches: 9, 44% vs 32%  B 3+ touches: 2, 0% vs 27%
+  FXB        B any: 15, 27% vs 32%  B 2 touches: 14, 21% vs 32%  B 3+ touches: 1, 100% vs 33%
+  FXA        B any: 23, 35% vs 30%  B 2 touches: 22, 32% vs 31%  B 3+ touches: 1, 100% vs 23%
+  LQD        B any: 13, 31% vs 30%  B 2 touches: 10, 30% vs 35%  B 3+ touches: 3, 33% vs 15%
+  EMB        B any: 18, 39% vs 25%  B 2 touches: 15, 40% vs 27%  B 3+ touches: 3, 33% vs 17%
+  TIP        B any: 12, 25% vs 31%  B 2 touches: 8, 38% vs 31%  B 3+ touches: 4, 0% vs 31%
+  KWEB       B any: 11, 36% vs 31%  B 2 touches: 9, 33% vs 32%  B 3+ touches: 2, 50% vs 25%
+  URA        B any: 14, 36% vs 22%  B 2 touches: 12, 33% vs 23%  B 3+ touches: 2, 50% vs 17%
+34 s
