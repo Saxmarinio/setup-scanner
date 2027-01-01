@@ -78,7 +78,7 @@ def payload(a, A):
     hist = [dict(id=r["id"], lo=r["lo"], hi=r["hi"], a=r["start_i"] - k0,
                  b=(r["end_i"] if r["end_i"] is not None else n - 1) - k0, est=day(r["est_i"]),
                  conf=day(r["conf_i"]), brk=day(r["brk_i"]), dir=r["brk_dir"], status=r["status"],
-                 sweeps=r["sweeps"], merges=r["merges"], failed=sum(b["result"] == "failed" for b in r["breaks"]), vol=r["vol_x"], first=r["first"])
+                 sweeps=r["sweeps"], merges=r["merges"], failed=sum(b["result"] == "failed" for b in r["breaks"]), vol=r["vol_x"], first=r["first"], wild=[j - k0 for j in r.get("wild", ()) if j >= k0])
             for r in R["ranges"] if (r["end_i"] if r["end_i"] is not None else n) > k0]
     f = R["forming"] if A["status"] == "FORMING" else None
     out = dict(
@@ -88,8 +88,8 @@ def payload(a, A):
         verdict=A["verdict"], spans=A["spans"], contract=d.attrs.get("contract"),
         swing=A["swing"] and {k: [A["swing"][k]["i"] - k0, A["swing"][k]["p"], day(A["swing"][k]["i"])] for k in "ab"},
         rolls=[i - k0 for i in range(k0, n) if d["roll"].iloc[i]] if "roll" in d else [],
-        range=next((h for h in hist[::-1] if h["brk"] is None), None) if R["active"] else None, ranges=hist,
-        brk=(lambda b: b and dict(dir=b["brk_dir"], conf=b["conf"], since=day(b["brk_i"]), retests=b["retests"],
+        range=next((h for h in hist[::-1] if h["brk"] is None), None) if R["active"] else hist[-1] if A["kept"] and hist else None, ranges=hist,
+        brk=(lambda b: b and dict(dir=b["brk_dir"], conf=b["conf"], since=day(b["brk_i"]), retests=b["retests"], freak=b.get("by_freak") or None,
                                  lo=b["lo"], hi=b["hi"]))(None if R["active"] else R["broken"]),
         forming=f and dict(q=[f["Q"]["i"] - k0, f["Q"]["p"]], p=[f["P"]["i"] - k0, f["P"]["p"]],
                            t=f["P"]["t"], known=day(f["P"]["known"]), vol=f["P"]["vol_x"]),

@@ -11,6 +11,7 @@ import datetime as dt, json, math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import numpy as np, pandas as pd, vol_regime as vr
 from fetch import crypto
+EVERY = 4                              # hours between readings; the page's countdown uses this too
 OUT, GRID, YEAR = "docs/ranges", np.exp(np.linspace(math.log(.5), math.log(1.6), 441)), 365 * 86400
 
 def legs(c, now):
@@ -49,8 +50,15 @@ def moved(c):
     r = np.log(crypto.klines(c + "USDT", "1h", limit=26).close.values[:-1]); return float(np.sqrt((np.diff(r)[-24:] ** 2).sum() * 365) * 100)
 
 r_ = lambda v, n=5: None if v is None else float(f"{v:.{n}g}")
+def fresh(now):
+    """GitHub starts timed jobs late or skips them, so this one is tried every hour and reads only when the last reading is about EVERY hours old."""
+    try: return (now - dt.datetime.strptime(json.load(open(f"{OUT}/gamma.json"))["read"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)).total_seconds() / 3600 < EVERY - .5
+    except Exception: return False
+
 def main():
-    now = dt.datetime.now(dt.timezone.utc); when, C, day = now.strftime("%Y-%m-%dT%H:%MZ"), {}, now.strftime("%Y-%m-%d"); rows = {}
+    now = dt.datetime.now(dt.timezone.utc)
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and fresh(now): return print("last reading is still fresh, nothing to do")
+    when, C, day = now.strftime("%Y-%m-%dT%H:%MZ"), {}, now.strftime("%Y-%m-%d"); rows = {}
     for c in ("BTC", "ETH"):
         L, spot = legs(c, now)
         if len(L) < 100: raise SystemExit(f"{c}: only {len(L)} open options read, keeping the last file")
@@ -58,7 +66,7 @@ def main():
         C[c + "USDT"] = dict(spot=r_(spot, 7), flip=r_(p["flip"], 6), flips=[r_(x, 6) for x in p["flips"]], net=r_(p["net"]), calls=r_(p["calls"]), puts=r_(p["puts"]), strikes=[[k, r_(a, 4), r_(b, 4)] for k, a, b in sorted(big[:60])], iv=t, state={k: (round(v, 1) if isinstance(v, float) else v) for k, v in s.items()}, options=len(L))
         rows[c] = dict(spot=r_(spot, 7), flip=r_(p["flip"], 6), flips=[r_(x, 6) for x in p["flips"]], calls=r_(p["calls"]), puts=r_(p["puts"]), net_usual=r_(p["net"]), net_mirror=r_(-p["net"]), rv24=round(moved(c), 1), iv=t, vrp=round(s["vrp"], 1), rank=round(s["rank"]), k=[[k, r_(a, 3), r_(b, 3)] for k, a, b in p["strikes"] if a + b > 1e4], curve=[[r_(a, 5), r_(b, 3)] for a, b in p["curve"]])
         print(c, when, "spot", round(spot), "flip", p["flip"] and round(p["flip"]), "all", [round(x) for x in p["flips"]], f"calls ${p['calls'] / 1e6:.0f}m puts ${p['puts'] / 1e6:.0f}m per 1%", t, s)
-    json.dump(dict(read=when, coins=C), open(f"{OUT}/gamma.json", "w"), separators=(",", ":")); f = f"{OUT}/gamma_log.jsonl"; seen = open(f).read() if os.path.exists(f) else ""
+    json.dump(dict(read=when, every=EVERY, coins=C), open(f"{OUT}/gamma.json", "w"), separators=(",", ":")); f = f"{OUT}/gamma_log.jsonl"; seen = open(f).read() if os.path.exists(f) else ""
     if f'"read":"{day}' not in seen: open(f, "a").write(json.dumps(dict(read=when, c=rows), separators=(",", ":")) + "\n")
 
 if __name__ == "__main__": main()

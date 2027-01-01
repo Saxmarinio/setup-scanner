@@ -22,6 +22,14 @@ nothing here ever looks at a bar later than the one being processed.
                  not two. (The user reads BTC Sep-Nov 2026 as one range for
                  exactly this reason.) Mirrored for breaks down.
 
+A FREAK candle (true range `freak` times the median of the 20 days before it,
+about two a year per asset) never decides a range (user, 2027-01-01, copper's
+31 Dec 2026). If it leaves a live range it stretches no edge and cannot settle a
+break; its close still opens the break attempt, and the ordinary candles after it
+decide. Back inside: it was a deviation and its swing point is struck out.
+`settle` ordinary closes outside: broken for real, and the freak candle may then
+start the next range, as the crash lows that start BTC's do.
+
 A box taller than `max_height` bounces is not a range anyone trades: it is what
 one liquidation wick leaves behind (Oct 2025 gave a dozen alts a 440-day "range"
 7 to 250 bounces tall). It is refused, so the live range inside it is found.
@@ -45,6 +53,28 @@ def bounce_series(df, mult=None, fixed=None, lo=0.02, hi=0.35):
     ap = pd.Series(atr(h, l, c, 14) / c)
     med = ap.rolling(365, min_periods=40).median().bfill().values
     return np.clip(med * mult, lo, hi)
+
+
+def freaks(h, l, c, k, days=20, most=2, within=10):
+    """Days whose true range is k times the median of the `days` before. Past `most` in `within` days it is the new normal, not a freak."""
+    pc = np.r_[c[0], c[:-1]]
+    tr = pd.Series((np.maximum(h, pc) - np.minimum(l, pc)) / pc)
+    size = (tr / tr.shift(1).rolling(days, min_periods=10).median()).values
+    big = size > k
+    out = np.zeros(len(c), bool)
+    for i in np.where(big)[0]: out[i] = out[max(0, i - within + 1):i].sum() < most
+    return out, size
+
+
+def strike(piv, bad):
+    """Swing points without the ones on freak candles; of two lows (highs) left side by side the lower (higher) stays."""
+    out = []
+    for p in piv:
+        if p["i"] in bad: continue
+        if out and out[-1]["t"] == p["t"]:
+            if (p["p"] < out[-1]["p"]) == (p["t"] == "L"): out[-1] = p
+        else: out.append(p)
+    return out
 
 
 # Break confidence, 0-100. The ORDER is the user's; the sizes are placeholders.
@@ -86,19 +116,21 @@ def _track_break(r, i, h, l, c):
 
 
 def run(df, bounce, merge_bars=30,
-        merge_max_height=1.0, creep=0.25, max_retr=0.80, max_height=5.0):
+        merge_max_height=1.0, creep=0.25, max_retr=0.80, max_height=5.0, freak=4.0, settle=5):
     """Returns dict(ranges, forming, pivots, events, box_lo, box_hi, status).
     `ranges` is every range found, oldest first; box_lo/box_hi/status are per
     bar, as they were known AT that bar."""
     h, l, c, v = (df[k].values.astype(float) for k in ("high", "low", "close", "volume"))
     n = len(c)
     a = atr(h, l, c, 14)
+    odd, size = freaks(h, l, c, freak)
     vmed = pd.Series(v).rolling(20, min_periods=5).median().values
 
     piv, ranges, events = [], [], []
     direction, ext, ext_i = 0, None, 0
     hi0, hi0i, lo0, lo0i = h[0], 0, l[0], 0
     act = brk = forming = None
+    queue = []                                         # swings seen while a freak break is unsettled
     box_lo, box_hi = np.full(n, np.nan), np.full(n, np.nan)
     status = np.full(n, "none", dtype=object)
     known, legs = [()] * n, [None] * n                 # last pivots / live leg AS KNOWN each bar: `pivots`
@@ -114,8 +146,11 @@ def run(df, bounce, merge_bars=30,
 
     for i in range(1, n):
         b, new = bounce[i], None
+        live = act or brk
+        wild = bool(odd[i] and live and (h[i] > live["hi"] or l[i] < live["lo"]))      # a freak candle outside a live range
         # ---- swing tracker on wicks ----
-        if direction == 0:
+        if wild and act and act["lo"] <= c[i] <= act["hi"]: pass                       # wick out, close in: a deviation already
+        elif direction == 0:
             if h[i] > hi0: hi0, hi0i = h[i], i
             if l[i] < lo0: lo0, lo0i = l[i], i
             if hi0i < i and c[i] <= hi0 * (1 - b):
@@ -162,12 +197,16 @@ def run(df, bounce, merge_bars=30,
             cap = creep * act["h0"]
             top, bot = act["hi"], act["lo"]
             side = 1 if c[i] > top else -1 if c[i] < bot else 0
-            act["ph"], act["pl"] = max(act["ph"], h[i]), min(act["pl"], l[i])
+            if wild and not side: act["sweeps"] += 1; act["wild"].append(i)
+            if not wild: act["ph"], act["pl"] = max(act["ph"], h[i]), min(act["pl"], l[i])
             if h[i] >= act["ph"]: act["phi"] = i
             if l[i] <= act["pl"]: act["pli"] = i
             if side:
                 act["was"] = act["status"]
-                _open_break(act, i, side, c, h[i] if side > 0 else l[i], i)
+                edge = top if side > 0 else bot        # a freak candle counts for its close being outside, not for how far it went
+                _open_break(act, i, side, c, edge if wild else h[i] if side > 0 else l[i], i)
+                act["by_freak"], act["ordinary"] = float(size[i]) if wild else False, 0
+                if wild: act["wild"].append(i)
                 log(i, "broken up" if side > 0 else "broken down", act)
                 brk, act, forming = act, None, None
             else:
@@ -192,9 +231,12 @@ def run(df, bounce, merge_bars=30,
         # ---- broken range: is the break failing? ----
         elif brk:
             up = brk["brk_dir"] > 0
-            brk["far"] = max(brk["far"], h[i]) if up else min(brk["far"], l[i])
-            if up and h[i] >= brk["far"]: brk["far_i"] = i
-            if not up and l[i] <= brk["far"]: brk["far_i"] = i
+            if not wild and (c[i] > brk["hi"] if up else c[i] < brk["lo"]): brk["ordinary"] += 1
+            if wild: brk["wild"].append(i)
+            else: brk["far"] = max(brk["far"], h[i]) if up else min(brk["far"], l[i])
+            if wild: pass
+            elif up and h[i] >= brk["far"]: brk["far_i"] = i
+            elif not up and l[i] <= brk["far"]: brk["far_i"] = i
             run_ = (brk["far"] - brk["hi"]) if up else (brk["lo"] - brk["far"])
             tall = max(brk["hi"], brk["far"]) / min(brk["lo"], brk["far"]) - 1 > max_height * b
             fail = _track_break(brk, i, h, l, c)
@@ -224,11 +266,23 @@ def run(df, bounce, merge_bars=30,
                     act["sweeps"] += 1
                 act.update(status=act["was"], end_i=None, brk_i=None, brk_dir=0, ph=act["hi"], pl=act["lo"])
                 forming = None
+                if act["wild"] and piv:                # strike out the freak swing and pick the old leg up again
+                    last = piv[-1]["i"] in act["wild"]; piv[:] = strike(piv, act["wild"])
+                    if last and piv:
+                        new, direction = None, 1 if piv[-1]["t"] == "L" else -1
+                        js = [j for j in range(piv[-1]["i"] + 1, i + 1) if j not in act["wild"]] or [i]
+                        ext_i = max(js, key=lambda j: h[j]) if direction > 0 else min(js, key=lambda j: l[j])
+                        ext = h[ext_i] if direction > 0 else l[ext_i]
                 log(i, "failed break, range resumed", act)
 
         # ---- a new swing with no live range: start or complete one ----
-        if new and not act:
-            P = piv[-1]
+        open_ = bool(brk and brk["by_freak"] and brk["ordinary"] < settle)
+        if new and not act: queue.append(piv[-1])
+        if not open_:
+            todo, queue = [] if act else [q for q in queue if any(q is x for x in piv)], []
+        for P in [] if open_ else todo:
+            if act: break
+            at_ = next(j for j, x in enumerate(piv) if x is P)
             if forming and P["t"] != forming["P"]["t"]:
                 F, Q = forming["P"], forming["Q"]
                 retr = abs(P["p"] - F["p"]) / abs(Q["p"] - F["p"])
@@ -242,7 +296,7 @@ def run(df, bounce, merge_bars=30,
                                status="ESTABLISHED", first=F["t"], retr=retr,
                                origin=dict(i=Q["i"], p=Q["p"], t=Q["t"]), vol_x=F["vol_x"],
                                h0=hi - lo, hi0=hi, lo0=lo, sweeps=0, merges=0, breaks=[],
-                               ph=hi, pl=lo, phi=P["i"], pli=P["i"])
+                               ph=hi, pl=lo, phi=P["i"], pli=P["i"], wild=[], by_freak=False)
                     act["id"] = pd.Timestamp(df["datetime"].iloc[F["i"]]).strftime("%Y-%m-%d")
                     ranges.append(act)
                     log(i, "established", act)
@@ -251,8 +305,8 @@ def run(df, bounce, merge_bars=30,
                 else:
                     forming = dict(Q=F, P=P, i=i)
                     log(i, "forming")
-            elif len(piv) >= 2:
-                forming = dict(Q=piv[-2], P=P, i=i)
+            elif at_ >= 1:
+                forming = dict(Q=piv[at_ - 1], P=P, i=i)
                 log(i, "forming")
 
         if act:
@@ -264,6 +318,8 @@ def run(df, bounce, merge_bars=30,
         known[i] = tuple((q["i"], q["p"], q["t"]) for q in piv[-6:])
         if forming and not act: legs[i] = (forming["P"]["p"], forming["Q"]["p"], forming["P"]["t"], forming["P"]["i"])
 
+    if brk and brk["by_freak"] and brk["ordinary"] < settle:
+        piv = strike(piv, brk["wild"])
     return dict(known=known, legs=legs, ranges=ranges, active=act, forming=forming, broken=brk, pivots=piv,
                 events=events, box_lo=box_lo, box_hi=box_hi, status=status, atr=a,
                 swing=dict(dir=direction, p=ext, i=ext_i))

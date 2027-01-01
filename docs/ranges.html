@@ -72,6 +72,10 @@ async function open_(s){cur=s;try{history.replaceState(0,'','#'+s)}catch(e){}
  if(s!=cur)return;top_();side();chart();cod();liq(s)}
 // Options gamma and volatility state from Deribit (src/build_gamma.py)
 let GM,GMt=0;const CY='#00e5ff',ago=t=>{const h=(Date.now()-new Date(t))/36e5;return`<span class=${h>12?'amb':''}>${h<1?'under an hour':Math.round(h)+'h'} ago</span>`},dys=n=>n+(n==1?' day':' days');
+const hm=m=>m<60?m+'m':Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';
+function gtick(){const g=$('#gt');if(!g||!GM)return;const t0=+new Date(GM.read),ev=(GM.every||4)*36e5,a=Math.max(0,Date.now()-t0),f=a/ev,late=f>1.25,c=late?'#ffa726':CY,w=150;
+ g.innerHTML=`<rect x=-4 y=-13 width=${w+84} height=30 rx=3 fill="#131722" fill-opacity=.85 /><text fill="${late?'#ffc46b':'#bff6ff'}" style="font-size:11px">Gamma read ${new Date(t0).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}, ${hm(Math.round(a/6e4))} ago</text><rect y=6 width=${w} height=5 rx=2 fill="#2a2e39" /><rect y=6 width=${(w*Math.min(1,f)).toFixed(1)} height=5 rx=2 fill="${c}" /><text x=${w+6} y=12 fill="#aeb4c0" style="font-size:10.5px">${f<1?`next in ${hm(Math.round((ev-a)/6e4))}`:late?'update late':'update due'}</text>`}
+setInterval(()=>{if(document.hidden||!D||D.kind!='crypto')return;gtick();if(GM&&Date.now()-new Date(GM.read)>(GM.every||4)*36e5&&Date.now()-GMt>6e5)liq(cur)},60000);
 function gams(){const el=$('#gm');if(!el)return;const G=GM&&GM.coins[D.s];if(!G){el.innerHTML=D.ticket||!GM?'':`<h3>Options gamma</h3><div class=vd><p class=nt style="margin:0">Liquidation zones only for ${nm(D.s)}. Its options market on Deribit is too small to be worth reading.</p></div>`;return}
  const z=G.state,px=G.spot,f=G.flip,pct=p=>(p>=px?'+':'')+((p/px-1)*100).toFixed(1)+'%',L=LQ&&LQ.coins[D.s],w=(k,v)=>`<div class=why><span>${k}</span><span>${v}</span></div>`,up=f&&px>=f;
  let t='';if(f&&L){const near=L.below.filter(a=>a.p<f*1.01&&a.p>f*.97).sort((a,b)=>b.p-a.p)[0],hi_=L.above.filter(a=>a.p>px&&a.p<px*1.07)[0];
@@ -107,8 +111,8 @@ async function cod(){const s=cur,el=$('#co');if(!el||!D||D.s!=s)return;
 setInterval(()=>{if(!document.hidden)cod()},60000);
 function top_(){const r=D.range,b=D.bias;
  $('#top').innerHTML=`<h2>${E(lb(D))}</h2><b>${num(D.price)}</b>${tfs(b)}<span>Bias <b class=${b.side>0?'up':b.side<0?'dn':''}>${b.word}</b> <span class=dim>${b.agree} of ${b.of} in a row agree</span></span>
- <span>${r?`${D.status[0]+D.status.slice(1).toLowerCase()} range <b>${num(r.lo)} – ${num(r.hi)}</b> <span class=dim>(${((r.hi/r.lo-1)*100).toFixed(1)}%)</span> <b>day ${D.age}</b> <span class=dim>${D.spans?`this asset averages ${D.spans.mean}d (${D.spans.n} past ranges, usually ${D.spans.lo}–${D.spans.hi}d)`:'no finished ranges to compare'}</span>`:D.forming?`Forming: ${D.forming.t=='L'?'bounced off':'dropped from'} <b>${num(D.forming.p[1])}</b>`:D.brk?'':'Trending, no range'}</span>
- ${D.brk?`<span>Broke <b class=${D.brk.dir>0?'up':'dn'}>${D.brk.dir>0?'above '+num(D.brk.hi):'below '+num(D.brk.lo)}</b> on ${D.brk.since}, confidence <b>${D.brk.conf}</b>, ${D.brk.retests?'retest used':'no retest yet'}</span>`:''}${D.risk?`<span class=amb>${E(D.risk)}</span>`:''}<a target=_blank rel=noopener href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(D.tv)}&interval=D">TradingView</a>
+ <span>${r?`${D.status=='TESTING'?'Range on test':D.status=='BROKEN'?'Range just broken':D.status[0]+D.status.slice(1).toLowerCase()+' range'} <b>${num(r.lo)} – ${num(r.hi)}</b> <span class=dim>(${((r.hi/r.lo-1)*100).toFixed(1)}%)</span> <b>day ${D.age}</b> <span class=dim>${D.spans?`this asset averages ${D.spans.mean}d (${D.spans.n} past ranges, usually ${D.spans.lo}–${D.spans.hi}d)`:'no finished ranges to compare'}</span>`:D.forming?`Forming: ${D.forming.t=='L'?'bounced off':'dropped from'} <b>${num(D.forming.p[1])}</b>`:D.brk?'':'Trending, no range'}</span>
+ ${D.brk?`<span>Broke <b class=${D.brk.dir>0?'up':'dn'}>${D.brk.dir>0?'above '+num(D.brk.hi):'below '+num(D.brk.lo)}</b> on ${D.brk.since}, confidence <b>${D.brk.conf}</b>, ${D.brk.retests?'retest used':'no retest yet'}</span>${D.brk.freak?`<span class=amb>Freak candle, ${D.brk.freak.toFixed(0)}x a normal day: the range is kept until ordinary candles settle it</span>`:''}`:''}${D.risk?`<span class=amb>${E(D.risk)}</span>`:''}<a target=_blank rel=noopener href="https://www.tradingview.com/chart/?symbol=${encodeURIComponent(D.tv)}&interval=D">TradingView</a>
  <div id=lay>${[[90,'90d'],[0,'Fit range'],[999,'All']].map(x=>`<button class="b ${span==x[0]?'on':''}" data-n=${x[0]}>${x[1]}</button>`).join('')}<span style="width:6px"></span>${Object.entries(LAY).map(([k,v])=>`<button class="b ${lay[k]?'on':''}" data-l=${k} aria-pressed=${!!lay[k]}>${v}</button>`).join('')}</div>`;
  $('#lay').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.l){lay[b.dataset.l]=lay[b.dataset.l]?0:1;store('lay2',lay)}else{span=+b.dataset.n}top_();chart()})}
 const pc=v=>v==null?'–':Math.round(v*100)+'%',dm=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}),SIDE=x=>x.side>0?'Long':'Short';
@@ -131,7 +135,7 @@ function side(){const r=D.range,g=Object.entries(D.forks);
  +(r?`<h3>This range</h3><div class=why><span>Days in range</span><span>${D.age}</span></div>${D.spans?`<div class=why><span>Average for this asset</span><span>${D.spans.mean} (${D.spans.n} finished)</span></div><div class=why><span>Past ranges that outlasted day ${D.age}</span><span>${D.spans.longer} of ${D.spans.n}</span></div>`:''}<div class=why><span>First extreme</span><span>${r.id}</span></div><div class=why><span>Established</span><span>${r.est||'not yet'}</span></div>${D.ticket?'':`<div class=why><span>Confirmed</span><span>${r.conf||'not yet'}</span></div><div class=why><span>Reversal volume</span><span>${r.vol?r.vol.toFixed(1)+'x normal':'–'}</span></div>`}<div class=why><span>Wicks beyond the edge</span><span>${r.sweeps}</span></div><div class=why><span>Failed breaks</span><span>${r.failed}</span></div>`:'')
  +(g.length?'<h3>Pitchforks</h3>'+g.map(([k,f])=>`<div class=why><span>${k} fork: ${f.kind}</span><span>median ${num(yF(f,0,D.t.length-1))}</span></div><div class=why><span class=dim>reactions: ${Object.entries(f.counts).map(c=>c[0]+' '+c[1]).join(', ')}</span></div>`).join(''):'')
  +(D.swing?`<h3>Macro fib</h3><div class=why><span>${D.swing.a[2]} to ${D.swing.b[2]}</span><span>${num(D.swing.a[1])} to ${num(D.swing.b[1])}</span></div>`:'')+(D.contract?`<p class=dim style="font-size:11.5px">Candles from ${E(D.contract)} and, before it was the active contract, the front month. Steps marked “roll” are one contract handing over to the next.</p>`:'')
- +`<h3>Earlier ranges</h3>`+(D.ranges.filter(x=>x.brk).reverse().map(x=>`<div class=why><span>${x.id} to ${x.brk}</span><span>${num(x.lo)}–${num(x.hi)} <span class=${x.dir>0?'up':'dn'}>${x.dir>0?'▲':'▼'}</span></span></div>`).join('')||'<span class=dim>none in view</span>')}
+ +`<h3>Earlier ranges</h3>`+(D.ranges.filter(x=>x.brk&&x.id!=(r||{}).id).reverse().map(x=>`<div class=why><span>${x.id} to ${x.brk}</span><span>${num(x.lo)}–${num(x.hi)} <span class=${x.dir>0?'up':'dn'}>${x.dir>0?'▲':'▼'}</span></span></div>`).join('')||'<span class=dim>none in view</span>')}
 const yF=(f,k,x)=>f.y0+f.m*(x-f.x0)+k*f.half;
 function chart(){
  const el=$('#ch'),W=el.clientWidth,Hh=el.clientHeight,n=D.t.length,GR=W<600?92:146,r=D.range,fo=D.forming;
@@ -151,7 +155,7 @@ function chart(){
  for(let v=Math.ceil(lo/st)*st;v<hi;v+=st){line(0,Y(v),W-GR,Y(v),'#20242f');s.push(`<text x=4 y=${Y(v)-3} fill="#6d7380">${num(v)}</text>`)}
  const te=Math.max(1,Math.ceil((n-i0)/((W-GR)/78)));for(let i=n-1;i>=i0;i-=te){line(X(i),0,X(i),S1,'#1b1f2a');if(X(i)>30)s.push(`<text x=${X(i)} y=${Hh-5} fill="#8b909c" text-anchor=middle>${new Date(D.t[i]).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}</text>`)}
  s.push('<g clip-path="url(#cp)">');
- if(lay.old)D.ranges.filter(x=>x.brk&&x.b>=i0).forEach(x=>{rect(X(Math.max(i0-1,x.a)),x.lo,X(x.b),x.hi,'#8b909c',.07,'stroke="#8b909c" stroke-opacity=.45 stroke-dasharray="3 3"')});
+ if(lay.old)D.ranges.filter(x=>x.brk&&x.b>=i0&&x.id!=(r||{}).id).forEach(x=>{rect(X(Math.max(i0-1,x.a)),x.lo,X(x.b),x.hi,'#8b909c',.07,'stroke="#8b909c" stroke-opacity=.45 stroke-dasharray="3 3"')});
  if(lay.fvg)D.levels.filter(l=>l.group=='fvg').forEach(l=>rect(X(Math.max(i0-1,l.i)),l.lo,W-GR,l.hi,l.side>0?'#26a69a':'#ef5350',.09));
  if(lay.ob)D.levels.filter(l=>l.group=='order block').forEach(l=>rect(X(Math.max(i0-1,l.i)),l.lo,W-GR,l.hi,l.side>0?'#26a69a':'#ef5350',.1,`stroke="${l.side>0?'#26a69a':'#ef5350'}" stroke-opacity=.6`));
  if(lay.nd){const a=[],b=[];for(let i=i0;i<n;i++){a.push(X(i).toFixed(1)+','+Y(D.nu[i]).toFixed(1));b.unshift(X(i).toFixed(1)+','+Y(D.nl[i]).toFixed(1))}s.push(`<polygon points="${a.concat(b).join(' ')}" fill="#b388ff" fill-opacity=.2 />`)}
@@ -162,7 +166,8 @@ function chart(){
  for(let i=i0;i<n;i++){const u=D.c[i]>=D.o[i],c=u?'#26a69a':'#ef5350';line(X(i),Y(D.h[i]),X(i),Y(D.l[i]),c);const a=Y(Math.max(D.o[i],D.c[i])),b=Y(Math.min(D.o[i],D.c[i]));s.push(`<rect x=${(X(i)-bw/2).toFixed(1)} y=${a.toFixed(1)} width=${bw.toFixed(1)} height=${Math.max(1,b-a).toFixed(1)} fill="${c}" />`)}
  if(fo)line(X(fo.q[0]),Y(fo.q[1]),X(fo.p[0]),Y(fo.p[1]),'#4c9aff',1.2,'5 4');
  if(r&&D.s=='BTCUSDT')for(let k=30;k<=180;k+=30){const x=r.a+k;if(x<i1){line(X(x),0,X(x),P1,'#ffa726',1,'2 5',.7);s.push(`<text x=${X(x)-3} y=12 text-anchor=end fill="#ffa726">day ${k}</text>`)}}
- if(r){const x0=X(Math.max(i0,r.a))+6,rt=x0>W-GR-190,x=rt?W-GR-4:x0;s.push(`<text x=${x} text-anchor=${rt?'end':'start'} y=${Math.max(14,Y(r.hi)-6)} fill="#9cc7ff" style="font-size:12px;font-weight:600;paint-order:stroke;stroke:#131722;stroke-width:4px">Day ${D.age} in range${D.spans?` · average ${D.spans.mean}`:''}</text>`)}
+ if(r){const x0=X(Math.max(i0,r.a))+6,rt=x0>W-GR-190,x=rt?W-GR-4:x0;s.push(`<text x=${x} text-anchor=${rt?'end':'start'} y=${Math.max(14,Y(r.hi)-6)} fill="#9cc7ff" style="font-size:12px;font-weight:600;paint-order:stroke;stroke:#131722;stroke-width:4px">Day ${D.age} ${D.brk?'· break on test':'in range'}${D.spans?` · average ${D.spans.mean}`:''}</text>`);
+  (r.wild||[]).filter(i=>i>=i0).forEach(i=>{const up=D.h[i]>r.hi,y=up?Math.max(24,Y(D.h[i])-6):Math.min(P1-6,Y(D.l[i])+13);s.push(`<text x=${X(i)} y=${y} text-anchor=${X(i)>W-GR-70?'end':'middle'} fill="#ffa726" style="font-size:11px;font-weight:600;paint-order:stroke;stroke:#131722;stroke-width:4px">freak candle</text>`)})}
  (D.rolls||[]).filter(i=>i>=i0).forEach(i=>s.push(`<text x=${X(i)} y=${P1-4} fill="#7d8596" text-anchor=middle style="font-size:9px">roll</text>`));
  if(r){hl(r.hi,X(r.a),'#4c9aff','range high',9,1.4);hl(r.lo,X(r.a),'#4c9aff','range low',9,1.4)}
  const fib=(a0,b0,x,t,w,pr)=>[.31,.5,.618,.69].forEach(f=>hl(b0*(a0/b0)**f,x,FS[f][0],t+f,pr,f==.69?1:w,FS[f][1]));
@@ -185,13 +190,17 @@ function chart(){
  lab.sort((a,b)=>b.v-a.v);const G=12.5,mx=Math.floor((P1-6)/G);while(lab.length>mx)lab.splice(lab.indexOf(lab.reduce((a,b)=>b.pr<a.pr?b:a)),1);
  let y=6;lab.forEach(l=>{l.y=Math.max(Y(l.v),y+G/2);y=l.y+G/2});let z=P1;for(let i=lab.length-1;i>=0;i--){lab[i].y=Math.min(lab[i].y,z-G/2);z=lab[i].y-G/2}
  lab.forEach(l=>{line(W-GR,Y(l.v),W-GR+9,l.y,l.c,1,'',.7);s.push(`<text x=${W-GR+12} y=${l.y+3.6} fill="${l.pr==10?'#fff':'#d1d4dc'}" ${l.pr>8?'font-weight=600':''}><tspan>${num(l.v)}</tspan><tspan fill="#8b909c" dx=5>${E(l.t)}</tspan></text>`)});
- s.push(`<line id=cx y1=0 y2=${S1} stroke="#aeb4c0" stroke-dasharray="2 3" visibility=hidden />`);
+ s.push(`<line id=cx y1=0 y2=${S1} stroke="#aeb4c0" stroke-dasharray="2 3" visibility=hidden /><g id=cy visibility=hidden><line x1=0 x2=${W-GR} stroke="#aeb4c0" stroke-dasharray="2 3" /><rect x=${W-GR} y=-9 width=${GR} height=18 fill="#dfe3ea" /><text x=${W-GR+6} y=4 fill="#131722" style="font-size:11.5px;font-weight:700"></text></g>`);
+ if(gm)s.push(`<g id=gt transform="translate(8,${(P1-30).toFixed(1)})"></g>`);
  el.querySelector('svg')?.remove();el.insertAdjacentHTML('afterbegin',`<svg width=${W} height=${Hh} role=img aria-label="${E(D.s)} daily chart with range, fibs and pitchfork">${s.join('')}</svg>`);
- const tip=$('#tip'),cx=el.querySelector('#cx');
- el.onpointermove=e=>{const b=el.getBoundingClientRect(),px=e.clientX-b.left,i=Math.round(px/(W-GR)*(i1-i0)-.5+i0);if(i<i0||i>=n){tip.style.display='none';cx.setAttribute('visibility','hidden');return}
+ gtick();
+ const tip=$('#tip'),cx=el.querySelector('#cx'),cy=el.querySelector('#cy'),ct=cy.querySelector('text');
+ const level=y=>{const v=y<=P1?lo+(P1-y)/(P1-6)*(hi-lo):null,pane=y>=R0&&y<=R1?(R1-y)/(R1-R0)*100:y>=S0&&y<=S1?(S1-y)/(S1-S0)*100:null;if(v==null&&pane==null){cy.setAttribute('visibility','hidden');return}
+  const g=(v/D.price-1)*100;ct.textContent=v==null?pane.toFixed(0):num(v)+(GR>100?`  ${g>0?'+':''}${g.toFixed(1)}%`:'');cy.setAttribute('transform',`translate(0,${y.toFixed(1)})`);cy.setAttribute('visibility','visible')};
+ el.onpointermove=e=>{const b=el.getBoundingClientRect(),px=e.clientX-b.left;level(e.clientY-b.top);const i=Math.round(px/(W-GR)*(i1-i0)-.5+i0);if(i<i0||i>=n){tip.style.display='none';cx.setAttribute('visibility','hidden');return}
   cx.setAttribute('x1',X(i));cx.setAttribute('x2',X(i));cx.setAttribute('visibility','visible');
   tip.innerHTML=`<b>${D.t[i]}</b><br>${(D.rolls||[]).includes(i)?'<span class=amb>contract roll</span><br>':''}O ${num(D.o[i])} H ${num(D.h[i])}<br>L ${num(D.l[i])} C ${num(D.c[i])}<br>RSI ${D.rsi[i]??'–'} · DSS ${D.dss[i]??'–'} · Ehlers ${D.eh[i]??'–'}`;tip.style.display='block';tip.style.left=Math.max(2,px>W/2?px-tip.offsetWidth-12:px+12)+'px';tip.style.top='22px'};
- el.onpointerleave=()=>{tip.style.display='none';cx.setAttribute('visibility','hidden')}}
+ el.onpointerleave=()=>{tip.style.display='none';cy.setAttribute('visibility','hidden');cx.setAttribute('visibility','hidden')}}
 (async()=>{try{IDX=I?I.index:await(await fetch('ranges/index.json')).json()}catch(e){$('#rows').textContent='No data yet: run build_ranges.py';return}
  $('#built').textContent=`${IDX.rows.length} assets · built ${IDX.built} · scores use closed daily candles`;rows();
  const h=decodeURIComponent(location.hash.slice(1));open_(IDX.rows.some(r=>r.s==h)?h:IDX.rows[0].s);

@@ -76,6 +76,23 @@ def test_futures_dead_bars_are_rebuilt():
     assert (out.high > out.low).all() and out.high[45] == 22 and out.close[45] == 20
 
 
+def test_freak_candle_does_not_end_a_range():
+    """Copper, 31 Dec 2026: a day 7 times the normal size shut far above the box. The box must stand, and the candle be struck out if price comes back."""
+    d = pd.read_csv(os.path.join(ROOT, "tests", "copper_daily_2026.csv"), parse_dates=["datetime"]); b = rg.bounce_series(d, mult=CFG["bounce_atr_mult"])
+    run = lambda x: rg.run(x, rg.bounce_series(x, mult=CFG["bounce_atr_mult"]), **CFG["engine"])
+    R = run(d); k = R["broken"]
+    assert (k["id"], round(k["lo"], 4), round(k["hi"], 4)) == ("2026-11-25", 5.2455, 5.7605) and k["by_freak"] > 4 and R["forming"] is None and R["active"] is None
+    def then(px):                                      # ten ordinary days at these closes
+        t = d.datetime.iloc[-1] + pd.to_timedelta(range(1, len(px) + 1), "D"); px = np.array(px)
+        return run(pd.concat([d, pd.DataFrame(dict(datetime=t, open=px, high=px + .05, low=px - .05, close=px, volume=3e4))], ignore_index=True))
+    back = then([5.70, 5.62, 5.55, 5.50, 5.45])        # falls back in: same range, same edges, no swing point on the freak candle
+    a = back["active"]; assert a and (a["id"], round(a["lo"], 4), round(a["hi"], 4)) == ("2026-11-25", 5.2455, 5.7605) and all(p["i"] != len(d) - 1 for p in back["pivots"])
+    chop = then([5.90, 5.70, 5.90, 5.95]); assert chop["active"] is None and chop["forming"] is None and chop["broken"]["id"] == "2026-11-25"      # undecided: no new range read off the freak wick
+    held = then([5.95, 5.9, 5.95, 6, 5.95]); assert list(held["status"][-5:]) == ["BROKEN"] * 4 + ["FORMING"] and held["broken"]["ordinary"] == 5       # five ordinary closes outside: broken for real
+    far = then([6.05, 6.1, 6.15, 6.2, 6.25]); assert far["broken"] is None and far["ranges"][-2]["brk_dir"] == 1                                       # ran a full range height beyond: broken for real
+    for n in range(300, len(d), 9): np.testing.assert_array_equal(run(d.iloc[:n])["box_lo"], R["box_lo"][:n])                                            # no lookahead
+
+
 if __name__ == "__main__":
     for f in [v for k, v in list(globals().items()) if k.startswith("test_")]:
         f(); print("ok", f.__name__)

@@ -345,7 +345,9 @@ def assess(sym, d1, w1, h4, bounce, cfg, today=None, own=None):
             if h4 is not None and len(h4) > 80: sig[f"{nm} 4H"] = osc.turning(fn(h4))
     sig["RSI div D"] = osc.rsi_divergence(d1, series["RSI"])
 
-    age = (d1.datetime.iloc[-1] - d1.datetime.iloc[r["start_i"]]).days if r else None
+    kept = b if b and not r and not f else None        # a break nobody has settled: the range stays on the chart to judge it against
+    if kept and kept.get("by_freak"): status = "TESTING"
+    age = (d1.datetime.iloc[-1] - d1.datetime.iloc[(r or kept)["start_i"]]).days if r or kept else None
     cyc, risk = cfg["time_cycle"].get(sym), None
     if r and cyc and age >= cyc - cfg["time_window"]:
         m = max(1, round(age / cyc)) * cyc
@@ -372,6 +374,6 @@ def assess(sym, d1, w1, h4, bounce, cfg, today=None, own=None):
                            and s * (c3[-1] - c3[-2]) > 0)
     order = {"at": 0, "near": 1, "wait": 2, "passed": 3, "dead": 4}
     plans.sort(key=lambda p: (order[p["state"]], abs(p["dist"])))
-    return dict(symbol=sym, price=price, atr=a, status=status, bias=bias, levels=levels, macro=leg, swing=swing, verdict=call, spans=span_stats(R, d1, age, own and own["spans"]),
+    return dict(kept=bool(kept), symbol=sym, price=price, atr=a, status=status, bias=bias, levels=levels, macro=leg, swing=swing, verdict=call, spans=span_stats(R, d1, age, own and own["spans"]),
                 forks=forks, plans=plans, signals=sig, series=series, age=age, risk=risk, reached=reached,
                 engine=R, d1=d1, bounce=float(bounce[-1]))

@@ -11,6 +11,7 @@ engine:
   creep: 0.25               # wicks may widen the box by at most this share of it
   max_retr: 0.80            # a bounce past this is a reversal, not a reaction
   max_height: 5.0           # box taller than this many bounces is not a tradeable range
+  freak: 4.0                # a day this many times the normal size never decides a range by itself
 macro_reversal: 0.5         # drop that defines a bear market (crypto)
 macro_reversal_tradfi: 0.2
 macro_mult: 3.0             # a macro swing = this many ordinary bounces (BTC: 24%)

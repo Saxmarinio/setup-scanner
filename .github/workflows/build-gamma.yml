@@ -1,7 +1,7 @@
 name: build-gamma
 on:
   schedule:
-    - cron: "50 0,4,8,12,16,20 * * *"    # page reading every 4 hours; the log keeps the first reading of each UTC day
+    - cron: "23 * * * *"           # tried hourly because GitHub starts timed jobs late or skips them; the script itself reads only every 4 hours
   workflow_dispatch:
   push:                            # run once whenever the builder itself changes
     branches: [main]
