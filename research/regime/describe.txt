@@ -1,0 +1,24 @@
+
+== BTC  2109 days
+iv    n=2109 mean   59.4  5/25/50/75/95% [36.4, 44.6, 55.3, 72.0, 93.6]  autocorr 1/7/30/90d [np.float64(0.98), np.float64(0.91), np.float64(0.81), np.float64(0.7)]
+rv    n=2109 mean   51.8  5/25/50/75/95% [26.6, 37.4, 47.6, 63.8, 85.8]  autocorr 1/7/30/90d [np.float64(0.99), np.float64(0.89), np.float64(0.4), np.float64(0.36)]
+vrp   n=2109 mean    7.6  5/25/50/75/95% [-13.3, 1.0, 7.8, 15.0, 27.5]  autocorr 1/7/30/90d [np.float64(0.94), np.float64(0.7), np.float64(0.05), np.float64(0.14)]
+rank  n=1930 mean   36.8  5/25/50/75/95% [0.7, 8.3, 32.4, 61.0, 94.2]  autocorr 1/7/30/90d [np.float64(0.96), np.float64(0.81), np.float64(0.53), np.float64(0.22)]
+rank>50  on 31% of days | flips 123 = 23.3 a year | spell length on: median 3 mean 10 max 104 | off: median 6 mean 21 max 215 | spells under 4 days 49% | effective n ~ 124
+          by year {2021: '13%', 2022: '15%', 2023: '19%', 2024: '68%', 2025: '21%', 2026: '40%'}
+vrp<0    on 22% of days | flips 115 = 19.9 a year | spell length on: median 3 mean 8 max 51 | off: median 8 mean 28 max 223 | spells under 4 days 46% | effective n ~ 116
+          by year {2021: '10%', 2022: '22%', 2023: '16%', 2024: '26%', 2025: '20%', 2026: '37%'}
+rank vs vrp corr -0.07  vrp vs rv -0.33  iv vs rv 0.8  last day {'iv': 60.5, 'close': 49383.0, 'rv': 91.2, 'vrp': -30.6, 'rank': 92.6}
+
+== ETH  2109 days
+iv    n=2109 mean   73.3  5/25/50/75/95% [42.4, 59.8, 69.1, 82.2, 113.2]  autocorr 1/7/30/90d [np.float64(0.98), np.float64(0.92), np.float64(0.78), np.float64(0.68)]
+rv    n=2109 mean   69.3  5/25/50/75/95% [34.2, 51.0, 65.2, 83.5, 109.5]  autocorr 1/7/30/90d [np.float64(0.99), np.float64(0.9), np.float64(0.43), np.float64(0.34)]
+vrp   n=2109 mean    4.0  5/25/50/75/95% [-24.7, -3.7, 5.0, 13.7, 29.0]  autocorr 1/7/30/90d [np.float64(0.95), np.float64(0.71), np.float64(-0.02), np.float64(-0.02)]
+rank  n=1930 mean   43.1  5/25/50/75/95% [0.4, 9.8, 42.7, 72.2, 95.9]  autocorr 1/7/30/90d [np.float64(0.97), np.float64(0.84), np.float64(0.55), np.float64(0.3)]
+rank>50  on 44% of days | flips 127 = 24.0 a year | spell length on: median 4 mean 13 max 139 | off: median 4 mean 17 max 342 | spells under 4 days 50% | effective n ~ 128
+          by year {2021: '39%', 2022: '33%', 2023: '15%', 2024: '81%', 2025: '64%', 2026: '29%'}
+vrp<0    on 32% of days | flips 151 = 26.1 a year | spell length on: median 3 mean 9 max 59 | off: median 6 mean 19 max 116 | spells under 4 days 42% | effective n ~ 152
+          by year {2021: '22%', 2022: '28%', 2023: '19%', 2024: '40%', 2025: '47%', 2026: '33%'}
+rank vs vrp corr -0.06  vrp vs rv -0.54  iv vs rv 0.79  last day {'iv': 68.0, 'close': 1599.6, 'rv': 78.4, 'vrp': -10.4, 'rank': 74.9}
+
+BTC vs ETH: iv 0.9 vrp 0.79 rank 0.72 | same vrp sign 0.79
