@@ -1,0 +1,44 @@
+name: build-gamma
+on:
+  schedule:
+    - cron: "50 0,4,8,12,16,20 * * *"    # page reading every 4 hours; the log keeps the first reading of each UTC day
+  workflow_dispatch:
+  push:                            # run once whenever the builder itself changes
+    branches: [main]
+    paths: [src/build_gamma.py, src/vol_regime.py, tests/test_gamma.py, .github/workflows/build-gamma.yml]
+concurrency:
+  group: build-gamma                 # only writes its own two files, so it does not queue behind the scans
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  gamma:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install numpy pandas requests pyyaml
+      - run: python tests/test_gamma.py
+      - run: python src/build_gamma.py
+      - name: commit and push results
+        shell: bash
+        run: |
+          git config user.name  "scanner-bot"
+          git config user.email "scanner@users.noreply.github.com"
+          git add docs/ranges/gamma.json docs/ranges/gamma_log.jsonl
+          if git diff --cached --quiet; then
+            echo "no changes to commit"; exit 0
+          fi
+          git commit -m "gamma $(date -u +%F_%H:%M)"
+          for i in 1 2 3; do
+            if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            echo "push attempt $i failed, retrying in 5s..."; sleep 5
+          done
+          echo "push failed after 3 attempts"; exit 1

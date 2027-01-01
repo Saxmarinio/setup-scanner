@@ -1,0 +1,53 @@
+200 rebuilt histories. Largest of 12 by luck: median 1.80, 95th percentile 2.83. Real largest 2.10 -> beaten by 28% of rebuilt histories
+
+label    outcome  edge           calm      stressed     gap   size    luck A 5..95%  p(A)  B mean  p(B) 1st half 2nd half  sens +   verdict (split at 2015-09-09)
+nervous  held     both      36% (164)     45% (385)      -9  -2.10       -8..+7      0.04      -7  0.65      -12       -6      0%   fail: luck, sign, halves, sensitivity
+nervous  held     low       50% ( 56)     51% (215)      -1  -0.17      -12..+11     0.84      -4  0.74      -14      +12     19%   fail: luck, sign, halves, sensitivity
+nervous  held     high      29% (108)     37% (170)      -8  -1.42       -9..+9      0.13      -6  0.77       -6      -10      0%   fail: luck, sign, halves, sensitivity
+nervous  ticket R both   -0.17R (453)  -0.08R (575)   -0.09  -0.60    -0.22..+0.25   0.55   -0.10  0.94    -0.11    -0.06     12%   fail: luck, sign, halves, sensitivity
+nervous  ticket R low    +0.57R ( 81)  +0.09R (290)   +0.48  +1.91    -0.43..+0.41   0.04   +0.11  0.18    +0.45    +0.54     94%   fail: luck
+nervous  ticket R high   -0.33R (372)  -0.27R (285)   -0.07  -0.38    -0.29..+0.31   0.71   -0.04  0.85    -0.03    -0.11     12%   fail: luck, sign, halves, sensitivity
+outrun   held     both      40% (409)     49% (157)      -9  -1.80       -8..+9      0.07      -6  0.47       -6      -13      6%   fail: luck, sign, halves, sensitivity
+outrun   held     low       47% (211)     60% ( 65)     -13  -1.56      -11..+16     0.12      -6  0.35       +1      -22     12%   fail: luck, sign, halves, sensitivity
+outrun   held     high      32% (198)     41% ( 92)      -9  -1.34      -10..+12     0.16      -7  0.73      -15       -4     12%   fail: luck, sign, halves, sensitivity
+outrun   ticket R both   -0.18R (854)  +0.09R (204)   -0.27  -1.45    -0.33..+0.28   0.15   -0.03  0.12    -0.25    -0.30      6%   fail: luck, sign, halves, sensitivity
+outrun   ticket R low    +0.16R (322)  +0.28R ( 57)   -0.12  -0.36    -0.59..+0.52   0.71   -0.08  0.89    -0.30    -0.10     19%   fail: luck, sign, halves, sensitivity
+outrun   ticket R high   -0.39R (532)  +0.02R (147)   -0.41  -1.84    -0.39..+0.36   0.07   -0.08  0.07    -0.42    -0.38      6%   fail: luck, sign, halves, sensitivity
+
+sensitivity, both edges
+  rank window 126      nervous/held -11.06  nervous/R  -0.23  outrun/held  -9.44  outrun/R  -0.27
+  rank window 504      nervous/held  -5.84  nervous/R  +0.11  outrun/held  -9.44  outrun/R  -0.27
+  rank cut 40          nervous/held  -7.96  nervous/R  -0.20  outrun/held  -9.44  outrun/R  -0.27
+  rank cut 60          nervous/held -10.16  nervous/R  +0.06  outrun/held  -9.44  outrun/R  -0.27
+  realised 14d         nervous/held  -8.96  nervous/R  -0.09  outrun/held  -2.11  outrun/R  -0.05
+  realised 20d         nervous/held  -8.96  nervous/R  -0.09  outrun/held  -6.22  outrun/R  -0.20
+  realised 45d         nervous/held  -8.96  nervous/R  -0.09  outrun/held  +3.30  outrun/R  +0.04
+  gap cut -5           nervous/held  -8.96  nervous/R  -0.09  outrun/held -13.41  outrun/R  -0.07
+  gap cut +5           nervous/held  -8.96  nervous/R  -0.09  outrun/held  -2.40  outrun/R  -0.05
+  5-day average label  nervous/held -10.56  nervous/R  -0.08  outrun/held  -3.33  outrun/R  -0.16
+  visit within 2%      nervous/held  -4.76  nervous/R  -0.09  outrun/held  -7.52  outrun/R  -0.27
+  visit within 8%      nervous/held  -9.80  nervous/R  -0.09  outrun/held  -7.51  outrun/R  -0.27
+  held = 0.31          nervous/held -11.77  nervous/R  -0.09  outrun/held -10.69  outrun/R  -0.27
+  held = 0.69          nervous/held  -2.66  nervous/R  -0.09  outrun/held -11.84  outrun/R  -0.27
+  swing x1.5           nervous/held  -8.50  nervous/R  -0.17  outrun/held  -9.55  outrun/R  -0.13
+  swing x2.5           nervous/held -10.08  nervous/R  -0.22  outrun/held  -3.91  outrun/R  -0.18
+
+each asset, both edges
+  S&P 500  nervous/held  -9.34  nervous/R  -0.15  outrun/held  +0.21  outrun/R  -0.16
+  NASDAQ   nervous/held -15.62  nervous/R  -0.11  outrun/held  -7.06  outrun/R  -0.23
+  GOLD     nervous/held  -8.09  nervous/R  -0.13  outrun/held -20.65  outrun/R  -0.31
+  OIL      nervous/held  +2.28  nervous/R  +0.26  outrun/held -25.13  outrun/R  -0.81
+
+mechanism: volatility over the next 7 days, median (shift test: labels slid along the calendar)
+  S&P 500  nervous  next week  10.1 calm,  15.8 stressed (p 0.00) | against its own last 21 days -12% calm, -9% stressed (p 0.05)
+  S&P 500  outrun   next week  11.7 calm,  16.2 stressed (p 0.00) | against its own last 21 days -5% calm, -35% stressed (p 0.00)
+  NASDAQ   nervous  next week  13.6 calm,  20.9 stressed (p 0.00) | against its own last 21 days -12% calm, -7% stressed (p 0.03)
+  NASDAQ   outrun   next week  16.0 calm,  18.8 stressed (p 0.01) | against its own last 21 days -4% calm, -32% stressed (p 0.00)
+  GOLD     nervous  next week  11.4 calm,  15.9 stressed (p 0.00) | against its own last 21 days -13% calm, -12% stressed (p 0.84)
+  GOLD     outrun   next week  12.9 calm,  16.0 stressed (p 0.00) | against its own last 21 days -6% calm, -29% stressed (p 0.00)
+  OIL      nervous  next week  22.4 calm,  33.8 stressed (p 0.00) | against its own last 21 days -10% calm, -9% stressed (p 0.52)
+  OIL      outrun   next week  26.1 calm,  30.9 stressed (p 0.00) | against its own last 21 days -5% calm, -34% stressed (p 0.00)
+
+touch counts: share of ranges that broke UP (ranges) | luck average, all rebuilt histories
+  nervous  low more, calm:  57% (14) luck 66% | low more, stressed:  68% (31) luck 66% | high more, calm:  50% (12) luck 60% | high more, stressed:  59% (22) luck 60%
+  outrun   low more, calm:  66% (32) luck 66% | low more, stressed:  65% (17) luck 66% | high more, calm:  62% (29) luck 60% | high more, stressed:  67% (12) luck 60%

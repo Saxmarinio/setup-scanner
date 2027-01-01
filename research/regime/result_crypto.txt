@@ -1,0 +1,47 @@
+300 rebuilt histories. Largest of 12 by luck: median 1.71, 95th percentile 3.15. Real largest 2.54 -> beaten by 12% of rebuilt histories
+
+label    outcome  edge           calm      stressed     gap   size    luck A 5..95%  p(A)  B mean  p(B) 1st half 2nd half  sens +   verdict (split at 2023-11-14)
+nervous  held     both      52% ( 61)     59% ( 41)      -6  -0.46      -19..+24     0.66     -12  0.59       -5      -10     19%   fail: luck, sign, halves, sensitivity
+nervous  held     low       53% ( 30)     59% ( 22)      -6  -0.31      -27..+32     0.77     -18  0.51      -10      -13     12%   fail: luck, sign, halves, sensitivity
+nervous  held     high      52% ( 31)     58% ( 19)      -6  -0.33      -31..+29     0.75      -6  0.98       -5       -8     25%   fail: luck, sign, halves, sensitivity
+nervous  ticket R both   +0.82R ( 91)  +0.34R ( 68)   +0.48  +0.97    -0.77..+0.80   0.35   +0.11  0.40    -0.25    +1.18     88%   fail: luck, halves
+nervous  ticket R low    +0.44R ( 33)  +0.45R ( 30)   -0.01  -0.01    -1.29..+1.22   0.98   -0.19  0.77    -1.75    +0.33     12%   fail: luck, sign, halves, sensitivity
+nervous  ticket R high   +1.03R ( 58)  +0.25R ( 38)   +0.78  +1.25    -0.90..+0.93   0.16   +0.37  0.44    +0.47    +1.38    100%   fail: luck
+outrun   held     both      50% ( 84)     72% ( 29)     -22  -1.69      -23..+21     0.10     -10  0.34      -37       -9      0%   fail: luck, sign, halves, sensitivity
+outrun   held     low       53% ( 43)     75% ( 16)     -22  -1.14      -30..+33     0.25     -14  0.62      -42      -17      0%   fail: luck, sign, halves, sensitivity
+outrun   held     high      46% ( 41)     69% ( 13)     -23  -1.23      -31..+30     0.19      -5  0.35      -40       +5     12%   fail: luck, sign, halves, sensitivity
+outrun   ticket R both   +0.38R (113)  +0.95R ( 61)   -0.57  -1.12    -0.96..+0.83   0.22   -0.05  0.29    -1.38    -0.04      6%   fail: luck, sign, halves, sensitivity
+outrun   ticket R low    +0.01R ( 56)  +2.20R ( 15)   -2.19  -2.54    -1.31..+1.19   0.02   -0.53  0.10    -4.09    -1.37      0%   fail: luck, sign, halves, sensitivity
+outrun   ticket R high   +0.75R ( 57)  +0.54R ( 46)   +0.21  +0.33    -1.02..+0.93   0.72   +0.22  0.97    +0.12    +1.23     81%   fail: luck
+
+sensitivity, both edges
+  rank window 180      nervous/held  +2.81  nervous/R  +0.87  outrun/held -22.41  outrun/R  -0.57
+  rank window 730      nervous/held  -8.43  nervous/R  +0.09  outrun/held -22.41  outrun/R  -0.57
+  rank cut 40          nervous/held  +0.39  nervous/R  +0.96  outrun/held -22.41  outrun/R  -0.57
+  rank cut 60          nervous/held -27.71  nervous/R  -0.06  outrun/held -22.41  outrun/R  -0.57
+  realised 14d         nervous/held  -6.08  nervous/R  +0.48  outrun/held -16.52  outrun/R  -0.30
+  realised 20d         nervous/held  -6.08  nervous/R  +0.48  outrun/held  -5.78  outrun/R  -0.03
+  realised 45d         nervous/held  -6.08  nervous/R  +0.48  outrun/held -26.85  outrun/R  -0.74
+  gap cut -5           nervous/held  -6.08  nervous/R  +0.48  outrun/held -27.96  outrun/R  +0.10
+  gap cut +5           nervous/held  -6.08  nervous/R  +0.48  outrun/held -29.84  outrun/R  -0.55
+  5-day average label  nervous/held  -5.75  nervous/R  +0.31  outrun/held -20.86  outrun/R  -1.26
+  visit within 2%      nervous/held  -8.61  nervous/R  +0.48  outrun/held -20.00  outrun/R  -0.57
+  visit within 8%      nervous/held  -2.11  nervous/R  +0.48  outrun/held -23.22  outrun/R  -0.57
+  held = 0.31          nervous/held -13.35  nervous/R  +0.48  outrun/held -11.70  outrun/R  -0.57
+  held = 0.69          nervous/held  +2.84  nervous/R  +0.48  outrun/held  -7.55  outrun/R  -0.57
+  swing x1.5           nervous/held -11.79  nervous/R  -0.14  outrun/held -19.49  outrun/R  -0.02
+  swing x2.5           nervous/held  -7.78  nervous/R  +0.36  outrun/held -22.48  outrun/R  -0.23
+
+each asset, both edges
+  BTC      nervous/held -24.12  nervous/R  +0.79  outrun/held -31.87  outrun/R  -2.25
+  ETH      nervous/held  +6.52  nervous/R  +0.15  outrun/held -16.25  outrun/R  +0.46
+
+mechanism: volatility over the next 7 days, median (shift test: labels slid along the calendar)
+  BTC      nervous  next week  39.4 calm,  47.1 stressed (p 0.10) | against its own last 30 days -14% calm, -16% stressed (p 0.63)
+  BTC      outrun   next week  43.8 calm,  42.4 stressed (p 0.70) | against its own last 30 days -4% calm, -31% stressed (p 0.00)
+  ETH      nervous  next week  49.5 calm,  61.4 stressed (p 0.05) | against its own last 30 days -12% calm, -11% stressed (p 0.96)
+  ETH      outrun   next week  58.5 calm,  58.9 stressed (p 0.94) | against its own last 30 days +1% calm, -31% stressed (p 0.00)
+
+touch counts: share of ranges that broke UP (ranges) | luck average, all rebuilt histories
+  nervous  low more, calm:  62% (8) luck 58% | low more, stressed:  67% (3) luck 59% | high more, calm:   0% (4) luck 45% | high more, stressed:   0% (1) luck 43%
+  outrun   low more, calm:  70% (10) luck 58% | low more, stressed:  71% (7) luck 56% | high more, calm:   0% (3) luck 44% | high more, stressed:   0% (2) luck 44%
