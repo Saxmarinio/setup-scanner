@@ -18,10 +18,10 @@
   "bottoming": 0
  },
  "D": {
-  "ts": "2026-12-31 07:27 UTC",
+  "ts": "2027-01-01 07:42 UTC",
   "board": 120,
-  "bottoming": 5,
-  "topping": 19
+  "bottoming": 7,
+  "topping": 9
  },
  "E": {
   "ts": "2027-01-01 02:15 UTC",
