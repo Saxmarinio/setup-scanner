@@ -1,19 +1,49 @@
 {
- "generated": "2027-01-01 12:52 UTC",
+ "generated": "2027-01-01 22:17 UTC",
  "groups": {
   "compression (15m/1h/4h)": [],
   "divergence (4h)": [
    {
+    "symbol": "FFUSDT",
+    "tf": "4h",
+    "state": "divergence",
+    "detail": "roofed RSI, fired 0 bars ago",
+    "bars_since": 0,
+    "margin_excess": 0.0,
+    "invalidation": 0.02193,
+    "tv_symbol": "BINANCE:FFUSDT",
+    "htf_favourable": false,
+    "score": 0.575,
+    "dss": {
+     "1d": [
+      0.411,
+      0.622
+     ],
+     "1w": [
+      0.165,
+      0.391
+     ],
+     "1M": null
+    },
+    "trend": {
+     "15m": "none",
+     "1h": "none",
+     "4h": "none",
+     "12h": "none",
+     "1w": null
+    }
+   },
+   {
     "symbol": "CKBUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 2 bars ago",
-    "bars_since": 2,
+    "detail": "roofed RSI, fired 4 bars ago",
+    "bars_since": 4,
     "margin_excess": 0.0,
     "invalidation": 0.001089,
     "tv_symbol": "BINANCE:CKBUSDT",
     "htf_favourable": false,
-    "score": 0.575,
+    "score": 0.255,
     "dss": {
      "1d": [
       0.064,
@@ -40,13 +70,13 @@
     "symbol": "SUIUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 2 bars ago",
-    "bars_since": 2,
+    "detail": "roofed RSI, fired 4 bars ago",
+    "bars_since": 4,
     "margin_excess": 0.0,
     "invalidation": 0.5314,
     "tv_symbol": "BINANCE:SUIUSDT",
     "htf_favourable": false,
-    "score": 0.575,
+    "score": 0.255,
     "dss": {
      "1d": [
       0.461,
@@ -73,8 +103,8 @@
     "symbol": "EIGENUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 3 bars ago",
-    "bars_since": 3,
+    "detail": "roofed RSI, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 0.0636,
     "tv_symbol": "BINANCE:EIGENUSDT",
@@ -92,7 +122,7 @@
      "1M": null
     },
     "trend": {
-     "15m": "up",
+     "15m": "none",
      "1h": "none",
      "4h": "none",
      "12h": "none",
@@ -103,8 +133,8 @@
     "symbol": "FETUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 3 bars ago",
-    "bars_since": 3,
+    "detail": "roofed RSI, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 0.0702,
     "tv_symbol": "BINANCE:FETUSDT",
@@ -125,7 +155,7 @@
      ]
     },
     "trend": {
-     "15m": "up",
+     "15m": "none",
      "1h": "none",
      "4h": "none",
      "12h": "none",
@@ -136,8 +166,8 @@
     "symbol": "LTCUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 3 bars ago",
-    "bars_since": 3,
+    "detail": "roofed RSI, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 39.06,
     "tv_symbol": "BINANCE:LTCUSDT",
@@ -169,8 +199,8 @@
     "symbol": "QNTUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 3 bars ago",
-    "bars_since": 3,
+    "detail": "roofed RSI, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 110.93,
     "tv_symbol": "BINANCE:QNTUSDT",
@@ -202,8 +232,8 @@
     "symbol": "STXUSDT",
     "tf": "4h",
     "state": "divergence",
-    "detail": "roofed RSI, fired 3 bars ago",
-    "bars_since": 3,
+    "detail": "roofed RSI, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 0.1664,
     "tv_symbol": "BINANCE:STXUSDT",
