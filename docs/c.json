@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01 01:59 UTC",
+ "generated": "2027-01-02 02:07 UTC",
  "groups": {
   "compression (1d)": [],
   "divergence (1d)": [
@@ -7,17 +7,17 @@
     "symbol": "IWM",
     "tf": "1d",
     "state": "divergence",
-    "detail": "channel %B, fired 4 bars ago",
-    "bars_since": 4,
+    "detail": "channel %B, fired 5 bars ago",
+    "bars_since": 5,
     "margin_excess": 0.0,
     "invalidation": 255.449997,
     "tv_symbol": "IWM",
     "htf_favourable": false,
-    "score": 0.575,
+    "score": 0.375,
     "dss": {
      "1d": [
-      0.625,
-      0.458
+      0.663,
+      0.504
      ],
      "1w": [
       0.288,
