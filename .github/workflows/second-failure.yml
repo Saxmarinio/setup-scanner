@@ -1,0 +1,44 @@
+name: second-failure
+on:
+  schedule:
+    - cron: "37 * * * *"           # hourly; a missed run is caught up by the next one
+  workflow_dispatch:
+  push:                            # run once whenever the builder itself changes
+    branches: [main]
+    paths: [src/second_failure.py, tests/test_second_failure.py, .github/workflows/second-failure.yml]
+concurrency:
+  group: second-failure                 # only writes its own file, so it does not queue behind the scans
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -r requirements.txt
+      - run: python tests/test_second_failure.py
+      - run: python src/second_failure.py
+      - name: commit and push results
+        shell: bash
+        run: |
+          git config user.name  "scanner-bot"
+          git config user.email "scanner@users.noreply.github.com"
+          git add docs/ranges/second_failure.json
+          if git diff --cached --quiet; then
+            echo "no changes to commit"; exit 0
+          fi
+          git commit -m "second failure log $(date -u +%F_%H:%M)"
+          for i in 1 2 3; do
+            if git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}" && git push; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true
+            echo "push attempt $i failed, retrying in 5s..."; sleep 5
+          done
+          echo "push failed after 3 attempts"; exit 1
