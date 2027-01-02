@@ -62,13 +62,13 @@ def race(h, l, c, i, floor, stop):
     j = slice(i + 1, i + 1 + WAIT); a, b = l[j] <= floor, c[j] > stop; x, y = (int(z.argmax()) if z.any() else 9999 for z in (a, b))
     return None if min(x, y) == 9999 else float(x < y)
 
-def events(X, tol=TOL, sw=SW, gap=GAP):
+def events(X, tol=TOL, sw=SW, gap=GAP, lead=0):
     """-> rows (kind 0 A / 1 B, touches, full turn, luck, poked, side, day, first touch, line, floor)"""
     R = []; o, h, l, c = X.T; pc = np.r_[c[0], c[:-1]]; a = pd.Series(np.maximum(h, pc) - np.minimum(l, pc)).rolling(60, min_periods=20).median().bfill().values
     for s in (1, -1):
         H, L, C = (h, l, c) if s > 0 else (-l, -h, -c); T = [(i, p, k) for i, p, d, k in swings(H, L, a, sw) if d > 0]; used = set()
         for q, (i0, p0, k0) in enumerate(T):
-            if q in used: continue
+            if q in used or (lead and H[max(0, i0 - lead):i0].max(initial=-np.inf) > p0): continue      # a line starts at the outermost swing
             tt, n, last = [p0], 1, k0
             for m in range(q + 1, len(T)):
                 i, p, k = T[m]; y = np.mean(tt); w = tol * a[i]; stale = i - last > gap
@@ -104,15 +104,15 @@ def boot(n, rng, b):
     new = rng.random(n) < 1 / b; new[0] = True; st = rng.integers(0, n, n); ix = np.empty(n, int)
     for t in range(n): ix[t] = st[t] if new[t] else (ix[t - 1] + 1) % n
     return ix
-def init(b, tol, sw, gap, fresh): global D, B, P, F; B, P, F = b, (tol, sw, gap), fresh; D = {k: (X[1:] - X[:-1, 3:4]) for k, X in (load_fresh(fresh) if fresh else load()).items()}
+def init(b, tol, sw, gap, lead, fresh): global D, B, P, F; B, P, F = b, (tol, sw, gap, lead), fresh; D = {k: (X[1:] - X[:-1, 3:4]) for k, X in (load_fresh(fresh) if fresh else load()).items()}
 def one(seed):
     rng = np.random.default_rng(seed); E = []; same = boot(len(next(iter(D.values()))), rng, B) if F else None
     for k, r in D.items(): x = r[same if F else boot(len(r), rng, B)]; E.append(events(x + np.r_[0, np.cumsum(x[:, 3])[:-1]][:, None], *P))
     return table(np.concatenate(E))
 
-def study(N, b=10, tol=TOL, sw=SW, gap=GAP, fresh=None):
-    X = load_fresh(fresh) if fresh else load(); E = {k: events(x, tol, sw, gap) for k, x in X.items()}; real = table(np.concatenate(list(E.values())))
-    with ProcessPoolExecutor(3, initializer=init, initargs=(b, tol, sw, gap, fresh)) as ex: S = np.array(list(ex.map(one, range(N), chunksize=4)))
+def study(N, b=10, tol=TOL, sw=SW, gap=GAP, lead=0, fresh=None):
+    X = load_fresh(fresh) if fresh else load(); E = {k: events(x, tol, sw, gap, lead) for k, x in X.items()}; real = table(np.concatenate(list(E.values())))
+    with ProcessPoolExecutor(3, initializer=init, initargs=(b, tol, sw, gap, lead, fresh)) as ex: S = np.array(list(ex.map(one, range(N), chunksize=4)))
     return E, real, S
 def show(real, S):
     z = []
@@ -126,6 +126,8 @@ if __name__ == "__main__":
     if w == "fetch": fetch(THIRD, "data/touches_third.pkl"); X = load_fresh("third"); print({k: len(v) for k, v in X.items()}); sys.exit()
     if w == "settings":
         for kw in (dict(), dict(tol=.35), dict(tol=.75), dict(sw=2.), dict(sw=3.5), dict(gap=120), dict(b=20)): E, real, S = study(N, fresh=sys.argv[3], **kw); print(kw); show(real, S)
+    elif w == "outer":                                                              # the user's correction: the line starts at the outermost swing of the last 60 days
+        E, real, S = study(N, lead=60, fresh=None if sys.argv[3] == "first" else sys.argv[3]); print(sys.argv[3]); show(real, S)
     else:
         E, real, S = study(N, fresh=None if w == "first" else w); pickle.dump((E, real, S), open(f"data/touches_{w}_out.pkl", "wb")); show(real, S); Z = np.concatenate(list(E.values()))
         for nm, e in [("resistance", Z[Z[:, 5] == 1]), ("support", Z[Z[:, 5] == -1])] + [(k, v) for k, v in E.items()]: T = table(e); print(f"  {nm:10s}", "  ".join(f"{k} {n}: {a:.0f}, {b_:.0%} vs {c_:.0%}" for (k, n, _), (a, b_, c_) in zip(CELLS, T) if k == "B"))

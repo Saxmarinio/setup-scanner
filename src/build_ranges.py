@@ -12,10 +12,10 @@ history, so the live ones can be judged as a genuine forward record.
 """
 import argparse, datetime as dt, json, os, sys, time
 from concurrent.futures import ThreadPoolExecutor
-import numpy as np, yaml
+import numpy as np, pandas as pd, yaml
 
 sys.path.insert(0, os.path.dirname(__file__))
-from detectors import noodle, range_system as rs, ranges as rg
+from detectors import noodle, oscillators as osc, range_system as rs, ranges as rg
 from fetch import crypto, equity, futures, hyperliquid
 import candle_odds, live_ticket as lt
 
@@ -67,6 +67,24 @@ def fetch(a):
         d = d[d.datetime.dt.date < now.date()]
     # Yahoo's newest weekly bar is this week's, still open
     return d, w[w.datetime.dt.date < now.date() - dt.timedelta(days=now.weekday())], None
+
+
+def large(g, d, t0):
+    """The bigger range around the current one. Edges: the extremes between its start and the day it was set; a daily close beyond one is then reported, never absorbed.
+    d: daily candles reaching back to the start. t0: first day on the page's daily chart; a range that starts before it also gets weekly candles."""
+    T = d.datetime; cut = lambda a, b: d[(T >= str(a)) & (T <= str(b))]; x = cut(g["start"], g["set"])
+    if not len(x) or T.iloc[0] > pd.Timestamp(str(g["start"])): raise ValueError("candles do not reach back to " + str(g["start"]))
+    lo, hi, after = x.low.min(), x.high.max(), d[T > str(g["set"])].close.values; out = 0
+    for c in after[::-1]:                            # closes in a row beyond an edge, up to now
+        s = 1 if c > hi else -1 if c < lo else 0
+        if not s or out * s < 0: break
+        out += s
+    r = dict(start=str(g["start"]), lo=lo, hi=hi, age=(T.iloc[-1] - pd.Timestamp(str(g["start"]))).days, a=(pd.Timestamp(str(g["start"])) - t0).days, out=out, past=[])
+    if r["a"] < 0:
+        k = T.dt.to_period("W-SUN"); w = d.groupby(k).agg(open=("open", "first"), high=("high", "max"), low=("low", "min"), close=("close", "last"), volume=("volume", "sum")); w.insert(0, "datetime", w.index.start_time); w = w.reset_index(drop=True); nd = noodle.money_noodle(w); L = lambda v, n: [sig(q, n) for q in v]
+        r["wk"] = dict(t=[q.strftime("%Y-%m-%d") for q in w.datetime], **{c: L(w[n], 5) for c, n in zip("ohlc", ("open", "high", "low", "close"))}, nu=L(nd["upper"], 5), nl=L(nd["lower"], 5), rsi=L(osc.rsi(w), 3), dss=L(osc.dss(w), 3), eh=L(osc.ehlers_stoch(w), 3))
+        r["past"] = [dict(id=str(a), brk=str(b), lo=cut(a, b).low.min(), hi=cut(a, b).high.max(), dir=1 if d[T > str(b)].close.iloc[:60].mean() > cut(a, b).close.median() else -1) for a, b in g.get("past", ())]
+    return clean(r)
 
 
 def payload(a, A):
@@ -151,6 +169,9 @@ def main():
                 try: q = lt.history(x["s"]); L_ = lt.ranges(lt.COINS[x["s"]], q); own = lt.engine_ranges(d.reset_index(drop=True), lt.COINS[x["s"]], *L_)
                 except Exception as e: q = own = None; print("  no ticket for", x["s"], type(e).__name__, e)
             p = payload(x, rs.assess(x["s"], d, w, h, b, c, today, own))
+            if x["s"] in cfg["large"]:
+                try: p["large"] = large(cfg["large"][x["s"]], L_[0] if own else d.reset_index(drop=True), pd.Timestamp(p["t"][0]))
+                except Exception as e: print("  no large range for", x["s"], type(e).__name__, e)
             if own:
                 p["ticket"] = clean(lt.build(x["s"], q, today, *L_))
                 try: p["candle_vol"] = candle_odds.refresh(x["s"], q, f"{OUT}/candles_{x['s']}.json", today)          # the page's live candle odds
